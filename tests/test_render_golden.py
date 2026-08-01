@@ -21,9 +21,13 @@ is. The corpus is grown deliberately with `tooling/bless_golden.py --add`.
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tooling"))
+import corpus_render as _corpus
 
 HERE = Path(__file__).resolve().parents[1]
 FIXTURES = HERE / "tests" / "fixtures"
@@ -35,18 +39,10 @@ def _fixtures() -> list[Path]:
 
 
 def _render(fixture: Path) -> list[str]:
-    import yaml as _yaml
-
-    from frameforge_render.application.normalize import normalize_doc
-    from frameforge_render.application.renderer import Renderer
-
-    doc = normalize_doc(_yaml.safe_load(fixture.read_text(encoding="utf-8")))
-    renderer = Renderer(doc, str(HERE))
-    pages: list[str] = []
-    for page in doc.get("pages", []):
-        if isinstance(page, dict):
-            pages.extend(renderer.render_page(page))
-    return pages
+    """Delegated to `tooling/corpus_render` — the same path `bless_golden` records
+    with. If the gate built its own Renderer, a difference in metrics mode alone
+    would fail every golden and invite a re-bless that destroys the gate."""
+    return _corpus.render_pages(fixture)
 
 
 @pytest.mark.parametrize("fixture", _fixtures(), ids=lambda p: p.name)
