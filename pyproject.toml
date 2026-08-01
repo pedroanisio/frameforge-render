@@ -1,0 +1,95 @@
+[project]
+name = "frameforge-render"
+# The PACKAGE version, on its own release line — deliberately NOT the document
+# contract version. `frameforge_api.HEAD_VERSION` (2.8.x) says which document
+# revision the family speaks; this number moves when the *render* API changes.
+#
+# 1.0.0 because the engine is not new: it is the monorepo's `frameforge.rendering`
+# bounded context, extracted unchanged, already carrying the b1 golden oracle.
+# Semver applies from here — a change that moves rendered pixels is a 2.0.0.
+version = "1.0.0"
+description = "The FrameForge v2 render engine — solve a document into SVG, HTML, or TikZ/PDF"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pedro Anisio Silva", email = "pedroanisio@gmail.com" }]
+keywords = ["frameforge", "svg", "renderer", "layout", "typography", "tikz", "pdf"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Text Processing :: Markup",
+    "Typing :: Typed",
+]
+# THE ENGINE TAKES A `dict`, NOT A MODEL.
+#
+# This list is one line long, and that is the whole architectural point of the
+# split: `rendering/` has zero outbound `frameforge` imports upstream. It does
+# not import pydantic, `frameforge_api`, or `frameforge_sdk` — `Renderer` accepts
+# a plain mapping. So this package does NOT depend on the contract or on the
+# authoring SDK, and a caller who has a document dict from any source can render
+# it. Validation is the caller's job (and `frameforge_sdk` is where it lives).
+#
+# pyphen is the one genuine core dependency: justified flow layout hyphenates
+# with Liang patterns (ADR-0003). It degrades to no-hyphenation when absent, but
+# that CHANGES LINE BREAKS — so it is required, not optional, or the golden
+# corpus would not be reproducible.
+dependencies = [
+    "pyphen>=0.15",
+]
+
+[project.optional-dependencies]
+# Real glyph-advance measurement. WITHOUT it the engine still measures — it falls
+# back to the per-character `avg` estimate, exactly as the monorepo does when
+# fontTools is absent (§13). `infrastructure/font_metrics.py` also does the
+# fontconfig resolution that powers the font-SUBSTITUTION warnings; that half is
+# stdlib-only (`fc-match`) and needs nothing from this extra, so a missing
+# fontTools silences measurement precision but never the substitution guard.
+metrics = ["fonttools>=4.53"]
+# Headless-Chromium rasterization (`infrastructure/browser.py`) — the reference
+# raster path, and the only one whose text layout matches a real browser.
+browser = ["playwright>=1.44"]
+# Browser-free PNG rasterization (`infrastructure/cairo.py`). Coarser than
+# Chromium — notably it ignores SVG filter primitives — but it needs no driver.
+cairo = ["cairosvg>=2.7"]
+# Raster post-processing: Page.post {blur, bloom, grain} (`raster_post.py`).
+raster = ["pillow>=10", "numpy>=1.24"]
+# The `.yaml` document loader and optional JSON-Schema check in the HTML backend.
+# Both are lazily imported conveniences — rendering never depends on them.
+loader = ["pyyaml>=6", "jsonschema>=4"]
+
+[project.urls]
+Repository = "https://github.com/pedroanisio/frameforge-render"
+Issues = "https://github.com/pedroanisio/frameforge-render/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/frameforge_render"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.venv", "/dist", "/out"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# `src/` is VENDORED — it is a function of the monorepo (tooling/extract_render.py),
+# so lint findings there must be fixed upstream and re-extracted, never patched
+# here. `make lint` therefore points at tooling/ and tests/ only.
