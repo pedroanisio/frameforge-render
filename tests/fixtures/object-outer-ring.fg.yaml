@@ -1,0 +1,147 @@
+dsl: FrameForge
+version: 2.2.0
+title: Object — the decorative outer ring, and the gap that places it
+description: >-
+  Pins outer_ring, declared by every VisualObject and drawn by nothing. It
+  survived the first inertness audit only because no document in the corpus used
+  it, and surfaced the moment tier 2 grew from nine documents to fourteen — the
+  second tier doing exactly what it exists for. The ring is a SURROUND, so it is
+  painted behind the object; it never takes a fill, because a filled ring is a
+  backing plate and the schema has `fill` for that; and it inherits nothing,
+  because a ring drawn in the object's stroke colour would put ink on the page
+  the document never asked for. `gap` is the distance from the object's edge to
+  the ring's INNER edge, which is the only reading under which `gap: 0` means
+  touching. The two panels set the same square under a tight gap and a wide one,
+  side by side on one canvas (STANDARD.md B7), so a regression that ignores
+  `gap` collapses the pair into two identical rings.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one
+  # hairline, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B7 — three families, three duties, each reached through a font token.
+    fonts:
+      text:
+        family: DejaVu Serif
+        fallback: [serif]
+      label:
+        family: DejaVu Sans
+        fallback: [sans-serif]
+      data:
+        family: DejaVu Sans Mono
+        fallback: [monospace]
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: text
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:
+        font_family: data
+        size: 10
+        color: quiet
+        line_height: 1.4
+      panel-label:
+        font_family: label
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: text
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+pages:
+  - mode: page
+    id: rings
+    canvas:
+      size: [600, 400]
+      units: px
+    layers:
+      - id: specimens
+        objects:
+          - type: text
+            id: title
+            box: [45, 45, 465, 26]
+            text: A ring is a surround, not an overlay
+            style: h1
+
+          # D4 — the LEFT panel: a tight ring. gap 4 + width 2 puts the ring
+          # path at 4 + 1 = 5 units outside the square, so its inner edge lands
+          # exactly 4 out. The radius follows the square's own, or the ring
+          # would read as a second object rather than a surround.
+          - type: rect
+            id: ground_a
+            box: [80, 110, 90, 90]
+            fill: accent
+            radius: 8
+            outer_ring:
+              color: ink
+              width: 2
+              gap: 4
+          - type: text
+            id: label_a
+            box: [45, 226, 210, 22]
+            text: Tight — gap 4
+            style: panel-label
+          - type: text
+            id: copy_a
+            box: [45, 252, 210, 60]
+            text: >-
+              The ring sits four units clear of the edge and follows the corner
+              radius outwards.
+            style: body
+          - type: text
+            id: metric_a
+            box: [45, 318, 210, 20]
+            text: gap 4 + width 2 -> path at 5
+            style: caption
+
+          # D4 — the RIGHT panel: the SAME square, the same ring width, a wide
+          # gap. Read beside its twin this is the whole of what `gap` does, and
+          # a regression that ignores it makes the two panels identical.
+          - type: rect
+            id: ground_b
+            box: [400, 110, 90, 90]
+            fill: accent
+            radius: 8
+            outer_ring:
+              color: ink
+              width: 2
+              gap: 18
+          - type: text
+            id: label_b
+            box: [345, 226, 210, 22]
+            text: Wide — gap 18
+            style: panel-label
+          - type: text
+            id: copy_b
+            box: [345, 252, 210, 60]
+            text: >-
+              The same square and the same ring, standing eighteen units off
+              instead of four.
+            style: body
+          - type: text
+            id: metric_b
+            box: [345, 318, 210, 20]
+            text: gap 18 + width 2 -> path at 19
+            style: caption
+
+          - type: text
+            id: colophon
+            box: [45, 352, 465, 20]
+            text: the ring takes no fill, and none is inherited from the object
+            style: caption
+    reading_order: [title, label_a, copy_a, metric_a,
+                    label_b, copy_b, metric_b, colophon]

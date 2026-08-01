@@ -1,0 +1,3807 @@
+{
+  "dsl": "FrameForge",
+  "version": "2.0.0",
+  "profile": "book",
+  "title": "The Guide to Wireframing — first 20 pages (FrameForge replica)",
+  "description": "Structural replica of pp. 1–20 of UXPin's “The Guide to Wireframing” (Chris Bank). Body text is the real extracted copy; the book's photographic/sketch figures are the authors' copyrighted illustrations, shown as labelled image-placeholders. The cover's wireframe mock is rebuilt from primitives. Layout is representative, not pixel-exact.",
+  "lang": "en-US",
+  "defs": {
+    "tokens": {
+      "colors": {
+        "teal": "#2BB0C4",
+        "teal_d": "#1E94A6",
+        "ink": "#3F3F3F",
+        "grey": "#8C8C8C",
+        "lgrey": "#E6E8EA",
+        "grid": "#EFF1F2",
+        "midgrey": "#C9CDD1",
+        "white": "#ffffff",
+        "fb": "#3B5998",
+        "li": "#0077B5",
+        "tw": "#1DA1F2",
+        "gp": "#DD4B39"
+      },
+      "fonts": {
+        "milo": {
+          "family": "MiloOT",
+          "fallback": [
+            "Helvetica Neue",
+            "Arial",
+            "sans-serif"
+          ]
+        },
+        "sketch": {
+          "family": "Bradley Hand",
+          "fallback": [
+            "Comic Sans MS",
+            "cursive"
+          ]
+        },
+        "serif": {
+          "family": "Georgia",
+          "fallback": [
+            "Times New Roman",
+            "serif"
+          ]
+        }
+      },
+      "text_styles": {
+        "logo": {
+          "font_family": "milo",
+          "font_size": 11,
+          "font_weight": 700,
+          "color": "grey",
+          "text_align": "center",
+          "letter_spacing": "0.02em"
+        },
+        "cover_kicker": {
+          "font_family": "milo",
+          "font_size": 17,
+          "font_weight": 700,
+          "color": "teal",
+          "letter_spacing": "0.16em"
+        },
+        "cover_title": {
+          "font_family": "milo",
+          "font_size": 62,
+          "font_weight": 800,
+          "color": "teal",
+          "letter_spacing": "0.01em",
+          "line_height": "64px"
+        },
+        "cover_sub": {
+          "font_family": "serif",
+          "font_size": 15,
+          "font_style": "italic",
+          "color": "grey"
+        },
+        "index_title": {
+          "font_family": "milo",
+          "font_size": 34,
+          "font_weight": 700,
+          "color": "teal",
+          "text_align": "center"
+        },
+        "idx_num": {
+          "font_family": "milo",
+          "font_size": 13,
+          "color": "ink"
+        },
+        "idx_title": {
+          "font_family": "milo",
+          "font_size": 13,
+          "font_weight": 600,
+          "color": "ink",
+          "text_transform": "uppercase",
+          "text_decoration": {
+            "line": "underline",
+            "color": "ink",
+            "thickness": "1px"
+          }
+        },
+        "idx_pg": {
+          "font_family": "milo",
+          "font_size": 13,
+          "color": "grey",
+          "text_align": "right"
+        },
+        "idx_sub": {
+          "font_family": "milo",
+          "font_size": 12,
+          "color": "grey"
+        },
+        "chap_num": {
+          "font_family": "milo",
+          "font_size": 60,
+          "font_weight": 300,
+          "color": "teal",
+          "text_align": "center"
+        },
+        "chap_title": {
+          "font_family": "milo",
+          "font_size": 29,
+          "font_weight": 700,
+          "color": "teal",
+          "text_align": "center",
+          "line_height": "34px"
+        },
+        "chap_sub": {
+          "font_family": "milo",
+          "font_size": 13,
+          "font_style": "italic",
+          "color": "grey",
+          "text_align": "center"
+        },
+        "h2": {
+          "font_family": "milo",
+          "font_size": 15,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "body": {
+          "font_family": "milo",
+          "font_size": 12,
+          "color": "ink",
+          "line_height": "17px"
+        },
+        "b": {
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "bullet": {
+          "font_family": "milo",
+          "font_size": 12,
+          "color": "ink",
+          "line_height": "16px"
+        },
+        "caption": {
+          "font_family": "milo",
+          "font_size": 9,
+          "font_style": "italic",
+          "color": "grey"
+        },
+        "pageno": {
+          "font_family": "milo",
+          "font_size": 11,
+          "color": "teal",
+          "text_align": "right"
+        },
+        "btn": {
+          "font_family": "milo",
+          "font_size": 9,
+          "font_weight": 700,
+          "color": "grey",
+          "text_align": "center",
+          "letter_spacing": "0.08em"
+        },
+        "share": {
+          "font_family": "sketch",
+          "font_size": 13,
+          "color": "grey",
+          "line_height": "15px",
+          "text_align": "center"
+        },
+        "social": {
+          "font_family": "milo",
+          "font_size": 12,
+          "font_weight": 700,
+          "color": "white",
+          "text_align": "center"
+        },
+        "phnote": {
+          "font_family": "milo",
+          "font_size": 7,
+          "font_style": "italic",
+          "color": "grey"
+        }
+      }
+    },
+    "masters": {
+      "book": {
+        "canvas": {
+          "size": [
+            595,
+            842
+          ],
+          "units": "pt"
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "mode": "page",
+      "id": "cover",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "rect",
+              "box": [
+                0,
+                0,
+                595,
+                842
+              ],
+              "fill": "white"
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                470
+              ],
+              "to": [
+                60,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                86,
+                470
+              ],
+              "to": [
+                86,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                112,
+                470
+              ],
+              "to": [
+                112,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                138,
+                470
+              ],
+              "to": [
+                138,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                164,
+                470
+              ],
+              "to": [
+                164,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                190,
+                470
+              ],
+              "to": [
+                190,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                470
+              ],
+              "to": [
+                216,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                242,
+                470
+              ],
+              "to": [
+                242,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                268,
+                470
+              ],
+              "to": [
+                268,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                294,
+                470
+              ],
+              "to": [
+                294,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                320,
+                470
+              ],
+              "to": [
+                320,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                346,
+                470
+              ],
+              "to": [
+                346,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                372,
+                470
+              ],
+              "to": [
+                372,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                398,
+                470
+              ],
+              "to": [
+                398,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                424,
+                470
+              ],
+              "to": [
+                424,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                450,
+                470
+              ],
+              "to": [
+                450,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                476,
+                470
+              ],
+              "to": [
+                476,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                502,
+                470
+              ],
+              "to": [
+                502,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                528,
+                470
+              ],
+              "to": [
+                528,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                554,
+                470
+              ],
+              "to": [
+                554,
+                770
+              ],
+              "stroke": {
+                "color": "grid",
+                "width": 1
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                271.5,
+                70,
+                52,
+                40
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.2
+              },
+              "radius": 2
+            },
+            {
+              "type": "text",
+              "text": "UXPin",
+              "style": "logo",
+              "box": [
+                271.5,
+                84,
+                52,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "THE GUIDE TO",
+              "style": "cover_kicker",
+              "box": [
+                50,
+                150,
+                495,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "WIREFRAMING",
+              "style": "cover_title",
+              "box": [
+                46,
+                178,
+                505,
+                70
+              ]
+            },
+            {
+              "type": "text",
+              "text": "For Designers, PMs, Engineers and Anyone Who Touches Product",
+              "style": "cover_sub",
+              "box": [
+                50,
+                258,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                360,
+                110,
+                26
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                180,
+                360,
+                230,
+                26
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                420,
+                360,
+                115,
+                26
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                505,
+                373
+              ],
+              "rx": 6,
+              "ry": 6,
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                509,
+                377
+              ],
+              "to": [
+                514,
+                382
+              ],
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                400,
+                400,
+                135,
+                120
+              ],
+              "fill": "none",
+              "style": {
+                "stroke_dasharray": [
+                  5,
+                  4
+                ],
+                "stroke": "teal",
+                "stroke_width": 1.3
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                400,
+                330,
+                120
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                206.8,
+                446.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                216.992,
+                454.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 209.712 470.92 L 222.088 459.272 L 229.368 465.824 L 235.92 457.816 L 240.288 470.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                56.5,
+                396.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                221.5,
+                396.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                386.5,
+                396.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                56.5,
+                456.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                386.5,
+                456.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                56.5,
+                516.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                221.5,
+                516.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                386.5,
+                516.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "path",
+              "d": "M 396 524 L 410 538 M 396 524 L 396 532 M 396 524 L 404 524 M 410 538 L 410 530 M 410 538 L 402 538",
+              "fill": "none",
+              "stroke": {
+                "color": "teal",
+                "width": 1.6
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 52 600 q -10 0 -10 12 q 0 12 12 12",
+              "fill": "none",
+              "stroke": {
+                "color": "ink",
+                "width": 1.4
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 54 596 L 52 601 L 58 602 Z",
+              "fill": "ink"
+            },
+            {
+              "type": "rect",
+              "box": [
+                66,
+                590,
+                22,
+                22
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "teal",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "path",
+              "d": "M 70 601 L 75 606 L 84 595",
+              "fill": "none",
+              "stroke": {
+                "color": "teal",
+                "width": 2
+              },
+              "style": {
+                "stroke_linecap": "round",
+                "stroke_linejoin": "round"
+              }
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                77,
+                632
+              ],
+              "rx": 12,
+              "ry": 12,
+              "fill": "none",
+              "style": {
+                "stroke_dasharray": [
+                  3,
+                  3
+                ],
+                "stroke": "midgrey",
+                "stroke_width": 1.2
+              }
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                77,
+                660
+              ],
+              "rx": 12,
+              "ry": 12,
+              "fill": "none",
+              "style": {
+                "stroke_dasharray": [
+                  3,
+                  3
+                ],
+                "stroke": "midgrey",
+                "stroke_width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                96,
+                590,
+                130,
+                8
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                96,
+                604,
+                100,
+                8
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                235,
+                588,
+                110,
+                78
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                275.7,
+                616.132,
+                28.6,
+                21.736
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                283.708,
+                622.996
+              ],
+              "rx": 2.8600000000000003,
+              "ry": 2.8600000000000003,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 277.988 635.58 L 287.712 626.428 L 293.432 631.576 L 298.58 625.284 L 302.012 635.58 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                235,
+                690,
+                110,
+                30
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "text",
+              "text": "CALL TO ACTION",
+              "style": "btn",
+              "box": [
+                235,
+                700,
+                110,
+                12
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                235,
+                690,
+                110,
+                30
+              ],
+              "fill": "none",
+              "style": {
+                "stroke_dasharray": [
+                  5,
+                  4
+                ],
+                "stroke": "teal",
+                "stroke_width": 1.3
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                231.5,
+                686.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                286.5,
+                686.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                341.5,
+                686.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                231.5,
+                701.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                341.5,
+                701.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                231.5,
+                716.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                286.5,
+                716.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "rect",
+              "box": [
+                341.5,
+                716.5,
+                7,
+                7
+              ],
+              "fill": "teal"
+            },
+            {
+              "type": "path",
+              "d": "M 290 726 L 290 740 M 290 726 L 286 731 M 290 726 L 294 731 M 290 740 L 286 735 M 290 740 L 294 735",
+              "fill": "none",
+              "stroke": {
+                "color": "teal",
+                "width": 1.5
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                400,
+                588,
+                135,
+                132
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 467 628 q -16 0 -16 16 q 0 14 16 30 q 16 -16 16 -30 q 0 -16 -16 -16 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                467,
+                644
+              ],
+              "rx": 5.5,
+              "ry": 5.5,
+              "fill": "white"
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                740,
+                475,
+                18
+              ],
+              "fill": "grid"
+            },
+            {
+              "type": "text",
+              "text": "(cover — wireframe mock rebuilt from FrameForge primitives; UXPin logo is a placeholder)",
+              "style": "phnote",
+              "box": [
+                50,
+                815,
+                495,
+                12
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "title": "The Guide to Wireframing",
+        "src_page": 1
+      }
+    },
+    {
+      "mode": "page",
+      "id": "index-1",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "INDEX",
+              "style": "index_title",
+              "box": [
+                0,
+                90,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "1.",
+              "style": "idx_num",
+              "box": [
+                50,
+                250,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "INTRODUCTION",
+              "style": "idx_title",
+              "box": [
+                78,
+                250,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4",
+              "style": "idx_pg",
+              "box": [
+                495,
+                250,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2.",
+              "style": "idx_num",
+              "box": [
+                50,
+                288,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "A PRACTICAL LOOK AT USING WIREFRAMES",
+              "style": "idx_title",
+              "box": [
+                78,
+                288,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "5",
+              "style": "idx_pg",
+              "box": [
+                495,
+                288,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Who Uses Wireframes?",
+              "style": "idx_sub",
+              "box": [
+                108,
+                318,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Why Should Anyone Use Wireframes?",
+              "style": "idx_sub",
+              "box": [
+                108,
+                346,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "How Should I Use Wireframes?",
+              "style": "idx_sub",
+              "box": [
+                108,
+                374,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "3.",
+              "style": "idx_num",
+              "box": [
+                50,
+                410,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "50 SHADES OF WIREFRAMES",
+              "style": "idx_title",
+              "box": [
+                78,
+                410,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "11",
+              "style": "idx_pg",
+              "box": [
+                495,
+                410,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wireframing & Prototyping Convergence",
+              "style": "idx_sub",
+              "box": [
+                108,
+                440,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Choosing Your Wireframe Style",
+              "style": "idx_sub",
+              "box": [
+                108,
+                468,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Practice Makes Perfect",
+              "style": "idx_sub",
+              "box": [
+                108,
+                496,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4.",
+              "style": "idx_num",
+              "box": [
+                50,
+                532,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4 NON-DIGITAL WIREFRAMING WEAPONS",
+              "style": "idx_title",
+              "box": [
+                78,
+                532,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "25",
+              "style": "idx_pg",
+              "box": [
+                495,
+                532,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Beyond Wireframing Software",
+              "style": "idx_sub",
+              "box": [
+                108,
+                562,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Sketching",
+              "style": "idx_sub",
+              "box": [
+                108,
+                590,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Black & Whiteboarding",
+              "style": "idx_sub",
+              "box": [
+                108,
+                618,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Paper Cutouts (i.e. Paper Prototyping)",
+              "style": "idx_sub",
+              "box": [
+                108,
+                646,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Stenciling",
+              "style": "idx_sub",
+              "box": [
+                108,
+                674,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Use Whatever Works",
+              "style": "idx_sub",
+              "box": [
+                108,
+                702,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "5.",
+              "style": "idx_num",
+              "box": [
+                50,
+                738,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4 DIGITAL WIREFRAMING WEAPONS",
+              "style": "idx_title",
+              "box": [
+                78,
+                738,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "36",
+              "style": "idx_pg",
+              "box": [
+                495,
+                738,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Word Processing Software",
+              "style": "idx_sub",
+              "box": [
+                108,
+                768,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Graphics Editing Software",
+              "style": "idx_sub",
+              "box": [
+                108,
+                796,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Presentation Software",
+              "style": "idx_sub",
+              "box": [
+                108,
+                824,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wireframing & Prototyping Software",
+              "style": "idx_sub",
+              "box": [
+                108,
+                852,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Sharpen Your Skills",
+              "style": "idx_sub",
+              "box": [
+                108,
+                880,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 2
+      }
+    },
+    {
+      "mode": "page",
+      "id": "index-2",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "INDEX",
+              "style": "index_title",
+              "box": [
+                0,
+                90,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "6.",
+              "style": "idx_num",
+              "box": [
+                50,
+                250,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "THE DESIGN PATTERN & WIREFRAME LIBRARIES GUIDE",
+              "style": "idx_title",
+              "box": [
+                78,
+                250,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "49",
+              "style": "idx_pg",
+              "box": [
+                495,
+                250,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Importable Libraries",
+              "style": "idx_sub",
+              "box": [
+                108,
+                280,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Standalone Libraries",
+              "style": "idx_sub",
+              "box": [
+                108,
+                308,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "You’ve Got Options!",
+              "style": "idx_sub",
+              "box": [
+                108,
+                336,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "7.",
+              "style": "idx_num",
+              "box": [
+                50,
+                372,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "FRESH UI DESIGN PATTERNS",
+              "style": "idx_title",
+              "box": [
+                78,
+                372,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "71",
+              "style": "idx_pg",
+              "box": [
+                495,
+                372,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Design Patterns & Wireframe Examples",
+              "style": "idx_sub",
+              "box": [
+                108,
+                402,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Beg, Borrow & Steal… When Appropriate",
+              "style": "idx_sub",
+              "box": [
+                108,
+                430,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "8.",
+              "style": "idx_num",
+              "box": [
+                50,
+                466,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "DESIGN PRINCIPLES FOR WIREFRAMING",
+              "style": "idx_title",
+              "box": [
+                78,
+                466,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "105",
+              "style": "idx_pg",
+              "box": [
+                495,
+                466,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Plan a little - do the rest",
+              "style": "idx_sub",
+              "box": [
+                108,
+                496,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Start with users - and their needs",
+              "style": "idx_sub",
+              "box": [
+                108,
+                524,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Start simple, stay simple",
+              "style": "idx_sub",
+              "box": [
+                108,
+                552,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Everything has a meaning",
+              "style": "idx_sub",
+              "box": [
+                108,
+                580,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Low-fidelity doesn’t mean unrealistic",
+              "style": "idx_sub",
+              "box": [
+                108,
+                608,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Your designs will get built",
+              "style": "idx_sub",
+              "box": [
+                108,
+                636,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Ready, set, wireframe!",
+              "style": "idx_sub",
+              "box": [
+                108,
+                664,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "9.",
+              "style": "idx_num",
+              "box": [
+                50,
+                700,
+                26,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "ABOUT UXPIN",
+              "style": "idx_title",
+              "box": [
+                78,
+                700,
+                380,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "118",
+              "style": "idx_pg",
+              "box": [
+                495,
+                700,
+                50,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "3",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 3
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch1-intro",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "1",
+              "style": "chap_num",
+              "box": [
+                0,
+                50,
+                595,
+                80
+              ]
+            },
+            {
+              "type": "text",
+              "text": "INTRODUCTION",
+              "style": "chap_title",
+              "box": [
+                0,
+                150,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "In this book, I share a wide breadth of examples, comparisons, frameworks, references and insights to help you better utilize wireframes in your product design and development process.",
+              "style": "body",
+              "box": [
+                50,
+                230,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "I talk about basic concepts like who uses wireframes, what’s their purpose and how you can use them. I also detail the many types of wireframes you can create, and the types of tools used to create them. For more experienced readers, I’ve also laid out the top web and mobile wireframe example and pattern sources, and highlight some of the best web and mobile UI design patterns that have cropped up in the past few years. Finally, I cover design principles that are hopefully helpful as you wireframe and, ultimately, build products.",
+              "style": "body",
+              "box": [
+                50,
+                293,
+                495,
+                123
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Hopefully, this is the start of a discussion. These are some of the many questions that my team at UXPin and I are trying to answer every day.",
+              "style": "body",
+              "box": [
+                50,
+                424,
+                495,
+                38
+              ]
+            },
+            {
+              "type": "text",
+              "text": "We’d love your thoughts on what I’ve written. And feel free to include anyone else in this discussion by sharing this e-book.",
+              "style": "body",
+              "box": [
+                50,
+                470,
+                495,
+                38
+              ]
+            },
+            {
+              "type": "text",
+              "text": "For the love of products,",
+              "style": "body",
+              "box": [
+                50,
+                516,
+                495,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Chris Bank",
+              "style": "body",
+              "box": [
+                50,
+                533,
+                495,
+                16
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                355,
+                560,
+                190,
+                130
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                434.4,
+                613.144,
+                31.2,
+                23.712
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                443.136,
+                620.632
+              ],
+              "rx": 3.12,
+              "ry": 3.12,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 436.896 634.36 L 447.504 624.376 L 453.744 629.992 L 459.36 623.128 L 463.104 634.36 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "4",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 4
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-open",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "2",
+              "style": "chap_num",
+              "box": [
+                0,
+                50,
+                595,
+                80
+              ]
+            },
+            {
+              "type": "text",
+              "text": "A PRACTICAL LOOK",
+              "style": "chap_title",
+              "box": [
+                0,
+                150,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "AT USING WIREFRAMES",
+              "style": "chap_title",
+              "box": [
+                0,
+                192,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Who uses wireframes, what’s their purpose & how do they work together",
+              "style": "chap_sub",
+              "box": [
+                40,
+                236,
+                515,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "share this ebook\nwith friends!",
+              "style": "share",
+              "box": [
+                400,
+                44,
+                150,
+                36
+              ],
+              "rotation": {
+                "angle": -8
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 470 86 q 40 14 70 -2",
+              "fill": "none",
+              "stroke": {
+                "color": "grey",
+                "width": 1.2
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 540 84 L 542 90 L 534 90 Z",
+              "fill": "grey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                565,
+                70,
+                30,
+                28
+              ],
+              "fill": "fb"
+            },
+            {
+              "type": "text",
+              "text": "f",
+              "style": "social",
+              "box": [
+                565,
+                78,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                565,
+                100,
+                30,
+                28
+              ],
+              "fill": "li"
+            },
+            {
+              "type": "text",
+              "text": "in",
+              "style": "social",
+              "box": [
+                565,
+                108,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                565,
+                130,
+                30,
+                28
+              ],
+              "fill": "tw"
+            },
+            {
+              "type": "text",
+              "text": "t",
+              "style": "social",
+              "box": [
+                565,
+                138,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                565,
+                160,
+                30,
+                28
+              ],
+              "fill": "gp"
+            },
+            {
+              "type": "text",
+              "text": "g+",
+              "style": "social",
+              "box": [
+                565,
+                168,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                278,
+                495,
+                150
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                339.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                347.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 363.92 L 294.588 352.272 L 301.868 358.824 L 308.42 350.816 L 312.788 363.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Todd Lappin",
+              "style": "caption",
+              "box": [
+                50,
+                432,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wireframing is an important tool for product design and development.",
+              "style": "body",
+              "box": [
+                50,
+                454,
+                495,
+                21
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Whether you’re building the next hot startup or a solid website or mobile application, wireframes are invaluable in keeping everyone on the same page - not just product managers, designers, and engineers. And they can be changed really quickly to accommodate the collaborative and iterative nature of product design and development, especially in agile startups and enterprises.",
+              "style": "body",
+              "box": [
+                50,
+                483,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "text",
+              "text": "For this reason, wireframes are typically created in the product design and development process in one way or another, even if it’s a quick sketch on scratch paper or a grid notepad.",
+              "style": "body",
+              "box": [
+                50,
+                580,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "5",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 5
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-who",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Who Uses Wireframes?",
+              "style": "h2",
+              "box": [
+                50,
+                64,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "In short, anyone involved in the product - in any capacity.",
+              "style": "body",
+              "box": [
+                50,
+                94,
+                495,
+                21
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Although designers, developers, and product managers typically create and use wireframes the most in their daily work, many people benefit from wireframes. These may include business analysts, information architects, interaction designers, user experience designers, graphic designers, programmers, and product managers.",
+              "style": "body",
+              "box": [
+                50,
+                123,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Why Should Anyone Use Wireframes?",
+              "style": "h2",
+              "box": [
+                50,
+                203,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wireframes are the “blueprint for design.” They’re supposed to connect the underlying conceptual structure to the surface (or visual design) of a website or mobile app. More specifically, they’re visual representations of an interface, used to communicate the following details:",
+              "style": "body",
+              "box": [
+                50,
+                233,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Structure - How will the pieces of this site be put together?",
+                "Content - What will be displayed on the site?",
+                "Informational hierarchy - How is this information organized and displayed?",
+                "Functionality - How will this interface work?",
+                "Behavior - How does it interact with the user? And how does it behave?"
+              ],
+              "box": [
+                50,
+                313,
+                495,
+                105
+              ],
+              "style": "bullet",
+              "marker": "•",
+              "marker_color": "ink",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "image credit: Jesse James Garrett, The Elements of User Experience",
+              "style": "body",
+              "box": [
+                50,
+                426,
+                495,
+                21
+              ]
+            },
+            {
+              "type": "text",
+              "text": "6",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 6
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-why",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Why Should I Use Wireframes?",
+              "style": "h2",
+              "box": [
+                50,
+                64,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The purpose of any particular wireframe varies slightly by the people creating or using them in any company. Whether sketched, “grey boxed”, wireframed in a graphic editor or in a dedicated wireframing and prototyping tool like UXPin, the same information can be conveyed. Therefore, it’s less about the tool and more about how fast you can convey the information you need to others.",
+              "style": "body",
+              "box": [
+                50,
+                94,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Interaction & UX Designers and Information Architects use wireframes to show user flows between views or pages. Typically, a combination of flowcharting, storyboarding and wireframing are used to achieve this.",
+              "style": "body",
+              "box": [
+                50,
+                191,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                254,
+                495,
+                230
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                355.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                363.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 379.92 L 294.588 368.272 L 301.868 374.824 L 308.42 366.816 L 312.788 379.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Jiani Lu",
+              "style": "caption",
+              "box": [
+                50,
+                488,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "7",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 7
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-graphic",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Graphic Designers ",
+                  "style": "b"
+                },
+                "use wireframes to push the user interface (UI) development process. It can inspire the designer, resulting in a more fluid creative process. And is ultimately used to create graphic mockups, interactive prototypes, and the final design. Typically, a combination of sketching, storyboarding and wireframing in low or high-fidelity are used to achieve this."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "text",
+              "text": "In the following examples, you mostly see detail about product content and information hierarchy, and limited detail about structure, functionality, and behavior - that was done by the UX designers and information architects.",
+              "style": "body",
+              "box": [
+                50,
+                161,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50.0,
+                224,
+                240.0,
+                200
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                155.7,
+                313.132,
+                28.6,
+                21.736
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                163.708,
+                319.996
+              ],
+              "rx": 2.8600000000000003,
+              "ry": 2.8600000000000003,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 157.988 332.58 L 167.712 323.428 L 173.432 328.576 L 178.58 322.284 L 182.012 332.58 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Jesse Bob",
+              "style": "caption",
+              "box": [
+                50.0,
+                426,
+                240.0,
+                12
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                305.0,
+                224,
+                240.0,
+                200
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                410.7,
+                313.132,
+                28.6,
+                21.736
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                418.708,
+                319.996
+              ],
+              "rx": 2.8600000000000003,
+              "ry": 2.8600000000000003,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 412.988 332.58 L 422.712 323.428 L 428.432 328.576 L 433.58 322.284 L 437.012 332.58 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Andrew Brennan",
+              "style": "caption",
+              "box": [
+                305.0,
+                426,
+                240.0,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "8",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 8
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-devs",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Developers ",
+                  "style": "b"
+                },
+                "use wireframes to get a more tangible grasp of the site’s functionality. It gives the developer a clear picture of the elements that they will need to code."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "For back-end development, wireframes can be low-fidelity the way a UX designer or information architect might produce them. For front-end development, it’s more helpful to have high-fidelity wireframes a designer would produce - they care about content and information hierarchy as much as the structure, functionality and behavior.",
+              "style": "body",
+              "box": [
+                50,
+                127,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                224,
+                495,
+                200
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                310.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                318.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 334.92 L 294.588 323.272 L 301.868 329.824 L 308.42 321.816 L 312.788 334.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Mike Rhode",
+              "style": "caption",
+              "box": [
+                50,
+                428,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50.0,
+                450,
+                240.0,
+                150
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                155.7,
+                514.132,
+                28.6,
+                21.736
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                163.708,
+                520.996
+              ],
+              "rx": 2.8600000000000003,
+              "ry": 2.8600000000000003,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 157.988 533.58 L 167.712 524.428 L 173.432 529.576 L 178.58 523.284 L 182.012 533.58 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: UX Porn",
+              "style": "caption",
+              "box": [
+                50.0,
+                602,
+                240.0,
+                12
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                305.0,
+                450,
+                240.0,
+                150
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                410.7,
+                514.132,
+                28.6,
+                21.736
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                418.708,
+                520.996
+              ],
+              "rx": 2.8600000000000003,
+              "ry": 2.8600000000000003,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 412.988 533.58 L 422.712 524.428 L 428.432 529.576 L 433.58 523.284 L 437.012 533.58 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: UX Porn",
+              "style": "caption",
+              "box": [
+                305.0,
+                602,
+                240.0,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "9",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 9
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch2-analysts",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Business Analysts ",
+                  "style": "b"
+                },
+                "use wireframes to visually support the business rules and interaction requirements for a screen."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                38
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Depending on the business, industry or the analyst’s specific role, they will care more about only one or two of the following - structure, content, information hierarchy, functionality and behavior.",
+              "style": "body",
+              "box": [
+                50,
+                110,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Internal Business Stakeholders ",
+                  "style": "b"
+                },
+                "(ex: Product Managers, Project Managers and Executives) review wireframes to ensure that requirements and objectives are met through the design. It gives managers an early, close-up view of the site design (or re-design)."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                173,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "External Business Stakeholders ",
+                  "style": "b"
+                },
+                "(ex: Partners and Clients) also review wireframes to ensure requirements and objectives are met. They typically care more about annotated, polished (if not high-fidelity) wireframes - they want something clean and readable to quickly get up to speed."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                253,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "10",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 10
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-open",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "3",
+              "style": "chap_num",
+              "box": [
+                0,
+                50,
+                595,
+                80
+              ]
+            },
+            {
+              "type": "text",
+              "text": "50 SHADES OF WIREFRAMES",
+              "style": "chap_title",
+              "box": [
+                0,
+                150,
+                595,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The many styles that make wireframing a sexy part of product design",
+              "style": "chap_sub",
+              "box": [
+                40,
+                194,
+                515,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Now that you have a better understanding of who uses wireframes, what’s their purpose and how teams work together to use them, it’s time to cover the many shades of wireframing. Specifically, I cover the ways you can make wireframes, what levels of detail you can provide, and how to tie all product details together in the finishing stages.",
+              "style": "body",
+              "box": [
+                50,
+                236,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "text",
+              "text": "But first, let’s revisit the purpose of wireframing. Wireframes are visual representations of an interface, used to communicate the following details to get everyone on the same page:",
+              "style": "body",
+              "box": [
+                50,
+                333,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Structure - How will the pieces of this site be put together?",
+                "Content - What will be displayed on the site?",
+                "Informational hierarchy - How is this information organized and displayed?",
+                "Functionality - How will this interface work?",
+                "Behavior - How does it interact with the user? And how does it behave?"
+              ],
+              "box": [
+                50,
+                396,
+                495,
+                105
+              ],
+              "style": "bullet",
+              "marker": "•",
+              "marker_color": "ink",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "11",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 11
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-converge",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Wireframing & Prototyping Convergence",
+              "style": "h2",
+              "box": [
+                50,
+                64,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "There’s a lot of chatter about high-fidelity, functional prototypes, and MVPs these days. While that sounds sexy in theory, product teams can’t just go from 0 to 100mph in most cases - instead of making a Minimum Viable Product (MVP), you’ll make a Sucky User Experience (SUX).",
+              "style": "body",
+              "box": [
+                50,
+                94,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "What I’m seeing, however, is a convergence of tools for wireframing and prototyping, a blurring of traditionally distinct stages in the product development cycle to create a broadened spectrum of wireframe styles that allow teams to communicate at the level of detail and speed required.",
+              "style": "body",
+              "box": [
+                50,
+                174,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Choosing Your Wireframe Style",
+              "style": "h2",
+              "box": [
+                50,
+                254,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Okay, so there’s probably only a few kinds of wireframes you’ll ever use. But if you count variations of medium and level of detail, you could probably get close to 50 - and it matters!",
+              "style": "body",
+              "box": [
+                50,
+                284,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "12",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 12
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-language",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Whether you’re aware of it or not, every shade, line, text, graphic, interaction that you add to a wireframe impacts how people interpret and understand the product concepts. Like English (or French if you’re looking for a more romantic language), wireframing is a language - for product design and development.",
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The bottom line is that every team develops its own internal language, a slight variation from the norm, and wireframing is flexible enough to accommodate many styles to get the job done.",
+              "style": "body",
+              "box": [
+                50,
+                144,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Tools & Medium",
+              "style": "h2",
+              "box": [
+                50,
+                207,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Many pundits may disagree whether or not some of these tools and medium are relevant to wireframing, but if it looks like a wireframe and smells like a wireframe, I’m calling it a wireframe. Just get the wireframes done!",
+              "style": "body",
+              "box": [
+                50,
+                237,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "text": "13",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 13
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-paper",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Paper Cutouts. ",
+                  "style": "b"
+                },
+                "You can use standard paper wireframing kits (which was the precursor to the UXPin wireframing and prototyping software), or simply cut out the sketches you’ve made on paper - you can always cut down edges later for “re-sizing”."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                127,
+                495,
+                200
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                213.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                221.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 237.92 L 294.588 226.272 L 301.868 232.824 L 308.42 224.816 L 312.788 237.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Caryn Vainio, Winnie Chang, Adrian Kosmaczewski",
+              "style": "caption",
+              "box": [
+                50,
+                331,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "14",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 14
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-stencil",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Stenciling. ",
+                  "style": "b"
+                },
+                "There are many templates you can print out, stenciling kits to make your own, and full paper wireframing kits that come with standard paper elements like the UXPin paper product."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Wireframing Software. ",
+                  "style": "b"
+                },
+                "There are many digital wireframing software solutions, but only a few serious apps worth checking out, in our opinion. To name a few - UXPin, Balsamiq, Axure, and Proto.io are great."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                127,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                190,
+                495,
+                170
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                261.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                269.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 285.92 L 294.588 274.272 L 301.868 280.824 L 308.42 272.816 L 312.788 285.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: UXPin, Natalia Sourdis, iphonized",
+              "style": "caption",
+              "box": [
+                50,
+                364,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "15",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 15
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-graphic-sw",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Graphic Design Software. ",
+                  "style": "b"
+                },
+                "There are many digital graphics software (free and paid) that could be used but the vast majority of designers and product managers use Adobe Illustrator, Photoshop, or Sketch for graphic design already - so those are clear winners if you choose to use them for wireframing too."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Presentation Software. ",
+                  "style": "b"
+                },
+                "Most people have used presentation software in their life. The broad familiarity of this tool makes it another great basic option for creating and presenting wireframes - you basically have two choices, PowerPoint or Keynote, and templates like Keynotopia exist to get you started."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                144,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "16",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 16
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-fidelity",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Fidelity Levels",
+              "style": "h2",
+              "box": [
+                50,
+                64,
+                495,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Barring limitations on the medium and tools you use, there are varying levels of detail you can dive into based on the stage of the product design process and overall objective of the particular wireframe.",
+              "style": "body",
+              "box": [
+                50,
+                94,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Block Diagrams ",
+                  "style": "b"
+                },
+                "provide the most basic but essential information about a wireframe: the layout and types of content or functionality you would like to present to your visitors. You can also set the information hierarchy and typography in this stage by adding text and varying the sizes to show emphasis or hierarchy."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                157,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "text",
+              "text": "17",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 17
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-greybox",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Unsurprisingly, you can create this level of wireframe with every tool and medium mentioned above.",
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                38
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "“Grey Boxes” ",
+                  "style": "b"
+                },
+                "allow you to use the full grayscale spectrum to emphasize the layout and particular elements without taking the time to choose a color palette or cluttering your wireframe with “lorem ipsum” text. It’s especially great for testing user flows and organizing graphical content."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                110,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                190,
+                495,
+                200
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                276.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                284.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 300.92 L 294.588 289.272 L 301.868 295.824 L 308.42 287.816 L 312.788 300.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: Winnie Lim, Paul Armstrong, Eu Diaz",
+              "style": "caption",
+              "box": [
+                50,
+                394,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "18",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 18
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-hifi-text",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "High-Fidelity Text ",
+                  "style": "b"
+                },
+                "is one of several ways you can make a wireframe more realistic without going too granular into the graphical details. This may mean filling in the actual copy, the copy length, ideal font, sizing, and weights."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                55
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "High-Fidelity Color ",
+                  "style": "b"
+                },
+                "is another way you can make a wireframe more realistic. This may mean filling in very specific background, button, text, or other colors to emphasize desired actions or user flows beyond what grayscale can offer. Be careful not to go crazy with the color."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                127,
+                495,
+                72
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                207,
+                495,
+                170
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                278.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                286.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 302.92 L 294.588 291.272 L 301.868 297.824 L 308.42 289.816 L 312.788 302.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: UXPin, Viget Labs",
+              "style": "caption",
+              "box": [
+                50,
+                381,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "19",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 19
+      }
+    },
+    {
+      "mode": "page",
+      "id": "ch3-hifi-media",
+      "master": "book",
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "High-Fidelity Media ",
+                  "style": "b"
+                },
+                "is another way you can make a wireframe more realistic. This may mean filling in a picture, video, thumbnail, avatar, or background image. This is becoming increasingly popular with the proliferation of content-centric products, since the type of content can have a significant impact on the overall structure and information hierarchy."
+              ],
+              "style": "body",
+              "box": [
+                50,
+                64,
+                495,
+                89
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                50,
+                161,
+                495,
+                220
+              ],
+              "fill": "lgrey"
+            },
+            {
+              "type": "rect",
+              "box": [
+                279.3,
+                257.168,
+                36.4,
+                27.663999999999998
+              ],
+              "fill": "none",
+              "stroke": {
+                "color": "midgrey",
+                "width": 1.4
+              },
+              "radius": 2
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                289.492,
+                265.904
+              ],
+              "rx": 3.6399999999999997,
+              "ry": 3.6399999999999997,
+              "fill": "midgrey"
+            },
+            {
+              "type": "path",
+              "d": "M 282.212 281.92 L 294.588 270.272 L 301.868 276.824 L 308.42 268.816 L 312.788 281.92 Z",
+              "fill": "midgrey"
+            },
+            {
+              "type": "text",
+              "text": "image: UX Porn, Jesse Bennett-Chamberlain",
+              "style": "caption",
+              "box": [
+                50,
+                385,
+                495,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "20",
+              "style": "pageno",
+              "box": [
+                505,
+                800,
+                40,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "src_page": 20
+      }
+    }
+  ]
+}

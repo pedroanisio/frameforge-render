@@ -105,8 +105,8 @@ def _render(page: dict, doc: dict) -> tuple[str, Renderer]:
 def _blocks(svg: str) -> list[tuple[float, list[str], list[float]]]:
     """Every emitted `<text>` as (y, its lines, its per-line advances)."""
     out = []
-    for y, body in re.findall(r'<text y="([-\d.]+)"[^>]*>(.*?)</text>', svg, re.S):
-        lines = re.findall(r"<tspan[^>]*>(.*?)</tspan>", body, re.S)
+    for y, body in re.findall(r'<text y="([-\d.]+)"[^>]*>(.*?)</text>', svg, re.DOTALL):
+        lines = re.findall(r"<tspan[^>]*>(.*?)</tspan>", body, re.DOTALL)
         dys = [float(v) for v in re.findall(r'dy="([-\d.]+)"', body)]
         out.append((float(y), lines, dys))
     return out

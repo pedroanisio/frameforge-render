@@ -1,0 +1,80 @@
+{
+  "documents": {
+    "amazon-proxy-2026.fg.json": {
+      "bytes": 158999,
+      "sha256": "eb18fe27e5b2bbe94274da601c0da7777a084d86f42bc5acc06c870e1a22a669"
+    },
+    "book-composition.fg.yaml": {
+      "bytes": 146455,
+      "retrieved": "2026-08-01",
+      "sha256": "cc4241c9699bfc9f9e56dc41171667c111efa595a801a5788942573b049c29dd",
+      "source": "frameforge monorepo, tests/fixtures",
+      "source_commit": "e310ad0"
+    },
+    "chroma-styling-showcase.fg.json": {
+      "bytes": 23721,
+      "sha256": "9565e32689707c5f76936a12619e9f16046f1314896cf6b7c8233395c9bc5d69"
+    },
+    "docusign-deck-v2.fg.json": {
+      "bytes": 742569,
+      "sha256": "a7b102d146399abf8520327be022711952bc568db17ed3e72f1a56a47859d566"
+    },
+    "ieee-reference-guide.fg.json": {
+      "bytes": 32827,
+      "sha256": "6f8f5992e5ae6c763cfec373bb6dfa7566a1abbd85e98d399fe020630b0b9051"
+    },
+    "king-kong-manga.fg.yaml": {
+      "bytes": 3713108,
+      "retrieved": "2026-08-01",
+      "sha256": "28aa8bce2b1fd02d89ce04563cbc2bec0b43a3fcc87d40c01092c27503844aaf",
+      "source": "frameforge monorepo, tests/fixtures",
+      "source_commit": "e310ad0"
+    },
+    "mckinsey-7s.fg.json": {
+      "bytes": 32179,
+      "sha256": "8ac4b22697ee773e6b82a9c441cbd584b1f9b624a508635e550d6ea155465aba"
+    },
+    "neutron-stars.fg.json": {
+      "bytes": 28348,
+      "sha256": "339383d94612b0a1f8683438dcce5d0dc85a666a98e06272145aebd2fed3b9c9"
+    },
+    "ninja-hacker-manga.fg.yaml": {
+      "bytes": 911491,
+      "retrieved": "2026-08-01",
+      "sha256": "77a1a8c1193dc9a73009a7f447457488a8c51a595a78e1f4e90b272e639e81ce",
+      "source": "frameforge monorepo, tests/fixtures",
+      "source_commit": "e310ad0"
+    },
+    "pals-genai-arch-ptbr.fg.yaml": {
+      "bytes": 154910,
+      "retrieved": "2026-08-01",
+      "sha256": "809554a757b9993447dd5c92500812cc70da5ffc896378cb769a522486e6798d",
+      "source": "frameforge monorepo, tests/fixtures",
+      "source_commit": "e310ad0"
+    },
+    "spans-and-links.fg.json": {
+      "bytes": 2636,
+      "sha256": "1c066cc01780a81913353fe45ec61f8cbcbdfda1b00177804ffcfa08e568c1f2"
+    },
+    "spectral-methods.fg.json": {
+      "bytes": 8105,
+      "sha256": "b34e8bbb8d6f87684a08c3f75b7012e79c47043c8b3770ec80e1d689dacad73b"
+    },
+    "standard-model.fg.yaml": {
+      "bytes": 88395,
+      "retrieved": "2026-08-01",
+      "sha256": "bc0462bd6e2295311716feca5bf668d6955847044b320f7fe43e70601537787a",
+      "source": "frameforge monorepo, tests/fixtures",
+      "source_commit": "e310ad0"
+    },
+    "wireframing-guide.fg.json": {
+      "bytes": 97472,
+      "sha256": "e47d23a24230b80676d42bd31fc627c5f15de2c80fbb5914fd9e9de5ccaa9c82"
+    }
+  },
+  "note": "The LOCK is ours, not upstream's. Upstream's refs predate this engine's justification and identity fixes, so importing them would import known-wrong pixels. The 2026-08-01 additions come from the monorepo's tests/fixtures rather than its b1/ oracle, and each records its own source and commit: tier 1 grew from 21 to 48 pages in this pass, and tier 2 has to stay at least twice that or it is not adding breadth.",
+  "retrieved": "2026-08-01",
+  "source": "frameforge monorepo, tests/fixtures/b1 (the b1 oracle corpus)",
+  "source_commit": "98515a239da738af5bf23c834223661214cc9035",
+  "why": "Tier 2 is a BULK regression oracle, not a specimen corpus. These documents are copies and are recorded as such: STANDARD.md A2 forbids copying into tests/fixtures/ so a specimen never inherits another project's purposes, and does not forbid using real documents as oracle input. Their typography is not graded here."
+}

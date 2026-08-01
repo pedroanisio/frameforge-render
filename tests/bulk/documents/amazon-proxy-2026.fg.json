@@ -1,0 +1,6295 @@
+{
+  "dsl": "FrameForge",
+  "version": "2.0.0",
+  "profile": "report",
+  "title": "Amazon 2026 Proxy Statement — first 20 pages (FrameForge replica)",
+  "description": "Structural replica of pp. 1–20 of the Amazon.com, Inc. 2026 Notice & Proxy Statement. Director photos and the amazon wordmark/arrow are trademarks, shown as labelled placeholders. Dense overview-page bullet lists are representative samples; bios pp. 14–20 use one data-driven template.",
+  "lang": "en-US",
+  "defs": {
+    "tokens": {
+      "colors": {
+        "orange": "#FF9900",
+        "orange_d": "#E47911",
+        "ink": "#232F3E",
+        "slate": "#37475A",
+        "body": "#2b2b2b",
+        "muted": "#6f7680",
+        "line": "#d8dadd",
+        "rule": "#F0A93B",
+        "tint": "#FDF4E8",
+        "paper": "#ffffff",
+        "green": "#1f9d57",
+        "photo": "#9aa0a6",
+        "cover0": "#FFB23E",
+        "cover1": "#FF9900",
+        "cover2": "#F47F1A"
+      },
+      "fonts": {
+        "ember": {
+          "family": "Amazon Ember",
+          "fallback": [
+            "Helvetica Neue",
+            "Arial",
+            "sans-serif"
+          ]
+        }
+      },
+      "text_styles": {
+        "cover_title": {
+          "font_family": "ember",
+          "font_size": 30,
+          "font_weight": 300,
+          "color": "ink",
+          "line_height": 1.18
+        },
+        "cover_meta": {
+          "font_family": "ember",
+          "font_size": 10.5,
+          "color": "slate",
+          "line_height": 1.3
+        },
+        "wordmark": {
+          "font_family": "ember",
+          "font_size": 28,
+          "font_weight": 700,
+          "color": "ink",
+          "letter_spacing": "-0.02em"
+        },
+        "ci": {
+          "font_style": "italic",
+          "color": "slate"
+        },
+        "ph_note": {
+          "font_family": "ember",
+          "font_size": 7,
+          "font_style": "italic",
+          "color": "muted"
+        },
+        "ph_in": {
+          "font_family": "ember",
+          "font_size": 10,
+          "color": "paper",
+          "text_align": "center",
+          "font_weight": 700
+        },
+        "eyebrow": {
+          "font_family": "ember",
+          "font_size": 10,
+          "font_weight": 700,
+          "color": "orange_d",
+          "letter_spacing": "0.12em"
+        },
+        "h1_gray": {
+          "font_family": "ember",
+          "font_size": 24,
+          "font_weight": 300,
+          "color": "slate",
+          "line_height": 1.1
+        },
+        "h1_orange": {
+          "font_family": "ember",
+          "font_size": 25,
+          "font_weight": 400,
+          "color": "orange",
+          "line_height": 1.05
+        },
+        "h2_orange": {
+          "font_family": "ember",
+          "font_size": 17,
+          "font_weight": 400,
+          "color": "orange"
+        },
+        "h2_dark": {
+          "font_family": "ember",
+          "font_size": 15,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "lead": {
+          "font_family": "ember",
+          "font_size": 9.5,
+          "color": "body",
+          "line_height": 1.4
+        },
+        "lead_i": {
+          "font_family": "ember",
+          "font_size": 10,
+          "font_style": "italic",
+          "color": "slate"
+        },
+        "body": {
+          "font_family": "ember",
+          "font_size": 8.8,
+          "color": "body",
+          "line_height": 1.45,
+          "text_align": "justify",
+          "hyphens": "auto"
+        },
+        "bull": {
+          "font_family": "ember",
+          "font_size": 8.8,
+          "color": "body",
+          "line_height": 1.35
+        },
+        "bull_s": {
+          "font_family": "ember",
+          "font_size": 8.5,
+          "color": "body",
+          "line_height": 1.32
+        },
+        "th": {
+          "font_family": "ember",
+          "font_size": 8,
+          "font_weight": 700,
+          "color": "ink",
+          "text_transform": "uppercase",
+          "letter_spacing": "0.04em"
+        },
+        "biz": {
+          "font_family": "ember",
+          "font_size": 8.6,
+          "color": "body",
+          "line_height": 1.3
+        },
+        "rec": {
+          "font_family": "ember",
+          "font_size": 8.4,
+          "color": "body",
+          "line_height": 1.3
+        },
+        "rec_b": {
+          "font_family": "ember",
+          "font_size": 9,
+          "font_weight": 700,
+          "color": "ink",
+          "line_height": 1.2
+        },
+        "prop_t": {
+          "font_family": "ember",
+          "font_size": 11,
+          "font_weight": 700,
+          "color": "ink",
+          "line_height": 1.15
+        },
+        "chip_for": {
+          "font_family": "ember",
+          "font_size": 9,
+          "font_weight": 800,
+          "color": "green"
+        },
+        "chip_against": {
+          "font_family": "ember",
+          "font_size": 9,
+          "font_weight": 800,
+          "color": "ink"
+        },
+        "bull_big": {
+          "font_family": "ember",
+          "font_size": 11,
+          "color": "orange"
+        },
+        "stat_num": {
+          "font_family": "ember",
+          "font_size": 19,
+          "font_weight": 800,
+          "color": "orange_d"
+        },
+        "stat_label": {
+          "font_family": "ember",
+          "font_size": 8.4,
+          "color": "slate",
+          "line_height": 1.25
+        },
+        "notice_lbl": {
+          "font_family": "ember",
+          "font_size": 10,
+          "font_weight": 700,
+          "color": "orange_d"
+        },
+        "notice_val": {
+          "font_family": "ember",
+          "font_size": 9,
+          "color": "body"
+        },
+        "notice_val_i": {
+          "font_family": "ember",
+          "font_size": 9,
+          "font_style": "italic",
+          "color": "body"
+        },
+        "icon_orange": {
+          "font_family": "ember",
+          "font_size": 11,
+          "color": "orange_d"
+        },
+        "sig": {
+          "font_family": "ember",
+          "font_size": 16,
+          "font_style": "italic",
+          "color": "ink"
+        },
+        "foot_label": {
+          "font_family": "ember",
+          "font_size": 7.6,
+          "font_weight": 700,
+          "color": "ink",
+          "line_height": 1.15
+        },
+        "foot_val": {
+          "font_family": "ember",
+          "font_size": 7.6,
+          "color": "body",
+          "line_height": 1.2
+        },
+        "fwd": {
+          "font_family": "ember",
+          "font_size": 7,
+          "color": "muted",
+          "line_height": 1.3
+        },
+        "b": {
+          "font_weight": 700
+        },
+        "toc_h": {
+          "font_family": "ember",
+          "font_size": 9,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "toc_e": {
+          "font_family": "ember",
+          "font_size": 9,
+          "color": "body"
+        },
+        "toc_pg": {
+          "font_family": "ember",
+          "font_size": 9,
+          "color": "body",
+          "text_align": "right"
+        },
+        "key_hdr": {
+          "font_family": "ember",
+          "font_size": 12,
+          "font_weight": 700,
+          "color": "orange_d"
+        },
+        "key_item": {
+          "font_family": "ember",
+          "font_size": 8.6,
+          "font_weight": 700,
+          "color": "ink",
+          "line_height": 1.2
+        },
+        "key_pg": {
+          "font_family": "ember",
+          "font_size": 8,
+          "color": "muted"
+        },
+        "vote_hdr": {
+          "font_family": "ember",
+          "font_size": 9.5,
+          "font_weight": 800,
+          "color": "orange_d",
+          "letter_spacing": "0.04em"
+        },
+        "vote_sub": {
+          "font_family": "ember",
+          "font_size": 8,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "vote_val": {
+          "font_family": "ember",
+          "font_size": 8,
+          "color": "body",
+          "line_height": 1.25
+        },
+        "name": {
+          "font_family": "ember",
+          "font_size": 13,
+          "font_weight": 700,
+          "color": "orange_d",
+          "line_height": 1.1
+        },
+        "bititle": {
+          "font_family": "ember",
+          "font_size": 9,
+          "color": "ink",
+          "line_height": 1.25
+        },
+        "skillshdr": {
+          "font_family": "ember",
+          "font_size": 8.6,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "skill": {
+          "font_family": "ember",
+          "font_size": 8.2,
+          "color": "orange_d",
+          "line_height": 1.3
+        },
+        "sect_label": {
+          "font_family": "ember",
+          "font_size": 9.2,
+          "font_weight": 700,
+          "color": "ink"
+        },
+        "foot_sec": {
+          "font_family": "ember",
+          "font_size": 7.5,
+          "color": "muted",
+          "text_transform": "uppercase",
+          "letter_spacing": "0.06em"
+        },
+        "foot_pg": {
+          "font_family": "ember",
+          "font_size": 8,
+          "color": "muted",
+          "text_align": "right"
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "mode": "page",
+      "id": "cover",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "rect",
+              "box": [
+                0,
+                0,
+                612,
+                792
+              ],
+              "fill": "paper"
+            },
+            {
+              "type": "text",
+              "text": "Notice of 2026\nAnnual Meeting\nof Shareholders\n& Proxy Statement",
+              "style": "cover_title",
+              "box": [
+                60,
+                70,
+                360,
+                200
+              ]
+            },
+            {
+              "type": "text",
+              "text": "amazon",
+              "style": "wordmark",
+              "box": [
+                432,
+                78,
+                120.0,
+                30.0
+              ]
+            },
+            {
+              "type": "path",
+              "d": "M 436 104.0 q 56.0 16.0 108.0 2.0",
+              "fill": "none",
+              "stroke": {
+                "color": "orange",
+                "width": 2.6
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 530.0 100.0 l 10 6.0 l -3 -11.0 z",
+              "fill": "orange"
+            },
+            {
+              "type": "text",
+              "text": "9:00 a.m., Pacific Time",
+              "style": "cover_meta",
+              "box": [
+                60,
+                300,
+                360,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wednesday, May 20, 2026",
+              "style": "cover_meta",
+              "box": [
+                60,
+                314,
+                360,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                "Virtual Meeting Site: ",
+                {
+                  "text": "www.virtualshareholdermeeting.com/AMZN2026",
+                  "style": "ci"
+                }
+              ],
+              "style": "cover_meta",
+              "box": [
+                60,
+                336,
+                460,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                0,
+                400,
+                612,
+                392
+              ],
+              "fill": {
+                "kind": "linear",
+                "stops": [
+                  {
+                    "color": "#FFB23E",
+                    "position": "0%"
+                  },
+                  {
+                    "color": "#FF9900",
+                    "position": "55%"
+                  },
+                  {
+                    "color": "#F2780F",
+                    "position": "100%"
+                  }
+                ],
+                "angle": "150deg"
+              }
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                300,
+                560
+              ],
+              "rx": 300,
+              "ry": 300,
+              "fill": {
+                "kind": "radial",
+                "stops": [
+                  {
+                    "color": "rgba(255,225,170,0.55)",
+                    "position": "0%"
+                  },
+                  {
+                    "color": "rgba(255,225,170,0)",
+                    "position": "70%"
+                  }
+                ],
+                "shape": "circle",
+                "at": "50% 50%"
+              },
+              "style": {
+                "mix_blend_mode": "screen"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 120 560 q 200 150 470 30",
+              "fill": "none",
+              "stroke": {
+                "color": "#FFC266",
+                "width": 26
+              },
+              "style": {
+                "stroke_linecap": "round",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "3px",
+                    "blur": "10px",
+                    "color": "rgba(180,90,0,0.35)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 560 575 l 30 24 l -8 -40 z",
+              "fill": "#FFC266"
+            },
+            {
+              "type": "text",
+              "text": "(cover — brand image and amazon wordmark shown as placeholders; the arrow mark is a trademark)",
+              "style": "ph_note",
+              "box": [
+                60,
+                770,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "overview",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "PROXY OVERVIEW",
+              "style": "eyebrow",
+              "box": [
+                60,
+                60,
+                400,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Annual Meeting of Shareholders",
+              "style": "h1_gray",
+              "box": [
+                60,
+                76,
+                460,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To Be Held on Wednesday, May 20, 2026",
+              "style": "lead_i",
+              "box": [
+                60,
+                110,
+                460,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Meeting Agenda",
+              "style": "h2_orange",
+              "box": [
+                60,
+                138,
+                300,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Thank you for being an Amazon shareholder. No matter how large or small your holdings may be, your vote is important to us, and we encourage you to vote your shares in accordance with the Board’s recommendations. The information here is only an overview—you can learn more by reading our Proxy Statement and Annual Report.",
+              "style": "body",
+              "box": [
+                60,
+                166,
+                492,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Voting Items",
+              "style": "th",
+              "box": [
+                60,
+                232,
+                260,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board’s Voting Recommendation",
+              "style": "th",
+              "box": [
+                330,
+                232,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "More Information (Page)",
+              "style": "th",
+              "box": [
+                462,
+                232,
+                90,
+                24
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                258
+              ],
+              "to": [
+                552,
+                258
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                263,
+                504,
+                30
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "5px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "1. Election of 11 directors",
+              "style": "biz",
+              "box": [
+                60,
+                266,
+                260,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "FOR\n(each nominee)",
+              "style": "rec_b",
+              "box": [
+                330,
+                266,
+                150,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2",
+              "style": "rec",
+              "box": [
+                462,
+                266,
+                80,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2. Ratification of Ernst & Young as independent auditors",
+              "style": "biz",
+              "box": [
+                60,
+                300,
+                260,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "FOR",
+              "style": "rec_b",
+              "box": [
+                330,
+                300,
+                150,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "25",
+              "style": "rec",
+              "box": [
+                462,
+                300,
+                80,
+                28
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                331,
+                504,
+                30
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "5px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "3. Advisory vote to approve executive compensation",
+              "style": "biz",
+              "box": [
+                60,
+                334,
+                260,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "FOR",
+              "style": "rec_b",
+              "box": [
+                330,
+                334,
+                150,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "28",
+              "style": "rec",
+              "box": [
+                462,
+                334,
+                80,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "4-7. Shareholder proposals",
+              "style": "biz",
+              "box": [
+                60,
+                368,
+                260,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "AGAINST\n(each proposal)",
+              "style": "rec_b",
+              "box": [
+                330,
+                368,
+                150,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "30",
+              "style": "rec",
+              "box": [
+                462,
+                368,
+                80,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shareholder Engagement (Since Beginning of 2025)",
+              "style": "h2_orange",
+              "box": [
+                60,
+                410,
+                400,
+                20
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                436,
+                230,
+                70
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "8px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "66 of 100",
+              "style": "stat_num",
+              "box": [
+                76,
+                448,
+                200,
+                26
+              ]
+            },
+            {
+              "type": "text",
+              "text": "largest unaffiliated shareholders engaged",
+              "style": "stat_label",
+              "box": [
+                76,
+                476,
+                200,
+                24
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                310,
+                436,
+                230,
+                70
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "8px"
+              }
+            },
+            {
+              "type": "text",
+              "text": ">22%",
+              "style": "stat_num",
+              "box": [
+                326,
+                448,
+                200,
+                26
+              ]
+            },
+            {
+              "type": "text",
+              "text": "of stock owned by holders the lead independent director met with",
+              "style": "stat_label",
+              "box": [
+                326,
+                476,
+                210,
+                30
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement i",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "gov-highlights",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Corporate Governance Highlights",
+              "style": "h2_orange",
+              "box": [
+                60,
+                64,
+                460,
+                22
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "We have a single class of common stock with equal voting rights (one share, one vote).",
+                "We have a declassified board—all directors are elected annually.",
+                "We have a majority voting standard for the election of directors.",
+                "We have a lead independent director appointed by the independent directors.",
+                "We prohibit hedging, speculative, and derivative transactions by directors and officers.",
+                "Shareholders owning at least 25% of shares may call a special meeting."
+              ],
+              "box": [
+                60,
+                92,
+                492,
+                150
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "Executive Compensation Overview",
+              "style": "h2_orange",
+              "box": [
+                60,
+                250,
+                460,
+                22
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Our philosophy is anchored on periodic grants of time-vested RSUs that vest over the long term, aligning executive compensation with the returns we deliver to shareholders.",
+                "At our 2025 Annual Meeting, 78% of votes cast supported our say-on-pay advisory vote.",
+                "The Committee granted no equity to our CEO or named executives in 2025, and none to our CEO since 2021."
+              ],
+              "box": [
+                60,
+                278,
+                492,
+                150
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "[Representative selection of the source’s governance and compensation highlight bullets.]",
+              "style": "ph_note",
+              "box": [
+                60,
+                470,
+                492,
+                12
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement ii",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "proposals-1",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Shareholder Proposals and Vote Recommendations",
+              "style": "h1_gray",
+              "box": [
+                60,
+                60,
+                492,
+                28
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                100,
+                492,
+                4
+              ],
+              "fill": "rule"
+            },
+            {
+              "type": "text",
+              "text": "4  Report on Charitable Partnerships",
+              "style": "prop_t",
+              "box": [
+                60,
+                110,
+                342,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "We support a wide range of programs that help thousands of charities and communities worldwide.",
+                "Our Nominating and Corporate Governance Committee oversees corporate social responsibility risks."
+              ],
+              "box": [
+                68,
+                146,
+                342,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "AGAINST",
+              "style": "chip_against",
+              "box": [
+                432,
+                110,
+                120,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Page 33",
+              "style": "rec",
+              "box": [
+                432,
+                128,
+                120,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                230,
+                492,
+                4
+              ],
+              "fill": "rule"
+            },
+            {
+              "type": "text",
+              "text": "5  Additional Reporting on Impact of Data Centers on Climate Commitments",
+              "style": "prop_t",
+              "box": [
+                60,
+                240,
+                342,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Our current public reporting already addresses the proposal’s concerns, making the report unnecessary.",
+                "In 2024, carbon intensity fell for the sixth consecutive year, down 4% on 11% business growth."
+              ],
+              "box": [
+                68,
+                276,
+                342,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "AGAINST",
+              "style": "chip_against",
+              "box": [
+                432,
+                240,
+                120,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Page 35",
+              "style": "rec",
+              "box": [
+                432,
+                258,
+                120,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                360,
+                492,
+                4
+              ],
+              "fill": "rule"
+            },
+            {
+              "type": "text",
+              "text": "6  Report on Impact of Climate Commitments",
+              "style": "prop_t",
+              "box": [
+                60,
+                370,
+                342,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "We evaluate and adapt our sustainability approach to navigate evolving demands.",
+                "The additional financial reporting requested would be impractical and potentially misleading."
+              ],
+              "box": [
+                68,
+                406,
+                342,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "AGAINST",
+              "style": "chip_against",
+              "box": [
+                432,
+                370,
+                120,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Page 38",
+              "style": "rec",
+              "box": [
+                432,
+                388,
+                120,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement iii",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "proposals-2",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "rect",
+              "box": [
+                60,
+                80,
+                492,
+                4
+              ],
+              "fill": "rule"
+            },
+            {
+              "type": "text",
+              "text": "7  Mandatory Independent Board Chair Policy",
+              "style": "prop_t",
+              "box": [
+                60,
+                90,
+                342,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "We are committed to strong, independent leadership of the Board; our lead independent director reinforces independent oversight.",
+                "Our governance guidelines let the Board determine the optimal leadership structure for Amazon at any given time.",
+                "Our current structure provides robust risk oversight by independent directors."
+              ],
+              "box": [
+                68,
+                126,
+                342,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "AGAINST",
+              "style": "chip_against",
+              "box": [
+                432,
+                90,
+                120,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Page 42",
+              "style": "rec",
+              "box": [
+                432,
+                108,
+                120,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement iv",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "global-customers",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Global Impact Highlights",
+              "style": "h1_orange",
+              "box": [
+                60,
+                64,
+                492,
+                32
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Our Customers",
+              "style": "h2_dark",
+              "box": [
+                60,
+                108,
+                492,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "We obsess over making customers’ lives better and easier with sharp pricing, vast selection, and record delivery speeds.",
+              "style": "lead",
+              "box": [
+                60,
+                134,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Delivered over 13 billion items the same or next day globally to Prime members—our fastest speeds ever.",
+                "Named the lowest-priced U.S. retailer by Profitero, on average 14% lower than other major retailers.",
+                "Scaled the Rufus AI shopping assistant to more than 300 million customers.",
+                "Trainium2 fully subscribed with 1.4 million chips landed; launched Trainium3, up to 40% more price-performant.",
+                "Expanded the Amazon Leo low-Earth-orbit fleet to more than 200 satellites."
+              ],
+              "box": [
+                60,
+                168,
+                330,
+                200
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "rect",
+              "box": [
+                372,
+                168,
+                180,
+                130
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "10px",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "4px",
+                    "blur": "12px",
+                    "color": "rgba(0,0,0,0.18)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                372,
+                226,
+                180,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "[Representative selection of this section’s bullets.]",
+              "style": "ph_note",
+              "box": [
+                60,
+                378,
+                492,
+                12
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement v",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "global-employees",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Our Employees and Partners",
+              "style": "h2_dark",
+              "box": [
+                60,
+                64,
+                492,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "With more than one million U.S. employees, we have created more jobs in the country than any other company over the past decade.",
+              "style": "lead",
+              "box": [
+                60,
+                90,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Investing over $1 billion in U.S. pay and benefits—average total comp above $30/hour including elected benefits.",
+                "Global Recordable Incident Rate improved 43% over six years and 14% year over year.",
+                "Invested more than $2.5 billion to advance safety progress since 2019.",
+                "Announced Future Ready 2030: a $2.5 billion goal to train 50 million people globally.",
+                "Upskilled over 700,000 employees globally."
+              ],
+              "box": [
+                60,
+                124,
+                330,
+                200
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "rect",
+              "box": [
+                372,
+                124,
+                180,
+                130
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "10px",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "4px",
+                    "blur": "12px",
+                    "color": "rgba(0,0,0,0.18)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                372,
+                182,
+                180,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "[Representative selection of this section’s bullets.]",
+              "style": "ph_note",
+              "box": [
+                60,
+                334,
+                492,
+                12
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement vi",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "global-planet",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Our Planet",
+              "style": "h2_dark",
+              "box": [
+                60,
+                64,
+                492,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The Climate Pledge is our goal to reach net-zero carbon emissions by 2040, with more than 640 signatories across 60+ industries.",
+              "style": "lead",
+              "box": [
+                60,
+                90,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Reached a global data-center PUE of 1.15 in 2024 (best site 1.04).",
+                "Custom In-Row Heat Exchanger is 20% more power efficient and uses 9% less water than air-cooled sites.",
+                "Invested in more than 700 carbon-free energy projects worldwide (40+ GW capacity).",
+                "Removed all plastic air pillows from delivery packaging globally.",
+                "Deployed more than 40,000 electric delivery vehicles globally."
+              ],
+              "box": [
+                60,
+                124,
+                330,
+                200
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "rect",
+              "box": [
+                372,
+                124,
+                180,
+                130
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "10px",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "4px",
+                    "blur": "12px",
+                    "color": "rgba(0,0,0,0.18)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                372,
+                182,
+                180,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "[Representative selection of this section’s bullets.]",
+              "style": "ph_note",
+              "box": [
+                60,
+                334,
+                492,
+                12
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement vii",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "global-communities",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "Our Communities",
+              "style": "h2_dark",
+              "box": [
+                60,
+                64,
+                492,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Our U.S. investments reached more than $340 billion in 2025, contributing more than $1.8 trillion to the U.S. economy since 2010.",
+              "style": "lead",
+              "box": [
+                60,
+                90,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "134,000+ employees across 55 countries volunteered during our Global Month of Volunteering.",
+                "Delivered more than 60 million free meals across the U.S. and UK.",
+                "Committed $3.6 billion to keep 35,000 homes affordable for 99 years.",
+                "Since 2017, delivered 26 million+ relief items across 200+ disasters.",
+                "Responded to 30 natural disasters across 12 countries in 2025."
+              ],
+              "box": [
+                60,
+                124,
+                330,
+                200
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "rect",
+              "box": [
+                372,
+                124,
+                180,
+                130
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "10px",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "4px",
+                    "blur": "12px",
+                    "color": "rgba(0,0,0,0.18)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                372,
+                182,
+                180,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "[Representative selection of this section’s bullets.]",
+              "style": "ph_note",
+              "box": [
+                60,
+                334,
+                492,
+                12
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement viii",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "notice",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "amazon",
+              "style": "wordmark",
+              "box": [
+                60,
+                56,
+                114.0,
+                28.5
+              ]
+            },
+            {
+              "type": "path",
+              "d": "M 64 80.7 q 53.0 15.2 102.0 1.9",
+              "fill": "none",
+              "stroke": {
+                "color": "orange",
+                "width": 2.4699999999999998
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "path",
+              "d": "M 152.0 76.9 l 10 5.699999999999999 l -3 -10.45 z",
+              "fill": "orange"
+            },
+            {
+              "type": "text",
+              "text": "NOTICE OF 2026 ANNUAL MEETING\nOF SHAREHOLDERS",
+              "style": "h1_gray",
+              "box": [
+                60,
+                96,
+                492,
+                60
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                72,
+                178
+              ],
+              "rx": 12,
+              "ry": 12,
+              "fill": "none",
+              "stroke": {
+                "color": "orange",
+                "width": 1.6
+              }
+            },
+            {
+              "type": "text",
+              "text": "Date and Time",
+              "style": "notice_lbl",
+              "box": [
+                92,
+                170,
+                200,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Wednesday, May 20, 2026",
+              "style": "notice_val",
+              "box": [
+                60,
+                194,
+                240,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "9:00 a.m., Pacific Time",
+              "style": "notice_val",
+              "box": [
+                60,
+                208,
+                240,
+                14
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                322,
+                178
+              ],
+              "rx": 12,
+              "ry": 12,
+              "fill": "none",
+              "stroke": {
+                "color": "orange",
+                "width": 1.6
+              }
+            },
+            {
+              "type": "text",
+              "text": "Virtual Meeting Site",
+              "style": "notice_lbl",
+              "box": [
+                342,
+                170,
+                220,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "www.virtualshareholdermeeting.com/AMZN2026",
+              "style": "notice_val_i",
+              "box": [
+                310,
+                194,
+                280,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Items of Business:",
+              "style": "th",
+              "box": [
+                60,
+                240,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Our Board of Directors Recommends You Vote:",
+              "style": "th",
+              "box": [
+                352,
+                240,
+                200,
+                28
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                262,
+                504,
+                40
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "6px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "•",
+              "style": "bull_big",
+              "box": [
+                60,
+                266,
+                12,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To elect the eleven directors named in the Proxy Statement to serve until the next Annual Meeting",
+              "style": "biz",
+              "box": [
+                74,
+                266,
+                282,
+                34
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                364,
+                273
+              ],
+              "rx": 8,
+              "ry": 8,
+              "fill": "green"
+            },
+            {
+              "type": "path",
+              "d": "M 360.5 273 l 2.5 2.8 l 4.5 -5.5",
+              "fill": "none",
+              "stroke": {
+                "color": "paper",
+                "width": 1.6
+              },
+              "style": {
+                "stroke_linecap": "round",
+                "stroke_linejoin": "round"
+              }
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "FOR ",
+                  "style": "chip_for"
+                },
+                "the election of each director nominee"
+              ],
+              "style": "rec",
+              "box": [
+                380,
+                266,
+                172,
+                34
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                306,
+                504,
+                40
+              ],
+              "fill": "paper",
+              "style": {
+                "border_radius": "6px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "•",
+              "style": "bull_big",
+              "box": [
+                60,
+                310,
+                12,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To ratify the appointment of Ernst & Young LLP as our independent auditors for fiscal year 2026",
+              "style": "biz",
+              "box": [
+                74,
+                310,
+                282,
+                34
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                364,
+                317
+              ],
+              "rx": 8,
+              "ry": 8,
+              "fill": "green"
+            },
+            {
+              "type": "path",
+              "d": "M 360.5 317 l 2.5 2.8 l 4.5 -5.5",
+              "fill": "none",
+              "stroke": {
+                "color": "paper",
+                "width": 1.6
+              },
+              "style": {
+                "stroke_linecap": "round",
+                "stroke_linejoin": "round"
+              }
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "FOR ",
+                  "style": "chip_for"
+                },
+                "the ratification of the appointment"
+              ],
+              "style": "rec",
+              "box": [
+                380,
+                310,
+                172,
+                34
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                350,
+                504,
+                40
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "6px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "•",
+              "style": "bull_big",
+              "box": [
+                60,
+                354,
+                12,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To conduct an advisory vote to approve our executive compensation",
+              "style": "biz",
+              "box": [
+                74,
+                354,
+                282,
+                34
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                364,
+                361
+              ],
+              "rx": 8,
+              "ry": 8,
+              "fill": "green"
+            },
+            {
+              "type": "path",
+              "d": "M 360.5 361 l 2.5 2.8 l 4.5 -5.5",
+              "fill": "none",
+              "stroke": {
+                "color": "paper",
+                "width": 1.6
+              },
+              "style": {
+                "stroke_linecap": "round",
+                "stroke_linejoin": "round"
+              }
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "FOR ",
+                  "style": "chip_for"
+                },
+                "approval, on an advisory basis"
+              ],
+              "style": "rec",
+              "box": [
+                380,
+                354,
+                172,
+                34
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                394,
+                504,
+                40
+              ],
+              "fill": "paper",
+              "style": {
+                "border_radius": "6px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "•",
+              "style": "bull_big",
+              "box": [
+                60,
+                398,
+                12,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To consider and act upon the shareholder proposals described in the Proxy Statement",
+              "style": "biz",
+              "box": [
+                74,
+                398,
+                282,
+                34
+              ]
+            },
+            {
+              "type": "ellipse",
+              "center": [
+                364,
+                405
+              ],
+              "rx": 8,
+              "ry": 8,
+              "fill": "ink"
+            },
+            {
+              "type": "path",
+              "d": "M 360.8 401.8 l 6.4 6.4 m -6.4 0 l 6.4 -6.4",
+              "fill": "none",
+              "stroke": {
+                "color": "paper",
+                "width": 1.6
+              },
+              "style": {
+                "stroke_linecap": "round"
+              }
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "AGAINST ",
+                  "style": "chip_against"
+                },
+                "each of the shareholder proposals"
+              ],
+              "style": "rec",
+              "box": [
+                380,
+                398,
+                172,
+                34
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                54,
+                438,
+                504,
+                40
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "6px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "•",
+              "style": "bull_big",
+              "box": [
+                60,
+                442,
+                12,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "To transact such other business as may properly come before the meeting",
+              "style": "biz",
+              "box": [
+                74,
+                442,
+                282,
+                34
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The Board of Directors has fixed March 26, 2026 as the record date for determining shareholders entitled to notice of, and to vote at, the Annual Meeting.",
+              "style": "body",
+              "box": [
+                60,
+                492,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "By Order of the Board of Directors",
+              "style": "body",
+              "box": [
+                60,
+                530,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Susan K. Jong",
+              "style": "sig",
+              "box": [
+                60,
+                548,
+                200,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Susan K. Jong",
+              "style": "foot_label",
+              "box": [
+                60,
+                572,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Secretary",
+              "style": "foot_val",
+              "box": [
+                60,
+                584,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Seattle, Washington — April 9, 2026",
+              "style": "foot_val",
+              "box": [
+                60,
+                600,
+                260,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "spans": [
+                {
+                  "text": "Important Notice Regarding the Availability of Proxy Materials. ",
+                  "style": "b"
+                },
+                "The Proxy Statement and our 2025 Annual Report are available at ",
+                {
+                  "text": "www.proxyvote.com",
+                  "style": "ci"
+                },
+                "."
+              ],
+              "style": "fwd",
+              "box": [
+                60,
+                624,
+                492,
+                28
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "toc",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "TABLE OF CONTENTS",
+              "style": "h1_gray",
+              "box": [
+                60,
+                60,
+                360,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "ITEM 1—Election of Directors",
+              "style": "toc_h",
+              "box": [
+                60,
+                100,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                110
+              ],
+              "to": [
+                360,
+                110
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "2",
+              "style": "toc_pg",
+              "box": [
+                365,
+                100,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board of Directors Information",
+              "style": "toc_e",
+              "box": [
+                60,
+                120,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                130
+              ],
+              "to": [
+                360,
+                130
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "3",
+              "style": "toc_pg",
+              "box": [
+                365,
+                120,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board Composition",
+              "style": "toc_e",
+              "box": [
+                60,
+                138,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                148
+              ],
+              "to": [
+                360,
+                148
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "14",
+              "style": "toc_pg",
+              "box": [
+                365,
+                138,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Corporate Governance",
+              "style": "toc_e",
+              "box": [
+                60,
+                156,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                166
+              ],
+              "to": [
+                360,
+                166
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "16",
+              "style": "toc_pg",
+              "box": [
+                365,
+                156,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board Meetings and Committees",
+              "style": "toc_e",
+              "box": [
+                60,
+                174,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                184
+              ],
+              "to": [
+                360,
+                184
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "20",
+              "style": "toc_pg",
+              "box": [
+                365,
+                174,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Compensation of Directors",
+              "style": "toc_e",
+              "box": [
+                60,
+                192,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                202
+              ],
+              "to": [
+                360,
+                202
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "23",
+              "style": "toc_pg",
+              "box": [
+                365,
+                192,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "ITEM 2—Ratification of Ernst & Young LLP",
+              "style": "toc_h",
+              "box": [
+                60,
+                210,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                220
+              ],
+              "to": [
+                360,
+                220
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "25",
+              "style": "toc_pg",
+              "box": [
+                365,
+                210,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "ITEM 3—Advisory Vote to Approve Executive Compensation",
+              "style": "toc_h",
+              "box": [
+                60,
+                230,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                240
+              ],
+              "to": [
+                360,
+                240
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "28",
+              "style": "toc_pg",
+              "box": [
+                365,
+                230,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shareholder Proposals",
+              "style": "toc_h",
+              "box": [
+                60,
+                250,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                260
+              ],
+              "to": [
+                360,
+                260
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "30",
+              "style": "toc_pg",
+              "box": [
+                365,
+                250,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Beneficial Ownership of Shares",
+              "style": "toc_h",
+              "box": [
+                60,
+                270,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                280
+              ],
+              "to": [
+                360,
+                280
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "45",
+              "style": "toc_pg",
+              "box": [
+                365,
+                270,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Executive Compensation",
+              "style": "toc_h",
+              "box": [
+                60,
+                290,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                300
+              ],
+              "to": [
+                360,
+                300
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "46",
+              "style": "toc_pg",
+              "box": [
+                365,
+                290,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Annual Meeting Information",
+              "style": "toc_h",
+              "box": [
+                60,
+                310,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                320
+              ],
+              "to": [
+                360,
+                320
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "65",
+              "style": "toc_pg",
+              "box": [
+                365,
+                310,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Information",
+              "style": "toc_h",
+              "box": [
+                60,
+                330,
+                300,
+                14
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                360,
+                340
+              ],
+              "to": [
+                360,
+                340
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "text",
+              "text": "69",
+              "style": "toc_pg",
+              "box": [
+                365,
+                330,
+                30,
+                14
+              ]
+            },
+            {
+              "type": "rect",
+              "box": [
+                367,
+                100,
+                185,
+                250
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "12px",
+                "box_shadow": [
+                  {
+                    "offset_x": 0,
+                    "offset_y": "3px",
+                    "blur": "10px",
+                    "color": "rgba(0,0,0,0.08)"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Key Proxy Information",
+              "style": "key_hdr",
+              "box": [
+                385,
+                116,
+                160,
+                20
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board composition",
+              "style": "key_item",
+              "box": [
+                385,
+                146,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 14)",
+              "style": "key_pg",
+              "box": [
+                385,
+                162,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Risk oversight",
+              "style": "key_item",
+              "box": [
+                385,
+                180,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 16)",
+              "style": "key_pg",
+              "box": [
+                385,
+                196,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Sustainability initiatives",
+              "style": "key_item",
+              "box": [
+                385,
+                214,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 17)",
+              "style": "key_pg",
+              "box": [
+                385,
+                230,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shareholder engagement",
+              "style": "key_item",
+              "box": [
+                385,
+                248,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 19)",
+              "style": "key_pg",
+              "box": [
+                385,
+                264,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Executive compensation philosophy",
+              "style": "key_item",
+              "box": [
+                385,
+                282,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 47)",
+              "style": "key_pg",
+              "box": [
+                385,
+                298,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2025 executive compensation",
+              "style": "key_item",
+              "box": [
+                385,
+                316,
+                150,
+                22
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(page 52)",
+              "style": "key_pg",
+              "box": [
+                385,
+                332,
+                150,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "This document includes forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995. All statements other than statements of historical or current facts are forward-looking. Forward-looking statements reflect management’s current expectations and are inherently uncertain; actual results could differ materially. See our 2025 Annual Report on Form 10-K for risks and uncertainties.",
+              "style": "fwd",
+              "box": [
+                60,
+                470,
+                492,
+                60
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "proxy-intro",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "AMAZON.COM, INC.",
+              "style": "h2_dark",
+              "box": [
+                60,
+                60,
+                400,
+                18
+              ]
+            },
+            {
+              "type": "text",
+              "text": "PROXY STATEMENT",
+              "style": "h1_gray",
+              "box": [
+                60,
+                80,
+                400,
+                26
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Annual Meeting of Shareholders — To Be Held on Wednesday, May 20, 2026",
+              "style": "lead_i",
+              "box": [
+                60,
+                112,
+                492,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The enclosed proxy is solicited by the Board of Directors of Amazon.com, Inc. (“Amazon” or the “Company”) for the Annual Meeting of Shareholders to be held virtually at 9:00 a.m., Pacific Time, on Wednesday, May 20, 2026, and any adjournment or postponement thereof.",
+              "style": "body",
+              "box": [
+                60,
+                134,
+                492,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Voting via the Internet, mobile device, or by telephone helps save money by reducing postage and proxy tabulation costs. Each method is available 24 hours per day, seven days per week.",
+              "style": "body",
+              "box": [
+                60,
+                184,
+                492,
+                34
+              ]
+            },
+            {
+              "type": "text",
+              "text": "We encourage you to cast your vote by one of the following methods:",
+              "style": "lead",
+              "box": [
+                60,
+                226,
+                492,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "VOTE BY INTERNET",
+              "style": "vote_hdr",
+              "box": [
+                60,
+                250,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held of Record:",
+              "style": "vote_sub",
+              "box": [
+                60,
+                270,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "http://www.proxyvote.com",
+              "style": "vote_val",
+              "box": [
+                60,
+                282,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held in Street Name:",
+              "style": "vote_sub",
+              "box": [
+                60,
+                310,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "See Notice or Voting Instruction Form",
+              "style": "vote_val",
+              "box": [
+                60,
+                322,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "VOTE BY QR CODE",
+              "style": "vote_hdr",
+              "box": [
+                245,
+                250,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held of Record:",
+              "style": "vote_sub",
+              "box": [
+                245,
+                270,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "See Proxy Card",
+              "style": "vote_val",
+              "box": [
+                245,
+                282,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held in Street Name:",
+              "style": "vote_sub",
+              "box": [
+                245,
+                310,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "See Notice or Voting Instruction Form",
+              "style": "vote_val",
+              "box": [
+                245,
+                322,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "VOTE BY TELEPHONE",
+              "style": "vote_hdr",
+              "box": [
+                430,
+                250,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held of Record:",
+              "style": "vote_sub",
+              "box": [
+                430,
+                270,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "800-690-6903",
+              "style": "vote_val",
+              "box": [
+                430,
+                282,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Shares Held in Street Name:",
+              "style": "vote_sub",
+              "box": [
+                430,
+                310,
+                160,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "See Voting Instruction Form",
+              "style": "vote_val",
+              "box": [
+                430,
+                322,
+                160,
+                24
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                235,
+                250
+              ],
+              "to": [
+                235,
+                340
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                420,
+                250
+              ],
+              "to": [
+                420,
+                340
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Our principal offices are located at 410 Terry Avenue North, Seattle, Washington 98109. This Proxy Statement is first being made available to our shareholders on or about April 9, 2026.",
+              "style": "body",
+              "box": [
+                60,
+                360,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 1",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "item1",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "ITEM 1—ELECTION OF DIRECTORS",
+              "style": "h1_gray",
+              "box": [
+                60,
+                60,
+                492,
+                28
+              ]
+            },
+            {
+              "type": "text",
+              "text": "In accordance with our Bylaws, the Board has fixed the number of directors at eleven as of the Annual Meeting. Based on the recommendation of the Nominating and Corporate Governance Committee, the Board proposes that the following eleven nominees be elected, each to hold office until the next Annual Meeting or until a successor is elected and qualified:",
+              "style": "body",
+              "box": [
+                60,
+                96,
+                492,
+                48
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Jeffrey P. Bezos",
+                "Andrew R. Jassy",
+                "Edith W. Cooper",
+                "Jamie S. Gorelick",
+                "Daniel P. Huttenlocher",
+                "Andrew Y. Ng"
+              ],
+              "box": [
+                60,
+                150,
+                240,
+                130
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Indra K. Nooyi",
+                "Jonathan J. Rubinstein",
+                "Brad D. Smith",
+                "Patricia Q. Stonesifer",
+                "Wendell P. Weeks"
+              ],
+              "box": [
+                310,
+                150,
+                260,
+                130
+              ],
+              "style": "bull",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "text",
+              "text": "Each nominee is currently a director and was most recently elected at the 2025 Annual Meeting. On April 7, 2026, Keith B. Alexander informed the Company that he would not stand for re-election.",
+              "style": "body",
+              "box": [
+                60,
+                270,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Why We Recommend You Support This Proposal",
+              "style": "sect_label",
+              "box": [
+                60,
+                312,
+                492,
+                16
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "We have the appropriate mix of skills, qualifications, backgrounds, and tenures on the Board.",
+                "Our composition balances longer-serving directors with fresh perspectives from newer directors.",
+                "The Board actively oversees sustainability, governance, risk, and regulatory compliance."
+              ],
+              "box": [
+                60,
+                332,
+                492,
+                70
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                410,
+                492,
+                26
+              ],
+              "fill": "tint",
+              "style": {
+                "border_radius": "5px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "The Board of Directors recommends a vote “FOR” each nominee.",
+              "style": "rec_b",
+              "box": [
+                70,
+                416,
+                492,
+                16
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 2",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "jeffrey-p-bezos-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "h1_gray",
+              "box": [
+                60,
+                60,
+                492,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "In evaluating the nominees, the Board and the Nominating and Corporate Governance Committee consider the qualities they seek for directors and each director’s individual qualifications, skills, expertise, and background in the context of the Company’s operations, so that collectively the Board operates as a diverse, engaged, and effective body.",
+              "style": "body",
+              "box": [
+                60,
+                92,
+                492,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Biographical Information",
+              "style": "h2_orange",
+              "box": [
+                60,
+                144,
+                360,
+                24
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                178
+              ],
+              "to": [
+                552,
+                178
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                192,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                258,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Jeffrey P. Bezos",
+              "style": "name",
+              "box": [
+                60,
+                352,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Founder and Executive Chair of Amazon",
+              "style": "bititle",
+              "box": [
+                60,
+                384,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                430,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Global Business & Operations",
+                "Public Company Executive",
+                "Financial",
+                "Risk Management",
+                "Community & Stakeholder Relations",
+                "Public Policy & Geopolitics",
+                "Emerging Technology & Innovation",
+                "Retail & Digital Commerce",
+                "Marketing, Media, & Brand Management"
+              ],
+              "box": [
+                60,
+                446,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                192
+              ],
+              "to": [
+                216,
+                662
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                192,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mr. Bezos’s individual qualifications and skills as a director include his customer-focused point of view, his willingness to encourage invention, his long-term perspective, and his ongoing contributions as founder and Executive Chair.",
+              "style": "body",
+              "box": [
+                228,
+                208,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                278,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mr. Bezos has been Chair of the Board since founding the Company in 1994. Prior to becoming Executive Chair in July 2021, he served as Chief Executive Officer from May 1996 to July 2021 and as President from founding until June 1999 and again from October 2000 to July 2021.",
+              "style": "body",
+              "box": [
+                228,
+                294,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                356,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Executive Chair of the Bezos Earth Fund, founded with a $10 billion commitment to fight climate change.",
+                "Founded the Bezos Day One Fund, a $2 billion commitment for homelessness and preschools.",
+                "Founded Blue Origin; owns The Washington Post; co-founded AI company Project Prometheus (co-CEO since November 2025)."
+              ],
+              "box": [
+                228,
+                372,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                670
+              ],
+              "to": [
+                552,
+                670
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                678,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "62",
+              "style": "foot_val",
+              "box": [
+                60,
+                692,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                678,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "July 1994",
+              "style": "foot_val",
+              "box": [
+                180,
+                692,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                678,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "None",
+              "style": "foot_val",
+              "box": [
+                310,
+                692,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                678,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "None",
+              "style": "foot_val",
+              "box": [
+                450,
+                692,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                734
+              ],
+              "to": [
+                552,
+                734
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 3",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                740,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "andrew-r-jassy-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Andrew R. Jassy",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "President and CEO of Amazon",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Global Business & Operations",
+                "Public Company Executive",
+                "Financial",
+                "Risk Management",
+                "Community & Stakeholder Relations",
+                "Public Policy & Geopolitics",
+                "Emerging Technology & Innovation",
+                "Retail & Digital Commerce",
+                "Marketing, Media, & Brand Management"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mr. Jassy’s customer-focused and long-term-oriented approach, and his deep knowledge across all of the Company’s businesses—including as the first CEO of Amazon Web Services—provide the Board a unified vision of operations and long-term strategy and key insights into the Company’s strategy, challenges, and successes.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mr. Jassy has been President and CEO since July 2021. He founded and led AWS since its inception in 2006, serving as its CEO from April 2016 to July 2021. He joined the Company in 1997 and held various leadership roles before founding AWS.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Chair and founding member of the board of Rainier Prep, a charter middle school.",
+                "Member of the National Academy of Engineering."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "58",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "July 2021",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "None",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "None",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 4",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "edith-w-cooper-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Edith W. Cooper",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Co-Founder of Medley Living, Inc. and Former EVP of Goldman Sachs Group, Inc.",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Global Business & Operations",
+                "Public Company Executive",
+                "Financial",
+                "Risk Management",
+                "Community & Stakeholder Relations"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Ms. Cooper brings deep human capital management expertise, including nine years as EVP, Global Head of Human Capital Management of Goldman Sachs, and the perspective of overseeing rapidly growing companies as well as large international companies across technology, consumer, and financial fields.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Ms. Cooper is a co-founder of Medley Living (launched September 2020) and served as EVP, Global Head of Human Capital Management of Goldman Sachs from March 2008 to December 2017.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Director of PepsiCo, Inc. since September 2021; former director of Etsy and Slack Technologies.",
+                "Trustee of the Museum of Modern Art since 2017."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "64",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "September 2021",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Leadership Development and Compensation (Chair)",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "PepsiCo, Inc.",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 5",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "jamie-s-gorelick-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Jamie S. Gorelick",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Lead Independent Director of Amazon; Senior Counsel with WilmerHale",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Public Company Executive",
+                "Financial",
+                "Risk Management",
+                "Community & Stakeholder Relations",
+                "Public Policy & Geopolitics"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Ms. Gorelick brings a unique perspective on domestic and international public policy and government regulation through her experience in the federal government and at a leading law firm, helping the Board anticipate and navigate governance and policy matters.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Ms. Gorelick has been Senior Counsel at WilmerHale since January 2026 (Partner 2003–2025). She served as Deputy Attorney General, General Counsel of the Department of Defense, and on the bipartisan 9/11 Commission.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Director of VeriSign, Inc. since January 2015.",
+                "Chair of the Urban Institute (2014–2024); director (2004–2024)."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "75",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "February 2012",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Nominating and Corporate Governance",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "VeriSign, Inc.",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 6",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "daniel-p-huttenlocher-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Daniel P. Huttenlocher",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Dean of MIT Schwarzman College of Computing",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Risk Management",
+                "Community & Stakeholder Relations",
+                "Emerging Technology & Innovation"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Dr. Huttenlocher’s experience as an internationally-recognized computer scientist at MIT, Cornell, Cornell Tech, and Xerox PARC puts him at the forefront of emerging computing technologies and gives the Board deep insight into artificial intelligence as a transforming technology.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Dr. Huttenlocher has been Dean of MIT Schwarzman College of Computing since August 2019. He was Dean and Vice Provost of Cornell Tech from 2012 to July 2019 and held various Cornell positions from 1988.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Director of Corning Incorporated since February 2015.",
+                "Board member of the MacArthur Foundation (2010–2022), chair 2018–2022."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "67",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "September 2016",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Leadership Development and Compensation\nSecurity (Chair)",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Corning Incorporated",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 7",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "andrew-y-ng-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Andrew Y. Ng",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Managing General Partner, AI Fund LP; Founder, DeepLearning.AI",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Global Business & Operations",
+                "Public Company Executive",
+                "Community & Stakeholder Relations",
+                "Emerging Technology & Innovation"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Dr. Ng is a global leader in both AI and education. His academic and private-sector work developing machine learning and deep learning algorithms informs the Board’s perspective on the opportunities and challenges that AI presents and its transformative social and business potential.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Dr. Ng has been Managing General Partner of AI Fund since January 2018 and has led DeepLearning.AI since June 2017. He is Executive Chairman of LandingAI and co-founded Coursera, where he has served as Chairman since 2014.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Chief Scientist & VP of Baidu, Inc. (2014–2017).",
+                "Founding Lead of Google Brain (2011–2012)."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "49",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "April 2024",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Nominating and Corporate Governance",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Coursera, Inc.",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 8",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "page",
+      "id": "indra-k-nooyi-bio",
+      "canvas": {
+        "preset": "Letter"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "line",
+              "from": [
+                60,
+                60
+              ],
+              "to": [
+                552,
+                60
+              ],
+              "stroke": {
+                "color": "rule",
+                "width": 1.2
+              }
+            },
+            {
+              "type": "rect",
+              "box": [
+                60,
+                74,
+                150,
+                150
+              ],
+              "fill": "photo",
+              "style": {
+                "border_radius": "3px"
+              }
+            },
+            {
+              "type": "text",
+              "text": "photo",
+              "style": "ph_in",
+              "box": [
+                60,
+                140,
+                150,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Indra K. Nooyi",
+              "style": "name",
+              "box": [
+                60,
+                234,
+                150,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Former Chair and CEO of PepsiCo, Inc.",
+              "style": "bititle",
+              "box": [
+                60,
+                266,
+                152,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Additional Skills:",
+              "style": "skillshdr",
+              "box": [
+                60,
+                312,
+                150,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Human Capital Management",
+                "Global Business & Operations",
+                "Public Company Executive",
+                "Financial",
+                "Risk Management",
+                "Community & Stakeholder Relations",
+                "Public Policy & Geopolitics",
+                "Retail & Digital Commerce",
+                "Marketing, Media, & Brand Management"
+              ],
+              "box": [
+                60,
+                328,
+                152,
+                220
+              ],
+              "style": "skill",
+              "marker": "•",
+              "marker_color": "orange_d",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                216,
+                74
+              ],
+              "to": [
+                216,
+                544
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "Expertise Provided to the Board",
+              "style": "sect_label",
+              "box": [
+                228,
+                74,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mrs. Nooyi’s leadership over a 25-year career at PepsiCo—including as CEO, President, and CFO—helps the Board oversee a large corporation with international operations, including financial planning, capital allocation, marketing, and accounting, and assess consumer-focused product development.",
+              "style": "body",
+              "box": [
+                228,
+                90,
+                324,
+                64
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Background",
+              "style": "sect_label",
+              "box": [
+                228,
+                160,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Mrs. Nooyi was CEO of PepsiCo from October 2006 to October 2018 and Chair from May 2007 to February 2019. She became President and CFO in 2001 after joining PepsiCo in 1994.",
+              "style": "body",
+              "box": [
+                228,
+                176,
+                324,
+                56
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other Experience and Qualifications",
+              "style": "sect_label",
+              "box": [
+                228,
+                238,
+                324,
+                14
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "items": [
+                "Director of Honeywell International Inc. since January 2026; director of Royal Philips since May 2021.",
+                "Trustee of Memorial Sloan Kettering Cancer Center since 2020."
+              ],
+              "box": [
+                228,
+                254,
+                324,
+                80
+              ],
+              "style": "bull_s",
+              "marker": "•",
+              "marker_color": "orange",
+              "gap": 5
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                552
+              ],
+              "to": [
+                552,
+                552
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "rule",
+                "stroke_width": 1
+              }
+            },
+            {
+              "type": "text",
+              "text": "Age:",
+              "style": "foot_label",
+              "box": [
+                60,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "70",
+              "style": "foot_val",
+              "box": [
+                60,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Director since:",
+              "style": "foot_label",
+              "box": [
+                180,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "February 2019",
+              "style": "foot_val",
+              "box": [
+                180,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Board committees:",
+              "style": "foot_label",
+              "box": [
+                310,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Audit (Chair)",
+              "style": "foot_val",
+              "box": [
+                310,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Other current public company boards:",
+              "style": "foot_label",
+              "box": [
+                450,
+                560,
+                150,
+                24
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Honeywell International\nRoyal Philips",
+              "style": "foot_val",
+              "box": [
+                450,
+                574,
+                150,
+                40
+              ]
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                616
+              ],
+              "to": [
+                552,
+                616
+              ],
+              "style": {
+                "stroke_dasharray": [
+                  1,
+                  3
+                ],
+                "stroke": "line",
+                "stroke_width": 0.8
+              }
+            },
+            {
+              "type": "line",
+              "from": [
+                60,
+                760
+              ],
+              "to": [
+                552,
+                760
+              ],
+              "stroke": {
+                "color": "line",
+                "width": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "text": "BOARD OF DIRECTORS INFORMATION",
+              "style": "foot_sec",
+              "box": [
+                60,
+                766,
+                300,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "2026 Proxy Statement 9",
+              "style": "foot_pg",
+              "box": [
+                352,
+                766,
+                200,
+                12
+              ]
+            },
+            {
+              "type": "text",
+              "text": "(director photo is a placeholder; the source page reproduces a portrait)",
+              "style": "ph_note",
+              "box": [
+                60,
+                622,
+                492,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

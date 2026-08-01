@@ -1,0 +1,1162 @@
+{
+  "dsl": "FrameForge",
+  "version": "2.0.0",
+  "profile": "report",
+  "meta": {
+    "title": "IEEE Reference Guide",
+    "source": "IEEE Publishing Operations, Updated 12 August 2022, © 2020 IEEE",
+    "note": "Representative FrameForge v2 replication: title page + generated contents + §I–§II.B + §III + §IV.A. List data (publishers, periodicals, full word list) sampled."
+  },
+  "lang": "en-US",
+  "defs": {
+    "tokens": {
+      "colors": {
+        "ink": "#000000",
+        "body": "#1a1a1a",
+        "muted": "#5a5a5a",
+        "rule": "#b0b0b0",
+        "paper": "#ffffff"
+      },
+      "fonts": {
+        "serif": {
+          "family": "Times New Roman",
+          "fallback": [
+            "Georgia",
+            "Times",
+            "serif"
+          ]
+        }
+      },
+      "text_styles": {
+        "body": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "body",
+          "align": "left",
+          "line_height": 1.3
+        },
+        "body_i": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "body",
+          "align": "left",
+          "line_height": 1.3,
+          "italic": true
+        },
+        "basic": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "ink",
+          "weight": "bold"
+        },
+        "bullet": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "body",
+          "line_height": 1.3
+        },
+        "note": {
+          "font": "serif",
+          "size": 9.5,
+          "color": "muted",
+          "italic": true,
+          "line_height": 1.3
+        },
+        "h1": {
+          "font": "serif",
+          "size": 13,
+          "color": "ink",
+          "weight": "bold",
+          "text_transform": "uppercase"
+        },
+        "h2": {
+          "font": "serif",
+          "size": 11,
+          "color": "ink",
+          "weight": "bold"
+        },
+        "h3": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "ink",
+          "weight": "bold",
+          "italic": true
+        },
+        "i": {
+          "italic": true
+        },
+        "b": {
+          "weight": "bold"
+        },
+        "toc": {
+          "font": "serif",
+          "size": 10.5,
+          "color": "body",
+          "line_height": 1.5
+        },
+        "running": {
+          "font": "serif",
+          "size": 8.5,
+          "color": "muted",
+          "align": "left"
+        },
+        "running_r": {
+          "font": "serif",
+          "size": 8.5,
+          "color": "muted",
+          "align": "right"
+        },
+        "doctitle": {
+          "font": "serif",
+          "size": 26,
+          "color": "ink",
+          "weight": "bold",
+          "align": "center"
+        },
+        "addr": {
+          "font": "serif",
+          "size": 11,
+          "color": "ink",
+          "weight": "bold",
+          "line_height": 1.3
+        },
+        "addr_reg": {
+          "font": "serif",
+          "size": 11,
+          "color": "ink"
+        },
+        "logo": {
+          "font": "serif",
+          "size": 24,
+          "color": "ink",
+          "weight": "bold",
+          "align": "right"
+        },
+        "copyright": {
+          "font": "serif",
+          "size": 11,
+          "color": "ink",
+          "weight": "bold",
+          "align": "right"
+        }
+      }
+    },
+    "masters": {
+      "main": {
+        "canvas": {
+          "preset": "A4"
+        },
+        "regions": [
+          {
+            "id": "col",
+            "box": [
+              72,
+              96,
+              451,
+              674
+            ]
+          }
+        ],
+        "running": {
+          "header": [
+            {
+              "type": "text",
+              "text": "§",
+              "field": {
+                "string": "section"
+              },
+              "style": "running",
+              "box": [
+                72,
+                56,
+                360,
+                14
+              ]
+            },
+            {
+              "type": "text",
+              "text": "0",
+              "field": "page",
+              "style": "running_r",
+              "box": [
+                351,
+                56,
+                172,
+                14
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "mode": "page",
+      "id": "cover",
+      "canvas": {
+        "preset": "A4"
+      },
+      "layers": [
+        {
+          "id": "main",
+          "objects": [
+            {
+              "type": "text",
+              "text": "IEEE REFERENCE GUIDE",
+              "style": "doctitle",
+              "box": [
+                72,
+                150,
+                451,
+                44
+              ]
+            },
+            {
+              "type": "text",
+              "text": "IEEE Publishing Operations\n445 Hoes Lane\nPiscataway, NJ  08854 USA",
+              "style": "addr",
+              "box": [
+                72,
+                700,
+                320,
+                50
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Updated 12 August 2022",
+              "style": "addr_reg",
+              "box": [
+                72,
+                756,
+                320,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "text": "IEEE",
+              "style": "logo",
+              "box": [
+                402,
+                700,
+                121,
+                30
+              ]
+            },
+            {
+              "type": "text",
+              "text": "© 2020 IEEE",
+              "style": "copyright",
+              "box": [
+                402,
+                734,
+                121,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "flow",
+      "id": "body",
+      "master": "main",
+      "lang": "en-US",
+      "story": [
+        {
+          "type": "toc",
+          "of": "headings",
+          "levels": [
+            1,
+            2
+          ],
+          "leader": ".",
+          "title": "Table of Contents",
+          "style": "toc"
+        },
+        {
+          "type": "page_break"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Citing References",
+          "style": "h1",
+          "id": "sec-citing",
+          "number": {
+            "series": "part",
+            "format": "upper-roman",
+            "suffix": "."
+          },
+          "set_string": [
+            {
+              "name": "section",
+              "value": "I. Citing References"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "References in Text",
+          "style": "h2",
+          "number": {
+            "series": "sec",
+            "format": "upper-alpha",
+            "reset_with": "part",
+            "suffix": "."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "References need not be cited in the text. When they are, they appear on the line, in square brackets, inside the punctuation. Grammatically, they may be treated as if they were footnote numbers, e.g.:",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "as shown by Brown [4], [5]; as mentioned earlier [2], [4], [5] [6], [7], [9]; Smith [4] and Brown and Jones [5]; Wood et al. [7]",
+          "style": "body_i"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "NOTE:",
+              "style": "b"
+            },
+            " Use “et al.” when three or more names are given for a reference cited in the text."
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "or as nouns:",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "as demonstrated in [3]; according to [4] and [6], [7], [8], [9].",
+          "style": "body_i"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "References Within a Reference",
+          "style": "h2",
+          "number": {
+            "series": "sec",
+            "format": "upper-alpha",
+            "reset_with": "part",
+            "suffix": "."
+          }
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            "Check the reference list for ",
+            {
+              "text": "ibid.",
+              "style": "i"
+            },
+            " or ",
+            {
+              "text": "op. cit.",
+              "style": "i"
+            },
+            " These refer to a previous reference and should be eliminated from the reference section. In text, repeat the earlier reference number and renumber the reference section accordingly. If the ",
+            {
+              "text": "ibid.",
+              "style": "i"
+            },
+            " gives a new page number, or other information, use the following forms:"
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "[3, Th. 1]; [3, Lemma 2]; [3, pp. 5–10]; [3, eq. (2)]; [3, Fig. 1]; [3, Appendix I]; [3, Sec. 4.5]; [3, Ch. 2, pp. 5–10]; [3, Algorithm 5].",
+          "style": "body_i"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "NOTE:",
+              "style": "b"
+            },
+            " Editing of references may entail careful renumbering of references, as well as the citations in text. Always query the author when renumbering references and text citations."
+          ],
+          "style": "body"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Style",
+          "style": "h1",
+          "id": "sec-style",
+          "number": {
+            "series": "part",
+            "format": "upper-roman",
+            "suffix": "."
+          },
+          "set_string": [
+            {
+              "name": "section",
+              "value": "II. Style"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Reference numbers are set flush left and form a column of their own, hanging out beyond the body of the reference. The reference numbers are on the line, enclosed in square brackets. In all references, the given name of the author or editor is abbreviated to the initial only and precedes the last name. Do not use commas around Jr., Sr., and III in names. IEEE publications must list names of all authors, up to six names. If there are more than six names listed, use the primary author’s name followed by et al. For non-IEEE publications, et al. may be used if names are not provided. All references, except those ending with URLs, will end with a period, including those with a DOI. References may not include all information; please obtain and include relevant information. Do not combine references. There must be only one reference with each number.",
+          "style": "body"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Books",
+          "style": "h2",
+          "number": {
+            "series": "sec",
+            "format": "upper-alpha",
+            "reset_with": "part",
+            "suffix": "."
+          }
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Book",
+          "style": "h3"
+        },
+        {
+          "type": "paragraph",
+          "text": "Basic Format:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "J. K. Author, “Title of chapter in the book,” in ",
+                  {
+                    "text": "Title of His Published Book",
+                    "style": "i"
+                  },
+                  ", xth ed. City of Publisher, (only U.S. State), Country: Abbrev. of Publisher, year, ch. x, sec. x, pp. xxx–xxx."
+                ],
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "paragraph",
+          "text": "Examples:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "B. Klaus and P. Horn, ",
+                  {
+                    "text": "Robot Vision",
+                    "style": "i"
+                  },
+                  ". Cambridge, MA, USA: MIT Press, 1986."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "L. Stein, “Random patterns,” in ",
+                  {
+                    "text": "Computers and You",
+                    "style": "i"
+                  },
+                  ", J. S. Brake, Ed. New York, NY, USA: Wiley, 1994, pp. 55–70."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "R. L. Myer, “Parametric oscillators and nonlinear materials,” in ",
+                  {
+                    "text": "Nonlinear Optics",
+                    "style": "i"
+                  },
+                  ", vol. 4, P. G. Harper and B. S. Wherret, Eds. San Francisco, CA, USA: Academic, 1977, pp. 47–160."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "M. Abramowitz and I. A. Stegun, Eds., ",
+                  {
+                    "text": "Handbook of Mathematical Functions (Applied Mathematics Series 55)",
+                    "style": "i"
+                  },
+                  ". Washington, DC, USA: NBS, 1964, pp. 32–33."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "E. F. Moore, “Gedanken-experiments on sequential machines,” in ",
+                  {
+                    "text": "Automata Studies (Ann. of Math. Studies, no. 1)",
+                    "style": "i"
+                  },
+                  ", C. E. Shannon and J. McCarthy, Eds. Princeton, NJ, USA: Princeton Univ. Press, 1965, pp. 129–153."
+                ],
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Books, Monographs (Online)",
+          "style": "h3"
+        },
+        {
+          "type": "paragraph",
+          "text": "Basic Format:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "J. K. Author, “Title of chapter in the book,” in ",
+                  {
+                    "text": "Title of Published Book",
+                    "style": "i"
+                  },
+                  ", xth ed. City of Publisher, State, Country: Abbrev. of Publisher, year, ch. x, sec. x, pp. xxx–xxx. [Online]. Available: http://www.web.com"
+                ],
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "paragraph",
+          "text": "Examples:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "G. O. Young, “Synthetic structure of industrial plastics,” in ",
+                  {
+                    "text": "Plastics",
+                    "style": "i"
+                  },
+                  ", vol. 3, Polymers of Hexadromicon, J. Peters, Ed., 2nd ed. New York, NY, USA: McGraw-Hill, 1964, pp. 15–64. [Online]. Available: http://www.bookref.com."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "The Terahertz Wave eBook",
+                    "style": "i"
+                  },
+                  ". ZOmega Terahertz Corp., 2014. [Online]. Available: http://dl.z-thz.com/eBook/zomega_ebook_pdf_1206_sr.pdf. Accessed: May 19, 2014."
+                ],
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  "P. B. Kurland and R. Lerner, Eds., ",
+                  {
+                    "text": "The Founders’ Constitution",
+                    "style": "i"
+                  },
+                  ". Chicago, IL, USA: Univ. of Chicago Press, 1987. Accessed: Feb. 28, 2010. [Online]. Available: http://press-pubs.uchicago.edu/founders/"
+                ],
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Conferences and Conference Proceedings",
+          "style": "h2",
+          "number": {
+            "series": "sec",
+            "format": "upper-alpha",
+            "reset_with": "part",
+            "suffix": "."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "The general form for citing conference proceedings is to list the author and title of the paper, followed by the name of the conference using the following abbreviations as well as those found in the “Common Abbreviations of Words in References” list.",
+          "style": "body"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Word",
+            "Abbrev.",
+            "Word",
+            "Abbrev."
+          ],
+          "columns": [
+            {
+              "width": "26%",
+              "align": "left"
+            },
+            {
+              "width": "24%",
+              "align": "left"
+            },
+            {
+              "width": "26%",
+              "align": "left"
+            },
+            {
+              "width": "24%",
+              "align": "left"
+            }
+          ],
+          "rows": [
+            [
+              "Annals",
+              "Ann.",
+              "Proceedings",
+              "Proc."
+            ],
+            [
+              "Annual",
+              "Annu.",
+              "Record",
+              "Rec."
+            ],
+            [
+              "Colloquium",
+              "Colloq.",
+              "Symposium",
+              "Symp."
+            ],
+            [
+              "Conference",
+              "Conf.",
+              "Technical Digest",
+              "Tech. Dig."
+            ],
+            [
+              "Congress",
+              "Congr.",
+              "Technical Paper",
+              "Tech. Paper"
+            ],
+            [
+              "Convention",
+              "Conv.",
+              "Workshop",
+              "Workshop"
+            ],
+            [
+              "Digest",
+              "Dig.",
+              "First",
+              "1st"
+            ],
+            [
+              "Exposition",
+              "Expo.",
+              "Second",
+              "2nd"
+            ],
+            [
+              "International",
+              "Int.",
+              "Third",
+              "3rd"
+            ],
+            [
+              "Meeting",
+              "Meeting",
+              "Fourth/nth…",
+              "4th/nth…"
+            ],
+            [
+              "National",
+              "Nat.",
+              "",
+              ""
+            ]
+          ],
+          "number": {
+            "series": "table",
+            "suffix": "."
+          },
+          "caption": "Conference-word abbreviations.",
+          "style": {
+            "font_size": 9
+          }
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            "Write out all the remaining words, but omit most articles and prepositions like “of the” and “on.” That is, Proceedings of the 1996 Robotics and Automation Conference becomes ",
+            {
+              "text": "Proc. 1996 Robot. Automat. Conf.",
+              "style": "i"
+            }
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "NOTE:",
+              "style": "b"
+            },
+            " All published conference or proceedings papers have page numbers."
+          ],
+          "style": "body"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Conference Paper (Paper Presented at a Conference)",
+          "style": "h3"
+        },
+        {
+          "type": "paragraph",
+          "text": "Basic Format:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "text": "J. K. Author, “Title of paper,” presented at the Abbreviated Name of Conf., City of Conf., Abbrev. State, Country, Month and day(s), year, Paper number.",
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "paragraph",
+          "text": "Examples:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "text": "D. Caratelli, M. C. Viganó, G. Toso, and P. Angeletti, “Analytical placement technique for sparse arrays,” presented at the 32nd ESA Antenna Workshop, Noordwijk, The Netherlands, Oct. 5–8, 2010.",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "J. G. Kreifeldt, “An analysis of surface-detected EMG as an amplitude-modulated noise,” presented at the 1989 Int. Conf. Med. Biol. Eng., Chicago, IL, USA, Nov. 9–12, 1989.",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "G. W. Juette and L. E. Zeffanella, “Radio noise currents on short sections on bundle conductors,” presented at the IEEE Summer Power Meeting, Dallas, TX, USA, Jun. 22–27, 1990, Paper 90 SM 690-0 PWRS.",
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "Scope note.",
+              "style": "b"
+            },
+            " In the source guide, §II continues with subsections C–R — Course, Datasets, Handbooks, Lectures, Legal Citations, Manuals, Online Video, Patent, Periodicals, Reports, Software, Standards, Theses, U.S. Government Documents, Unpublished, and Websites — each following the identical Basic Format / Examples pattern shown above. They are omitted from this fixture as mechanical repetition."
+          ],
+          "style": "note"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Notes About Online References",
+          "style": "h1",
+          "id": "sec-notes",
+          "number": {
+            "series": "part",
+            "format": "upper-roman",
+            "suffix": "."
+          },
+          "set_string": [
+            {
+              "name": "section",
+              "value": "III. Notes About Online References"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The guidelines for citing electronic information as offered here are in modified illustration of the adaptation by the International Standards Organization (ISO) documentation system and the American Psychological Association style. There are various options for including a URL in a reference. Follow the order of details and whether a period needs to be placed at the end of the reference. The style of the accessed date is “Accessed: Abbrev. month and day, year.”",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "Order of details (whether a period is added at the end):",
+          "style": "body"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "text": "Accessed date. [Online]. Available: URL, DOI (add period at end).",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "Accessed date. [Online]. Available: URL (no period at end)",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "Accessed date, DOI (add period at end).",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "URL, DOI (add period at end).",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "(no accessed date), DOI (add period at end unless hyperlink).",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "URL (no period at end)",
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "paragraph",
+          "text": "Guidelines for Breaking URLs:",
+          "style": "basic"
+        },
+        {
+          "type": "list",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "text": "Break after slash or double slash.",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "Break “before” the hyphen that is part of an address, but do not break after; do not add hyphens or spaces; do not let addresses hyphenate.",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "Break “before” a tilde (~), a hyphen, an underscore (_), a question mark, or a percent (%) symbol.",
+                "style": "bullet"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "text": "Break before or after an equal sign or an ampersand (follow the same rule for the “at” (@) symbol).",
+                "style": "bullet"
+              }
+            ]
+          ],
+          "marker": "•",
+          "style": "bullet"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Useful Abbreviations in References",
+          "style": "h1",
+          "id": "sec-abbr",
+          "number": {
+            "series": "part",
+            "format": "upper-roman",
+            "suffix": "."
+          },
+          "set_string": [
+            {
+              "name": "section",
+              "value": "IV. Useful Abbreviations in References"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Common Abbreviations of Words in References",
+          "style": "h2",
+          "number": {
+            "series": "sec",
+            "format": "upper-alpha",
+            "reset_with": "part",
+            "suffix": "."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "Tips for abbreviating periodical titles in references: words ending in “-ology” can be ended after the “-ol.”; words ending in “-graphy” after the “-gr.”; compound words using the abbreviation of the last word. Some abbreviations apply to more than one word (e.g., “Mathematical” and “Mathematics” are both “Math.”).",
+          "style": "body"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Word",
+            "Abbrev.",
+            "Word",
+            "Abbrev."
+          ],
+          "columns": [
+            {
+              "width": "26%",
+              "align": "left"
+            },
+            {
+              "width": "24%",
+              "align": "left"
+            },
+            {
+              "width": "26%",
+              "align": "left"
+            },
+            {
+              "width": "24%",
+              "align": "left"
+            }
+          ],
+          "rows": [
+            [
+              "Abstracts",
+              "Abstr.",
+              "Analysis",
+              "Anal."
+            ],
+            [
+              "Academy",
+              "Acad.",
+              "Annals",
+              "Ann."
+            ],
+            [
+              "Accelerator",
+              "Accel.",
+              "Annual",
+              "Annu."
+            ],
+            [
+              "Acoustics",
+              "Acoust.",
+              "Apparatus",
+              "App."
+            ],
+            [
+              "Administration",
+              "Admin.",
+              "Applications",
+              "Appl."
+            ],
+            [
+              "Advanced",
+              "Adv.",
+              "Approximate",
+              "Approx."
+            ],
+            [
+              "Aeronautics",
+              "Aeronaut.",
+              "Archive(s)",
+              "Arch."
+            ],
+            [
+              "Aerospace",
+              "Aerosp.",
+              "Artificial",
+              "Artif."
+            ],
+            [
+              "American",
+              "Amer.",
+              "Association",
+              "Assoc."
+            ],
+            [
+              "Automatic",
+              "Autom.",
+              "Astronomy",
+              "Astron."
+            ],
+            [
+              "Biomedical",
+              "Biomed.",
+              "Communications",
+              "Commun."
+            ],
+            [
+              "Computer(s)",
+              "Comput.",
+              "Department",
+              "Dept."
+            ],
+            [
+              "Conference",
+              "Conf.",
+              "Development",
+              "Develop."
+            ],
+            [
+              "Electrical",
+              "Elect.",
+              "Engineering",
+              "Eng."
+            ],
+            [
+              "Electronic",
+              "Electron.",
+              "Information",
+              "Inf."
+            ],
+            [
+              "International",
+              "Int.",
+              "Journal",
+              "J."
+            ],
+            [
+              "Mathematics",
+              "Math.",
+              "Measurement",
+              "Meas."
+            ],
+            [
+              "Proceedings",
+              "Proc.",
+              "Record",
+              "Rec."
+            ],
+            [
+              "Symposium",
+              "Symp.",
+              "Systems",
+              "Syst."
+            ],
+            [
+              "Technology",
+              "Technol.",
+              "Transactions",
+              "Trans."
+            ]
+          ],
+          "number": {
+            "series": "table",
+            "suffix": "."
+          },
+          "caption": "Common abbreviations of words in references (sample).",
+          "style": {
+            "font_size": 9
+          }
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "Scope note.",
+              "style": "b"
+            },
+            " The full word list, the List of Publishers (§B), and the Abbreviations of Periodicals With Non-English Titles (§C) continue in the same tabular form across pp. 21–43 of the source."
+          ],
+          "style": "note"
+        }
+      ]
+    }
+  ]
+}

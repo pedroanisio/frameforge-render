@@ -1,0 +1,153 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Accessibility — a sequenced panel against an unsequenced one
+description: >-
+  Pins the accessibility surface end to end: page `reading_order` emits
+  data-reading-order for the whole sequence AND chains each object to its
+  successor with aria-flowto, the ARIA property a screen reader actually
+  consumes (Renderer._reading_chain -> SvgPainter.a11y_wrap). The left panel is
+  fully sequenced and labelled; the right carries the same ink as decorative, so
+  it is excluded from the order and marked aria-hidden — and, being outside the
+  accessibility tree, is never chained into. Two defects made this fixture
+  necessary: until 2026-08-01 the ids were dropped, so 0 of 35 corpus references
+  resolved; and until the aria-flowto chain landed, the order they resolved to
+  was carried only by a data-* attribute no assistive technology reads. Both
+  were well-formed and inert, which is how they survived.
+
+  SELF-CONTAINED (STANDARD.md A3): no external asset. The fixture it replaces
+  referenced a diagram.png that is not in this repository, and its golden had
+  recorded the engine's missing-asset placeholder as correct output.
+lang: en
+
+defs:
+  # B1 — closed palette; the accent's one duty is the labelled/structural rank.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+      card: '#f4f1ec'
+    # B2 — smallest step = 760/60 = 12.7; ratio 1.25. Warn floor 760/70 = 10.9.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # RESERVED — the document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.7
+        color: ink
+        line_height: 1.45
+      label:
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.7
+        color: accent
+        font_weight: 600
+      metric:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 12.7
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 19.8
+        color: ink
+        font_weight: 600
+
+pages:
+  - mode: page
+    id: reading-order-pair
+    canvas:
+      size: [760, 300]
+      units: px
+    # D4 — every name here MUST appear as an id below. The gate asserts the
+    # count of resolvable references, so an id typo fails rather than degrades.
+    reading_order: [title, label_a, copy_a, figure_a, metric_a]
+    layers:
+      - id: main
+        z: 0
+        objects:
+          - type: text
+            id: title
+            box: [40, 34, 680, 28]
+            text: Sequenced, and deliberately not
+            style: title
+
+          # ---- left: in the reading order, named and labelled ---------------
+          - type: rect
+            id: frame_a
+            box: [40, 84, 324, 170]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: text
+            id: label_a
+            box: [56, 98, 292, 18]
+            text: IN THE READING ORDER
+            style: label
+          - type: text
+            id: copy_a
+            box: [56, 126, 292, 60]
+            style: body
+            text: >-
+              Assistive technology traverses these five objects in the order
+              the page declares, each chained on with aria-flowto.
+          - type: rect
+            id: figure_a
+            box: [56, 192, 292, 34]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            role: img
+            alt: A band standing in for a figure, named so it can be reached
+            actual_text: figure placeholder
+          - type: text
+            id: metric_a
+            box: [56, 230, 292, 18]
+            text: 5 ids · 4 flowto links
+            style: metric
+
+          # ---- right: the same ink, declared decorative ---------------------
+          - type: rect
+            id: frame_b
+            box: [396, 84, 324, 170]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: text
+            id: label_b
+            box: [412, 98, 292, 18]
+            text: EXCLUDED AS DECORATIVE
+            style: label
+            decorative: true
+          - type: text
+            id: copy_b
+            box: [412, 126, 292, 60]
+            style: body
+            text: >-
+              The same ink, marked decorative, so it is aria-hidden and absent
+              from the order a reader is given.
+            decorative: true
+          - type: rect
+            id: figure_b
+            box: [412, 192, 292, 34]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: text
+            id: metric_b
+            box: [412, 230, 292, 18]
+            text: 0 ids · aria-hidden
+            style: metric
+            decorative: true

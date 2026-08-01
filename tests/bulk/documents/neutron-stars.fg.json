@@ -1,0 +1,903 @@
+{
+  "dsl": "FrameForge",
+  "version": "2.0.0",
+  "profile": "report",
+  "title": "Neutron Stars: Matter at the Edge of Collapse",
+  "description": "An essay on the formation, structure, and astrophysical significance of neutron stars.",
+  "defs": {
+    "tokens": {
+      "colors": {
+        "ink": "#14161f",
+        "accent": "#3a5a8c",
+        "muted": "#6b7280",
+        "rule": "#d9dee5",
+        "paper": "#ffffff",
+        "callout_bg": "#eef3f8",
+        "callout_border": "#c2d2e6",
+        "callout2_bg": "#fbf3e8",
+        "callout2_border": "#e7cfa6",
+        "amber": "#9a6b1e",
+        "layer1": "#dce6f2",
+        "layer2": "#aebfd8",
+        "layer3": "#6f86b0",
+        "layer4": "#2f4d7e"
+      },
+      "fonts": {
+        "serif": {
+          "family": "Iowan Old Style",
+          "fallback": [
+            "Georgia",
+            "Times New Roman",
+            "serif"
+          ]
+        },
+        "sans": {
+          "family": "Helvetica Neue",
+          "fallback": [
+            "Helvetica",
+            "Arial",
+            "sans-serif"
+          ]
+        }
+      },
+      "text_styles": {
+        "title": {
+          "font_family": "serif",
+          "font_size": "30pt",
+          "font_weight": "bold",
+          "color": "ink",
+          "line_height": 1.1,
+          "letter_spacing": "-0.3pt"
+        },
+        "subtitle": {
+          "font_family": "serif",
+          "font_size": "13.5pt",
+          "font_style": "italic",
+          "color": "muted",
+          "line_height": 1.4
+        },
+        "h2": {
+          "font_family": "sans",
+          "font_size": "16pt",
+          "font_weight": "bold",
+          "color": "accent",
+          "line_height": 1.2
+        },
+        "body": {
+          "font_family": "serif",
+          "font_size": "11pt",
+          "color": "ink",
+          "line_height": 1.5,
+          "text_align": "justify"
+        },
+        "li_body": {
+          "font_family": "serif",
+          "font_size": "11pt",
+          "color": "ink",
+          "line_height": 1.4
+        },
+        "term": {
+          "font_weight": "bold"
+        },
+        "em": {
+          "font_style": "italic"
+        },
+        "th": {
+          "font_family": "sans",
+          "font_size": "9.5pt",
+          "font_weight": "bold",
+          "color": "accent",
+          "text_transform": "uppercase",
+          "letter_spacing": "0.4pt"
+        },
+        "fig_label": {
+          "font_family": "sans",
+          "font_size": "9pt",
+          "color": "ink",
+          "line_height": 1.2
+        },
+        "caption": {
+          "font_family": "sans",
+          "font_size": "9pt",
+          "font_style": "italic",
+          "color": "muted",
+          "text_align": "center"
+        },
+        "running_head": {
+          "font_family": "sans",
+          "font_size": "8.5pt",
+          "color": "muted",
+          "letter_spacing": "0.6pt",
+          "text_transform": "uppercase"
+        },
+        "callout_title": {
+          "font_family": "sans",
+          "font_size": "10.5pt",
+          "font_weight": "bold",
+          "color": "accent",
+          "text_transform": "uppercase",
+          "letter_spacing": "0.5pt"
+        },
+        "callout2_title": {
+          "font_family": "sans",
+          "font_size": "10.5pt",
+          "font_weight": "bold",
+          "color": "amber",
+          "text_transform": "uppercase",
+          "letter_spacing": "0.5pt"
+        },
+        "callout_body": {
+          "font_family": "serif",
+          "font_size": "10.5pt",
+          "color": "ink",
+          "line_height": 1.45
+        }
+      },
+      "stroke_styles": {
+        "rule_thin": {
+          "stroke": "rule",
+          "stroke_width": "0.75pt"
+        },
+        "diagram": {
+          "stroke": "accent",
+          "stroke_width": "1.4pt"
+        },
+        "leader": {
+          "stroke": "muted",
+          "stroke_width": "0.7pt"
+        },
+        "callout_edge": {
+          "stroke": "callout_border",
+          "stroke_width": "1pt"
+        },
+        "callout2_edge": {
+          "stroke": "callout2_border",
+          "stroke_width": "1pt"
+        }
+      }
+    },
+    "masters": {
+      "main": {
+        "canvas": "A4",
+        "regions": [
+          {
+            "id": "col",
+            "box": [
+              75,
+              96,
+              445,
+              668
+            ]
+          }
+        ],
+        "running": {
+          "header": [
+            {
+              "type": "text",
+              "text": "Neutron Stars · An Essay",
+              "style": "running_head",
+              "box": [
+                75,
+                52,
+                445,
+                16
+              ]
+            }
+          ],
+          "footer": [
+            {
+              "type": "line",
+              "from": [
+                75,
+                786
+              ],
+              "to": [
+                520,
+                786
+              ],
+              "stroke_style": "rule_thin"
+            }
+          ],
+          "page_number": {
+            "font_family": "sans",
+            "font_size": "9pt",
+            "color": "muted",
+            "text_align": "center"
+          }
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "mode": "flow",
+      "id": "essay",
+      "master": "main",
+      "story": [
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Neutron Stars: Matter at the Edge of Collapse",
+          "id": "title",
+          "style": "title",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "How the violent death of a massive star can leave behind an object the size of a city and as dense as the nucleus of an atom.",
+          "style": "subtitle"
+        },
+        {
+          "type": "spacer",
+          "height": "6pt"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "The Death That Leaves a Heart Behind",
+          "id": "formation",
+          "style": "h2",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "A star many times heavier than the Sun does not end its life gently. For millions of years it fuses hydrogen into helium, helium into carbon, and onward through ever-heavier elements, wrapping itself in concentric shells like the layers of an onion. But this chain of fusion halts abruptly at iron. Forging elements heavier than iron consumes energy instead of releasing it, so the moment the core becomes iron, the furnace that has held the star against its own gravity simply goes out.",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "What follows is among the most violent events in the cosmos. Stripped of pressure support, the iron core — already heavier than the Sun yet smaller than the Earth — collapses in a fraction of a second. Protons and electrons are crushed together into neutrons, unleashing a torrent of ghostly particles called "
+            },
+            {
+              "text": "neutrinos",
+              "style": "em"
+            },
+            {
+              "text": ". The infalling envelope slams into the suddenly rigid neutron core, rebounds, and the star detonates as a "
+            },
+            {
+              "text": "core-collapse supernova",
+              "style": "term"
+            },
+            {
+              "text": " that can briefly outshine its entire host galaxy."
+            }
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "The whole sequence unfolds with breathtaking speed:",
+          "style": "body",
+          "break_after": "avoid"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "A star born with more than roughly eight times the Sun's mass burns its way up to an inert iron core.",
+            "Iron cannot yield energy through fusion, so pressure support at the centre collapses.",
+            "In well under a second the core implodes, fusing electrons and protons into neutrons.",
+            "Neutron degeneracy pressure, reinforced by the strong nuclear force, abruptly arrests the fall.",
+            "The rebound and a flood of neutrinos blow the outer layers off in a supernova.",
+            "The exposed core survives as a neutron star — or, if it is heavy enough, as a black hole."
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "What remains at the centre is a neutron star: a sphere of almost pure neutrons holding one to two times the mass of the Sun inside a ball little more than twenty kilometres across.",
+          "style": "body"
+        },
+        {
+          "type": "spacer",
+          "height": "8pt"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "A Spoonful Weighing a Billion Tonnes",
+          "id": "structure",
+          "style": "h2",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "Density is the quality that sets a neutron star apart from anything in ordinary experience. Compressing the mass of the Sun into the volume of a small city pushes matter to roughly the density of an atomic nucleus — several hundred trillion times denser than water. A single teaspoon of neutron-star material would weigh about as much as a mountain range.",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "Yet a neutron star is far from a featureless blob. Gravity and nuclear forces sort it into distinct layers. A wafer-thin atmosphere of hot plasma sits atop a solid crust of ions locked in a crystalline lattice. Deeper down, nuclei grow so neutron-rich that neutrons begin to drip out of them, and the matter contorts into exotic shapes nicknamed ‘nuclear pasta.’ Below the crust lies a vast core of superfluid neutrons, and at the very centre — at densities beyond anything physics has pinned down — matter may dissolve into free quarks or other states no laboratory has produced.",
+          "style": "body"
+        },
+        {
+          "type": "figure",
+          "object": {
+            "type": "group",
+            "id": "ns_cutaway",
+            "bind": "ns",
+            "children": [
+              {
+                "type": "ellipse",
+                "id": "crust",
+                "center": [
+                  180,
+                  180
+                ],
+                "rx": 150,
+                "ry": 150,
+                "fill": "layer1",
+                "stroke_style": "diagram"
+              },
+              {
+                "type": "ellipse",
+                "id": "outer_core",
+                "center": [
+                  180,
+                  180
+                ],
+                "rx": 116,
+                "ry": 116,
+                "fill": "layer2"
+              },
+              {
+                "type": "ellipse",
+                "id": "inner_core",
+                "center": [
+                  180,
+                  180
+                ],
+                "rx": 78,
+                "ry": 78,
+                "fill": "layer3"
+              },
+              {
+                "type": "ellipse",
+                "id": "centre",
+                "center": [
+                  180,
+                  180
+                ],
+                "rx": 34,
+                "ry": 34,
+                "fill": "layer4"
+              },
+              {
+                "type": "line",
+                "from": [
+                  305,
+                  112
+                ],
+                "to": [
+                  354,
+                  108
+                ],
+                "stroke_style": "leader"
+              },
+              {
+                "type": "line",
+                "from": [
+                  288,
+                  150
+                ],
+                "to": [
+                  354,
+                  156
+                ],
+                "stroke_style": "leader"
+              },
+              {
+                "type": "line",
+                "from": [
+                  248,
+                  180
+                ],
+                "to": [
+                  354,
+                  204
+                ],
+                "stroke_style": "leader"
+              },
+              {
+                "type": "line",
+                "from": [
+                  210,
+                  196
+                ],
+                "to": [
+                  354,
+                  252
+                ],
+                "stroke_style": "leader"
+              },
+              {
+                "type": "text",
+                "text": "Crust — ions in a crystalline lattice",
+                "style": "fig_label",
+                "box": [
+                  356,
+                  96,
+                  152,
+                  28
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Outer core — superfluid neutrons",
+                "style": "fig_label",
+                "box": [
+                  356,
+                  144,
+                  152,
+                  28
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Inner core — composition uncertain",
+                "style": "fig_label",
+                "box": [
+                  356,
+                  192,
+                  152,
+                  28
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Centre — the densest matter of all",
+                "style": "fig_label",
+                "box": [
+                  356,
+                  240,
+                  152,
+                  28
+                ]
+              }
+            ]
+          },
+          "size": [
+            520,
+            360
+          ],
+          "caption": "Schematic interior of a neutron star, from crust to core (not to scale).",
+          "align": "center",
+          "break_before": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "These conditions translate into figures with no terrestrial parallel:",
+          "style": "body",
+          "break_after": "avoid"
+        },
+        {
+          "type": "table",
+          "header": [
+            {
+              "content": "Property",
+              "style": "th"
+            },
+            {
+              "content": "Typical neutron star",
+              "style": "th"
+            },
+            {
+              "content": "Everyday comparison",
+              "style": "th"
+            }
+          ],
+          "columns": [
+            {
+              "width": "26%",
+              "align": "left"
+            },
+            {
+              "width": "40%",
+              "align": "left"
+            },
+            {
+              "width": "34%",
+              "align": "left"
+            }
+          ],
+          "rows": [
+            [
+              "Mass",
+              "≈ 1.4 – 2.1 M☉",
+              "Up to about twice the Sun"
+            ],
+            [
+              "Radius",
+              "≈ 10 – 13 km",
+              "The size of a city"
+            ],
+            [
+              "Mean density",
+              "≈ 4 × 10¹⁷ kg/m³",
+              "The density of an atomic nucleus"
+            ],
+            [
+              "Surface gravity",
+              "≈ 2 × 10¹¹ g",
+              "Two hundred billion times Earth's pull"
+            ],
+            [
+              "Fastest spin",
+              "up to ≈ 700 turns per second",
+              "Faster than a kitchen blender"
+            ],
+            [
+              "Magnetic field",
+              "10⁸ – 10¹⁵ gauss",
+              "The strongest fields known in nature"
+            ]
+          ],
+          "header_height": "22pt",
+          "row_height": "20pt",
+          "zebra": true,
+          "cell_padding": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "break_before": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "The precise way matter behaves at these densities — its "
+            },
+            {
+              "text": "equation of state",
+              "style": "em"
+            },
+            {
+              "text": " — is one of the great unsolved problems of modern physics. Because such conditions cannot be reproduced on Earth, neutron stars themselves serve as the only available laboratory."
+            }
+          ],
+          "style": "body"
+        },
+        {
+          "type": "spacer",
+          "height": "8pt"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Cosmic Lighthouses",
+          "id": "pulsars",
+          "style": "h2",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "Collapse does more than compress a star; it spins it up. Just as a figure skater turns faster when she pulls in her arms, a stellar core that shrinks from the breadth of the Sun to a few kilometres must conserve its angular momentum, and so it whirls — some young neutron stars rotating hundreds of times every second.",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "The collapse concentrates the star's magnetic field as fiercely as its spin, amplifying it to trillions of times the strength of any magnet built by human hands. A spinning magnet radiates, and a neutron star beams energy from its magnetic poles in two narrow cones. If one of those beams happens to sweep across the Earth, we see a pulse with every rotation — as regular as a ticking clock.",
+          "style": "body"
+        },
+        {
+          "type": "block",
+          "fill": "callout_bg",
+          "padding": [
+            14,
+            16,
+            14,
+            16
+          ],
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "Little Green Men, 1967",
+              "style": "callout_title",
+              "break_after": "avoid"
+            },
+            {
+              "type": "paragraph",
+              "text": "When Jocelyn Bell Burnell first recorded a string of impossibly regular pulses on her radio telescope, the signal was so precise that the source was half-jokingly labelled ‘LGM-1’, for Little Green Men. The pulses turned out to be natural: the lighthouse beam of a rotating neutron star, the first pulsar ever found.",
+              "style": "callout_body"
+            }
+          ],
+          "stroke_style": "callout_edge"
+        },
+        {
+          "type": "paragraph",
+          "text": "These beaming neutron stars, or pulsars, come in a remarkable variety:",
+          "style": "body",
+          "break_after": "avoid"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "marker": "•",
+          "items": [
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "Radio pulsars",
+                    "style": "term"
+                  },
+                  {
+                    "text": " sweep lighthouse beams of radio waves across space with metronomic regularity, and serve as some of the most precise clocks in the universe."
+                  }
+                ],
+                "style": "li_body"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "Millisecond pulsars",
+                    "style": "term"
+                  },
+                  {
+                    "text": " have been ‘recycled’ — spun up to hundreds of rotations per second by matter stripped from a companion star."
+                  }
+                ],
+                "style": "li_body"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "Magnetars",
+                    "style": "term"
+                  },
+                  {
+                    "text": " carry the most intense magnetic fields known, occasionally convulsing in titanic bursts of X-rays and gamma rays."
+                  }
+                ],
+                "style": "li_body"
+              }
+            ],
+            [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "X-ray binaries",
+                    "style": "term"
+                  },
+                  {
+                    "text": " blaze in X-rays as gas torn from an orbiting star spirals down and crashes onto the neutron star's surface."
+                  }
+                ],
+                "style": "li_body"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "spacer",
+          "height": "8pt"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Laboratories at the Edge of Physics",
+          "id": "labs",
+          "style": "h2",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "text": "Precisely because their interiors lie so far beyond our reach, neutron stars have become indispensable instruments for testing the laws of nature. Their fierce gravity bends light and slows time in ways that confirm Einstein's general relativity to extraordinary precision, and the steady drumbeat of pulsars lets astronomers weigh distant stars and hunt for ripples in spacetime itself.",
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "In 2017 the field reached a milestone when two neutron stars, locked in a death spiral, were observed merging — first as a chirp of gravitational waves and moments later as a blaze of light. The collision flung out a cloud of debris glowing as a "
+            },
+            {
+              "text": "kilonova",
+              "style": "em"
+            },
+            {
+              "text": ", and within it astronomers watched heavy elements being forged in real time."
+            }
+          ],
+          "style": "body"
+        },
+        {
+          "type": "block",
+          "fill": "callout2_bg",
+          "padding": [
+            14,
+            16,
+            14,
+            16
+          ],
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "Where Your Gold Came From",
+              "style": "callout2_title",
+              "break_after": "avoid"
+            },
+            {
+              "type": "paragraph",
+              "text": "The merger of 2017 helped settle a long-standing mystery: where the universe's heaviest elements are made. The wreckage of colliding neutron stars is now thought to be a principal forge of gold, platinum, and other heavy metals. Much of the gold in any wedding ring was very likely born in such a cataclysm.",
+              "style": "callout_body"
+            }
+          ],
+          "stroke_style": "callout2_edge"
+        },
+        {
+          "type": "paragraph",
+          "text": "Individual neutron stars push the science further still. The discovery of pulsars weighing about two solar masses sets hard limits on how squeezable ultra-dense matter can be, while X-ray observatories measuring the size of a neutron star to within a kilometre are steadily narrowing down the elusive equation of state.",
+          "style": "body"
+        },
+        {
+          "type": "spacer",
+          "height": "8pt"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "The Edge of Collapse",
+          "id": "limit",
+          "style": "h2",
+          "break_after": "avoid"
+        },
+        {
+          "type": "paragraph",
+          "spans": [
+            {
+              "text": "There is, however, a ceiling. Above a critical mass — the "
+            },
+            {
+              "text": "Tolman–Oppenheimer–Volkoff limit",
+              "style": "term"
+            },
+            {
+              "text": ", somewhere near two and a quarter times the mass of the Sun — not even the defiance of densely packed neutrons can withstand gravity. Cross that threshold and collapse resumes without end, and the neutron star vanishes behind the horizon of a black hole."
+            }
+          ],
+          "style": "body"
+        },
+        {
+          "type": "paragraph",
+          "text": "A neutron star therefore occupies a razor's edge in the story of matter: the densest object that can still hold itself up, poised one step short of oblivion. In its impossible interior, in its clockwork beams, and in the golden debris of its collisions, it remains one of the most extreme and instructive objects the universe has to offer.",
+          "style": "body"
+        }
+      ],
+      "semantic": {
+        "ontology": {
+          "node_types": {
+            "object": {
+              "meaning": "A physical astronomical body or remnant"
+            },
+            "event": {
+              "meaning": "A transient astrophysical process"
+            },
+            "concept": {
+              "meaning": "A physical mechanism or phenomenon"
+            }
+          },
+          "edge_types": {
+            "remnant_of": {
+              "meaning": "left behind by",
+              "directionality": "directed"
+            },
+            "supported_by": {
+              "meaning": "held up against gravity by",
+              "directionality": "directed"
+            },
+            "can_become": {
+              "meaning": "may collapse into",
+              "directionality": "directed"
+            },
+            "manifests_as": {
+              "meaning": "is observed as",
+              "directionality": "directed"
+            },
+            "produces": {
+              "meaning": "forges / creates",
+              "directionality": "directed"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "ns",
+            "type": "object",
+            "label": "Neutron star"
+          },
+          {
+            "id": "supernova",
+            "type": "event",
+            "label": "Core-collapse supernova"
+          },
+          {
+            "id": "degeneracy",
+            "type": "concept",
+            "label": "Neutron degeneracy pressure"
+          },
+          {
+            "id": "pulsar",
+            "type": "concept",
+            "label": "Pulsar"
+          },
+          {
+            "id": "magnetar",
+            "type": "concept",
+            "label": "Magnetar"
+          },
+          {
+            "id": "blackhole",
+            "type": "object",
+            "label": "Black hole"
+          },
+          {
+            "id": "gold",
+            "type": "concept",
+            "label": "Heavy elements (r-process)"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "type": "remnant_of",
+            "from": "ns",
+            "to": "supernova"
+          },
+          {
+            "id": "e2",
+            "type": "supported_by",
+            "from": "ns",
+            "to": "degeneracy"
+          },
+          {
+            "id": "e3",
+            "type": "manifests_as",
+            "from": "ns",
+            "to": "pulsar"
+          },
+          {
+            "id": "e4",
+            "type": "manifests_as",
+            "from": "ns",
+            "to": "magnetar"
+          },
+          {
+            "id": "e5",
+            "type": "can_become",
+            "from": "ns",
+            "to": "blackhole",
+            "label": "above the TOV limit"
+          },
+          {
+            "id": "e6",
+            "type": "produces",
+            "from": "ns",
+            "to": "gold",
+            "label": "in mergers"
+          }
+        ]
+      },
+      "meta": {
+        "subject": "astrophysics",
+        "genre": "expository essay"
+      }
+    }
+  ],
+  "meta": {
+    "encoding": "FrameForge v2 (JSON projection)"
+  }
+}
