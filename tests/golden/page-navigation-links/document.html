@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins Page.links and the four PageLink fields the renderer read with nothing. The links reach the artifact in &lt;metadata&gt;, the SVG element for non-rendered document data, and NOT as &lt;a href&gt;: a page-level link has no geometry, so wrapping ink in one would invent a hit target the author never placed. An internal `to` is resolved against the document&#x27;s page ids and an unresolved one is reported, while an external `to` is a URL and is deliberately not checked — resolving it against page ids would report every correct external link as broken. Page one carries the forward link and the external canonical one; page two carries the back link, so the pair spells out a complete two-page sequence and a regression that drops a relation is visible as a broken chain rather than as a missing attribute.">
+<title>Navigation — page links, internal and external</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-ground: #fdfcfa;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-h1 { font-family:DejaVu Serif, serif;font-size:19.5px;fill:#1c2733;font-weight:600 }
+.fg-ts-panel-label { font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.5px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Navigation — page links, internal and external</h1>
+<figure class="fg-figure" id="page-nav-one" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>nav-one</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><metadata><links><link to="nav-two" relation="next" label="The second leaf"/><link to="https://example.invalid/canonical" relation="canonical" label="Canonical source" external="true"/></links></metadata><title>Navigation — page links, internal and external</title><desc>Pins Page.links and the four PageLink fields the renderer read with nothing. The links reach the artifact in &lt;metadata&gt;, the SVG element for non-rendered document data, and NOT as &lt;a href&gt;: a page-level link has no geometry, so wrapping ink in one would invent a hit target the author never placed. An internal `to` is resolved against the document&#x27;s page ids and an unresolved one is reported, while an external `to` is a URL and is deliberately not checked — resolving it against page ids would report every correct external link as broken. Page one carries the forward link and the external canonical one; page two carries the back link, so the pair spells out a complete two-page sequence and a regression that drops a relation is visible as a broken chain rather than as a missing attribute.</desc><rect width="100%" height="100%" fill="white"/><g data-reading-order="title label_a copy_a label_b copy_b"><g class="fg-layer" data-layer="nav-one-content"><g id="title" aria-flowto="label_a"><g id="title" class="fg-obj fg-text"><text y="75" text-anchor="start" dominant-baseline="central" class="fg-ts-h1" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="45">A sequence the document declares</tspan></text></g></g><g id="ground_a"><g id="ground_a" class="fg-obj fg-rect"><rect x="45" y="110" width="210" height="170" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_a" aria-flowto="copy_a"><g id="label_a" class="fg-obj fg-text"><text y="137" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="60">Internal</tspan></text></g></g><g id="copy_a" aria-flowto="label_b"><g id="copy_a" class="fg-obj fg-text"><text y="166.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="60">A `to` that names a page is</tspan><tspan x="60" dy="18.125">checked against the</tspan><tspan x="60" dy="18.125">document and reported</tspan><tspan x="60" dy="18.125">when it names none.</tspan></text></g></g><g id="metric_a"><g id="metric_a" class="fg-obj fg-text"><text y="255" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="60">to=nav-two rel=next</tspan></text></g></g><g id="ground_b"><g id="ground_b" class="fg-obj fg-rect"><rect x="285" y="110" width="210" height="170" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_b" aria-flowto="copy_b"><g id="label_b" class="fg-obj fg-text"><text y="137" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="300">External</tspan></text></g></g><g id="copy_b"><g id="copy_b" class="fg-obj fg-text"><text y="166.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="300">A `to` marked external is a</tspan><tspan x="300" dy="18.125">URL, so it is deliberately</tspan><tspan x="300" dy="18.125">not resolved against page</tspan><tspan x="300" dy="18.125">ids.</tspan></text></g></g><g id="metric_b"><g id="metric_b" class="fg-obj fg-text"><text y="255" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="300">external=true</tspan></text></g></g></g></g></svg>
+
+<nav class="fg-pagelinks" aria-label="Page links">
+<ul><li><a class="fg-link" href="#page-nav-two" rel="next">The second leaf</a></li><li><a class="fg-link" href="https://example.invalid/canonical" rel="canonical" target="_blank">Canonical source</a></li></ul>
+</nav>
+</figure>
+<figure class="fg-figure" id="page-nav-two" role="group" aria-labelledby="fg-figcap-1">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-1">page <code>nav-two</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><metadata><links><link to="nav-one" relation="prev" label="The first leaf"/></links></metadata><title>Navigation — page links, internal and external</title><desc>Pins Page.links and the four PageLink fields the renderer read with nothing. The links reach the artifact in &lt;metadata&gt;, the SVG element for non-rendered document data, and NOT as &lt;a href&gt;: a page-level link has no geometry, so wrapping ink in one would invent a hit target the author never placed. An internal `to` is resolved against the document&#x27;s page ids and an unresolved one is reported, while an external `to` is a URL and is deliberately not checked — resolving it against page ids would report every correct external link as broken. Page one carries the forward link and the external canonical one; page two carries the back link, so the pair spells out a complete two-page sequence and a regression that drops a relation is visible as a broken chain rather than as a missing attribute.</desc><rect width="100%" height="100%" fill="white"/><g data-reading-order="title_two label_two copy_two"><g class="fg-layer" data-layer="nav-two-content"><g id="title_two" aria-flowto="label_two"><g id="title_two" class="fg-obj fg-text"><text y="75" text-anchor="start" dominant-baseline="central" class="fg-ts-h1" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="45">And the leaf it points back to</tspan></text></g></g><g id="ground_two"><g id="ground_two" class="fg-obj fg-rect"><rect x="45" y="110" width="450" height="170" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_two" aria-flowto="copy_two"><g id="label_two" class="fg-obj fg-text"><text y="137" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="60">Back</tspan></text></g></g><g id="copy_two"><g id="copy_two" class="fg-obj fg-text"><text y="166.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="60">Navigation is non-rendered data, so it paints nothing here.</tspan><tspan x="60" dy="18.125">Stripping the metadata block leaves this page byte-identical to</tspan><tspan x="60" dy="18.125">one that never declared a link at all.</tspan></text></g></g><g id="metric_two"><g id="metric_two" class="fg-obj fg-text"><text y="255" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="60">to=nav-one rel=prev</tspan></text></g></g></g></g></svg>
+
+<nav class="fg-pagelinks" aria-label="Page links">
+<ul><li><a class="fg-link" href="#page-nav-one" rel="prev">The first leaf</a></li></ul>
+</nav>
+</figure>
+</main>
+</body>
+</html>

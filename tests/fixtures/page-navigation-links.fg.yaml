@@ -1,0 +1,178 @@
+dsl: FrameForge
+version: 2.2.0
+title: Navigation — page links, internal and external
+description: >-
+  Pins Page.links and the four PageLink fields the renderer read with nothing.
+  The links reach the artifact in <metadata>, the SVG element for non-rendered
+  document data, and NOT as <a href>: a page-level link has no geometry, so
+  wrapping ink in one would invent a hit target the author never placed. An
+  internal `to` is resolved against the document's page ids and an unresolved
+  one is reported, while an external `to` is a URL and is deliberately not
+  checked — resolving it against page ids would report every correct external
+  link as broken. Page one carries the forward link and the external canonical
+  one; page two carries the back link, so the pair spells out a complete
+  two-page sequence and a regression that drops a relation is visible as a
+  broken chain rather than as a missing attribute.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one
+  # hairline, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:                    # the data face: the declared relations
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      panel-label:                # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+pages:
+  # ---------------------------------------------------------------------- #
+  #  Page one — the forward link and the external canonical one             #
+  # ---------------------------------------------------------------------- #
+  - mode: page
+    id: nav-one
+    canvas:
+      size: [600, 400]
+      units: px
+    # D4 — the assertion. `to: nav-two` must resolve against this document's own
+    # page ids and stay silent; the https target must be marked external, or the
+    # resolver would report a correct link as naming no page.
+    links:
+      - to: nav-two
+        relation: next
+        label: The second leaf
+      - to: https://example.invalid/canonical
+        relation: canonical
+        label: Canonical source
+        external: true
+    layers:
+      - id: nav-one-content
+        objects:
+          - type: text
+            id: title
+            box: [45, 60, 465, 30]
+            text: A sequence the document declares
+            style: h1
+          - type: rect
+            id: ground_a
+            box: [45, 110, 210, 170]
+            fill: ground
+            stroke: rule
+            radius: 3
+          - type: text
+            id: label_a
+            box: [60, 126, 180, 22]
+            text: Internal
+            style: panel-label
+          - type: text
+            id: copy_a
+            box: [60, 156, 180, 80]
+            text: >-
+              A `to` that names a page is checked against the document and
+              reported when it names none.
+            style: body
+          - type: text
+            id: metric_a
+            box: [60, 240, 180, 30]
+            text: to=nav-two rel=next
+            style: caption
+          - type: rect
+            id: ground_b
+            box: [285, 110, 210, 170]
+            fill: ground
+            stroke: rule
+            radius: 3
+          - type: text
+            id: label_b
+            box: [300, 126, 180, 22]
+            text: External
+            style: panel-label
+          - type: text
+            id: copy_b
+            box: [300, 156, 180, 80]
+            text: >-
+              A `to` marked external is a URL, so it is deliberately not
+              resolved against page ids.
+            style: body
+          - type: text
+            id: metric_b
+            box: [300, 240, 180, 30]
+            text: external=true
+            style: caption
+    reading_order: [title, label_a, copy_a,
+                    label_b, copy_b]
+
+  # ---------------------------------------------------------------------- #
+  #  Page two — the back link that closes the sequence                      #
+  # ---------------------------------------------------------------------- #
+  - mode: page
+    id: nav-two
+    canvas:
+      size: [600, 400]
+      units: px
+    # D4 — the other half of the pair. Read with page one, the two <metadata>
+    # blocks spell a complete next/prev chain; drop either relation and the
+    # chain is visibly broken rather than merely one attribute short.
+    links:
+      - to: nav-one
+        relation: prev
+        label: The first leaf
+    layers:
+      - id: nav-two-content
+        objects:
+          - type: text
+            id: title_two
+            box: [45, 60, 465, 30]
+            text: And the leaf it points back to
+            style: h1
+          - type: rect
+            id: ground_two
+            box: [45, 110, 450, 170]
+            fill: ground
+            stroke: rule
+            radius: 3
+          - type: text
+            id: label_two
+            box: [60, 126, 420, 22]
+            text: Back
+            style: panel-label
+          - type: text
+            id: copy_two
+            box: [60, 156, 420, 80]
+            text: >-
+              Navigation is non-rendered data, so it paints nothing here.
+              Stripping the metadata block leaves this page byte-identical to
+              one that never declared a link at all.
+            style: body
+          - type: text
+            id: metric_two
+            box: [60, 240, 420, 30]
+            text: to=nav-one rel=prev
+            style: caption
+    reading_order: [title_two, label_two, copy_two]

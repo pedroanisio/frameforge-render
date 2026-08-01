@@ -1,0 +1,140 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — two columns, a rule in the gap, and a forced column break
+description: >-
+  Pins FlowRegion.columns and everything that was gated behind it. The paginator
+  used to lay one column whatever the region declared, and said so in exactly one
+  place: break_before column fell back to a page break and warned that the engine
+  had no columns. It has them now, so the fallback fires only for a region that
+  really is single-column. A column is not a page — advancing one returns the
+  cursor to the region top and moves it right without flushing, painting
+  furniture or closing the footnote foot, because the reader is still on the same
+  leaf. This fixture is also the first flow specimen to satisfy B7 the ordinary
+  way rather than through its exemption: the two columns ARE two panels on one
+  canvas, so the measure, the rule in the gap and the sequential fill are all
+  legible in a single page of the golden.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one
+  # hairline, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B7 — three families, three duties, each reached through a font token.
+    fonts:
+      text:
+        family: DejaVu Serif
+        fallback: [serif]
+      label:
+        family: DejaVu Sans
+        fallback: [sans-serif]
+      data:
+        family: DejaVu Sans Mono
+        fallback: [monospace]
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: text
+        size: 10
+        color: ink
+        line_height: 1.45
+      caption:
+        font_family: data
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:
+        font_family: label
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: text
+        size: 15.6
+        color: ink
+        font_weight: 600
+
+  masters:
+    two-column:
+      regions:
+        # B6 — the region departs from the bare canon deliberately, and this is
+        # the reason: the canon gives ONE measure, and the whole subject of this
+        # fixture is dividing it. Johnston's proportions are kept — the box is
+        # the canon's own column (x 45, top 60, 470 wide, 220 tall at unit 30)
+        # — and only its interior is split.
+        - id: prose
+          box: [45, 60, 470, 220]
+          columns: 2
+          # D4 — 30 is the gap the rule sits in the middle of: columns are
+          # (470 - 30) / 2 = 220 wide, so the gap runs 265..295 and the rule
+          # lands at 280. A gap of 0 would put the rule on top of the text.
+          column_gap: 30
+          column_rule:
+            color: rule
+            width: 0.5
+
+pages:
+  - mode: flow
+    id: two-column
+    master: two-column
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: The measure is what the reader crosses
+        style: h1
+      # D4 — long enough to overrun column one and continue in column two,
+      # which is the assertion: the copy must reappear at x=295 with its first
+      # line back at the region top, not at the foot where column one ended.
+      - type: paragraph
+        style: body
+        text: >-
+          A measure too wide tires the eye at the turn, because the return sweep
+          has to find the next line without a landmark. The classical answer is
+          not smaller type, which trades one difficulty for another, but a second
+          column: the same page, the same leading, a shorter journey. Bringhurst
+          puts the comfortable band at forty-five to seventy-five characters, and
+          a single column across this region sits well above it.
+      - type: paragraph
+        style: body
+        text: >-
+          Splitting the region in two brings each column inside the band without
+          touching the type size. The rule in the gap is optional and does no
+          typographic work; it is there for the reader who needs the boundary
+          stated rather than implied.
+
+      # D4 — `column` is the second assertion. The heading must open column two
+      # and must NOT turn the leaf: a regression that maps `column` back onto a
+      # page break collapses this page into two, and the fallback warning it
+      # emits is declared nowhere, so C1 fails as well.
+      - type: heading
+        level: 2
+        text: Forced across the gap
+        style: h2
+        break_before: column
+      - type: paragraph
+        style: body
+        text: >-
+          This heading asked for the next column, not the next page. The rest of
+          the leaf below it stays available, and the footnote foot — if this page
+          had one — would still belong to the leaf rather than to either column.
+
+      - type: block
+        style: body
+        padding: 8
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 470 / 2 - 15 = 220 · gap 30 · rule at 280

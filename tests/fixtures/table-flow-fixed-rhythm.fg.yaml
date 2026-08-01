@@ -1,0 +1,169 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow table — fixed rhythm, gated stripe, per-cell face
+description: >-
+  Pins emit_table, the PAGINATING table path, against the absolute TableRenderer
+  it had drifted from. Four fields the schema declares and this path read with
+  nothing: row_height and header_height fix the rhythm so the table keeps it
+  across a break; zebra gates the stripe that style.zebra_fill only colours; and
+  Cell.content/Cell.style carry a mapping cell and set the data column in the
+  mono face. The table's id is emitted as the anchor its ref resolves against.
+  The table spans pages one and two by construction, and that adjacent pair IS
+  the assertion (STANDARD.md B7 flow exemption): the repeated header and the
+  fixed row pitch must be identical in both fragments, so a regression that lets
+  row height follow content again shows up as two tables with different rhythms
+  set beside each other. Page three carries the reference that resolves against
+  the table's emitted id.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one band
+  # for the stripe, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      band: '#f2ece3'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:                    # the data face: measured geometry
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      figure:                     # the data face again, for the numeric column
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: accent
+        line_height: 1.25
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: table-fixed-rhythm
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: A rhythm that survives the break
+        style: h1
+      - type: paragraph
+        style: body
+        text: >-
+          A table that fits on one page can let each row take the height its
+          content needs. A table that paginates cannot: the reader compares the
+          fragment above the break with the fragment below it, and two rhythms
+          read as two tables.
+
+      # D4 — row_height 22 and header_height 26 are ABOVE the natural height of
+      # every cell below (one line at 10 x 1.25 plus 2 x 4 padding = 20.5), so
+      # the rhythm is fixed without clipping and the fixture stays a positive
+      # one (C1). A value below the content height is a declared clip and
+      # belongs in a negative fixture, not this one.
+      - type: table
+        id: tbl-rhythm
+        style:
+          header_fill: rule
+          header_text: ink
+          zebra_fill: band
+          grid_color: rule
+          grid_width: 0.5
+          cell_size: 10
+          cell_line_height: 1.25
+        caption: Rhythm across the break
+        number:
+          series: table
+          prefix: 'Table '
+          suffix: ' — '
+        # `zebra` is the GATE; `zebra_fill` above is only the colour. Declaring
+        # the colour alone used to stripe the table anyway, so this pair is the
+        # assertion: remove `zebra` and the band must vanish.
+        zebra: true
+        row_height: 22
+        header_height: 26
+        columns:
+          - label: Row
+            width: 150
+            align: left
+          - label: What it fixes
+            width: 200
+            align: left
+          - label: Units
+            width: 115
+            align: right
+        header: [Row, What it fixes, Units]
+        rows:
+          # Cell.content — the MAPPING form of a cell. It rendered as an empty
+          # string here (text_of knew only a LIST content, from LinkInline), so
+          # a validating document lost the cell in silence.
+          # Cell.style — the numeric column takes the mono data face, which is
+          # what a per-cell style is for.
+          - [{content: header}, fixed by header_height, {content: '26', style: figure}]
+          - [{content: body}, fixed by row_height, {content: '22', style: figure}]
+          - [{content: padding}, style key cell_padding, {content: '4', style: figure}]
+          - [{content: leading}, style key cell_line_height, {content: '1.25', style: figure}]
+          - [{content: face}, style key cell_size, {content: '10', style: figure}]
+          - [{content: grid}, style key grid_width, {content: '0.5', style: figure}]
+          - [{content: stripe}, gated by zebra, {content: 'band', style: figure}]
+
+      - type: heading
+        level: 2
+        text: What the second page proves
+        style: h2
+      # D4 — the reference resolves against the id the table now EMITS. Before
+      # this change the id was registered in the target registry but never
+      # written into the output, so the anchor named nothing in the document it
+      # pointed at.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'The header repeats above the continuation, and every row in '
+          - kind: ref
+            target: tbl-rhythm
+          - text: >-
+              keeps the same pitch on both pages. The engine measures each cell
+              through the pinned font closure, so the line count that decides a
+              cell's natural height is shaped, not guessed.
+
+      # A decorated `block` — its fill and rule put the ground and the hairline
+      # into this fixture's ink (B7), and it routes emit_container, which the
+      # table's page-splitting must not disturb.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 600x400 · canon 45/60/90/120 · header 26 · row 22 · zebra on band

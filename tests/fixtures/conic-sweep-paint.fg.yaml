@@ -1,0 +1,119 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Conic sweep paint
+lang: en
+description: >-
+  Pins the synthesised conic gradient. SVG has no conic primitive, so the engine
+  used to emit a radialGradient and warn that it had; a radial is not a coarse
+  conic but a different function of position, so a colour wheel rendered as
+  concentric rings. This fixture pins both centre readings the painter supports:
+  the left panel resolves its centre bbox-relatively, the right one in page
+  coordinates, which is the reading that used to emit cx="39700%". It also pins
+  the conic as a stroke paint, which only works because the sweep is emitted as
+  a pattern rather than a gradient element.
+defs:
+  tokens:
+    colors:
+      ground: '#f4f1ea'
+      ink: '#1f2933'
+      grey: '#5b6770'
+      accent: '#9c3d10'
+      pale: '#d9d2c4'
+    styles:
+      body:
+        font_family: [DejaVu Serif]
+        font_size: 13
+        line_height: 1.45
+        color: ink
+      label:
+        font_family: [DejaVu Sans]
+        font_size: 10
+        letter_spacing: 1.2px
+        text_transform: uppercase
+        color: grey
+      data:
+        font_family: [DejaVu Sans Mono]
+        font_size: 10
+        color: accent
+pages:
+- mode: page
+  id: sweep
+  canvas:
+    size: [600, 400]
+    units: px
+    background: ground
+  rendering:
+    coordinate_mode: absolute
+  layers:
+  - id: main
+    z: 0
+    objects:
+    - type: text
+      id: title
+      box: [40, 28, 520, 22]
+      text: The angle, not the radius
+      style:
+        class: body
+        font_size: 17
+
+    # ---- left panel: a bbox-relative sweep ------------------------------- #
+    - type: text
+      id: label_a
+      box: [40, 66, 240, 14]
+      text: Centre from the bounding box
+      style:
+        class: label
+    - type: ellipse
+      id: sweep_a
+      box: [40, 88, 220, 220]
+      style:
+        fill:
+          kind: conic
+          at: [0.5, 0.5]
+          stops:
+          - color: accent
+            position: 0%
+          - color: pale
+            position: 50%
+          - color: accent
+            position: 100%
+    - type: text
+      id: caption_a
+      box: [40, 322, 220, 40]
+      text: at is read as a fraction of the box.
+      style:
+        class: data
+
+    # ---- right panel: a page-coordinate sweep, used as a stroke ---------- #
+    - type: text
+      id: label_b
+      box: [320, 66, 240, 14]
+      text: Centre in page coordinates
+      style:
+        class: label
+    - type: ellipse
+      id: sweep_b
+      box: [320, 88, 220, 220]
+      style:
+        fill: ground
+        stroke:
+          kind: conic
+          at: [430.0, 198.0]
+          from: -40deg
+          stops:
+          - color: ink
+            position: 0%
+          - color: accent
+            position: 35%
+          - color: pale
+            position: 70%
+          - color: ink
+            position: 100%
+        stroke_width: 22
+    - type: text
+      id: caption_b
+      box: [320, 322, 220, 40]
+      text: at is read as a point on the page.
+      style:
+        class: data

@@ -1,0 +1,183 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — citations in prose and the works-cited list they resolve against
+description: >-
+  Pins CiteInline and BibliographyFlow, neither of which the paginator had a
+  branch for. A bibliography fell to emit_flow's final else, produced no text and
+  was counted under skipped_flowables; a cite span was worse, because text_of had
+  no case for it, so the citation flattened to the empty string and the sentence
+  closed over the hole. The three modes set side by side in column one —
+  parenthetical, textual, and a locator — are the assertion: each must read as a
+  different shape of the same reference, and a regression that drops one leaves a
+  visible gap in running prose rather than a missing attribute. The works-cited
+  list draws from defs.data through `source`, sorted by author. `csl` is
+  deliberately absent: it names a citation STYLE, this engine does not process
+  CSL styles, and a fixture that declared one would have to declare the warning
+  too.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one
+  # hairline, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B7 — three families, three duties, each reached through a font token.
+    fonts:
+      text:
+        family: DejaVu Serif
+        fallback: [serif]
+      label:
+        family: DejaVu Sans
+        fallback: [sans-serif]
+      data:
+        family: DejaVu Sans Mono
+        fallback: [monospace]
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: text
+        size: 10
+        color: ink
+        line_height: 1.45
+      caption:
+        font_family: data
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:
+        font_family: label
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: text
+        size: 15.6
+        color: ink
+        font_weight: 600
+
+  # D4 — the works-cited data lives here, not in the block, so `source` is the
+  # path under test. An inline `entries` list is the other spelling and would
+  # not reach defs.data at all.
+  data:
+    refs:
+      - id: knuth1981
+        type: article-journal
+        title: Breaking Paragraphs into Lines
+        author:
+          - family: Knuth
+            given: Donald E.
+          - family: Plass
+            given: Michael F.
+        issued:
+          date-parts: [[1981]]
+        container-title: 'Software: Practice and Experience'
+      - id: bringhurst1992
+        type: book
+        title: The Elements of Typographic Style
+        author:
+          - family: Bringhurst
+            given: Robert
+        issued:
+          date-parts: [[1992]]
+        publisher: Hartley & Marks
+
+  masters:
+    two-column:
+      regions:
+        # B6 — Johnston's proportions kept (the canon's own column at unit 30);
+        # only the interior is divided, which is what B5 asks for when a measure
+        # would otherwise run past the readable band.
+        - id: scholarly
+          box: [45, 60, 470, 220]
+          columns: 2
+          column_gap: 30
+          column_rule:
+            color: rule
+            width: 0.5
+
+pages:
+  - mode: flow
+    id: citations
+    master: two-column
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: Three shapes of one reference
+        style: h1
+
+      # D4 — parenthetical is the default mode and takes no `mode` key, which
+      # is the point: a document that says nothing must still get a citation.
+      - type: paragraph
+        style: body
+        spans:
+          - text: >-
+              The line-breaking problem was set as an optimisation over the
+              whole paragraph rather than line by line
+          - kind: cite
+            key: knuth1981
+          - text: >-
+              , and the result is the reason a justified column can be set
+              without rivers.
+
+      # D4 — textual moves the author into running prose and brackets only the
+      # year. Set immediately after the parenthetical form so the two are read
+      # together.
+      - type: paragraph
+        style: body
+        spans:
+          - kind: cite
+            key: knuth1981
+            mode: textual
+          - text: >-
+              gives the algorithm in full. The measure it assumes is the one
+              this page uses.
+
+      # D4 — a locator follows the year inside the brackets; `prefix` sits in
+      # front of the author, still inside them.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'On the comfortable band for a measure '
+          - kind: cite
+            key: bringhurst1992
+            prefix: see
+            locator: '2.1.2'
+          - text: >-
+              , which is what the two columns on this page exist to stay
+              inside.
+
+      - type: heading
+        level: 2
+        text: Works cited
+        style: h2
+        break_before: column
+
+      # D4 — no `title` here: the heading above already names the list, and a
+      # second title would set the same words twice. No `csl` either — it names
+      # a style this engine does not process, and declaring one would make this
+      # a negative fixture needing a sidecar.
+      - type: bibliography
+        id: works-cited
+        style: body
+        source: refs
+
+      - type: block
+        style: body
+        padding: 8
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: source=refs · sorted by author · 470/2-15 = 220

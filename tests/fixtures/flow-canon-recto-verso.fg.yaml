@@ -1,0 +1,105 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — the canon mirrored across a recto/verso opening
+description: >-
+  Pins flow_layout.content_box's parity rule: with no explicit region and no
+  master margin, the prose column falls back to Johnston's canon (inner 1.5,
+  top 2, outer 3, foot 4 of width/20) and MIRRORS on verso, so the inner margin
+  is on the left of an odd page and the right of an even one. Two pages by
+  construction, and the pair IS the assertion (STANDARD.md B7 flow exemption):
+  the two columns must sit at different x. A regression that drops the mirror
+  makes both pages identical in x, which no single page could reveal.
+
+  The column width is parity-independent by design, so a paragraph's line breaks
+  stay valid across the break — that invariant is pinned here too: the two pages
+  must differ in x and agree in width.
+lang: en
+
+defs:
+  # B1 — closed palette; the accent's one duty is the heading rank.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6. B7 — three families, three duties.
+    text_styles:
+      # RESERVED — the document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:                    # the data face: the measured geometry
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+# D4 — NO master is declared, and that is the point: content_box only reaches
+# the canon fallback when there is neither an explicit region nor a margin.
+# Adding a master here silently stops testing the canon.
+pages:
+  - mode: flow
+    id: canon-opening
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: The opening is the unit
+        style: h1
+      - type: paragraph
+        style: body
+        text: >-
+          The classical canon sets the margins of a spread rather than of a
+          page: the gutter halves, the foot is widest because that is where the
+          reader's hands go, and the top tightens because the geometric centre
+          of a page appears to sag.
+      - type: paragraph
+        style: body
+        text: >-
+          Mirroring follows the document-global page number, so a section that
+          does not begin on an odd page still alternates correctly. The width
+          does not change with parity, which is what lets a paragraph keep its
+          line breaks when it crosses the fold.
+
+      - type: page_break
+
+      - type: heading
+        level: 2
+        text: Verso
+        style: h2
+      - type: paragraph
+        style: body
+        text: >-
+          This page is even, so the inner margin has moved to the right edge and
+          the wider outer margin now sits on the left. The measure is unchanged,
+          and every line break above the fold remains valid below it.
+      # A plain `block` — the non-atomic sibling of keep_together, so it takes
+      # emit_container WITHOUT the trial-measure retreat. Its fill and rule are
+      # also what put the ground and hairline into this fixture's ink (B7).
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 600x400 · canon 45/60/90/120 · mirrored on verso

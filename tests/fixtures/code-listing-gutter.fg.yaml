@@ -1,0 +1,144 @@
+dsl: FrameForge
+version: 2.2.0
+title: Code listing — number gutter, listing style, language tag
+description: >-
+  Pins emit_code, the CodeFlow branch that used to be five lines and read one of
+  the type's four content fields. line_numbers draws a gutter sized to the widest
+  number it will hold and NARROWS the code measure by it, so a long line cannot
+  reach past the column the way an un-narrowed indent once let list items do;
+  style lets one listing differ from another instead of every listing taking the
+  reserved code style; and language is carried onto the group as data-language,
+  which is the whole of what it claims — this engine ships no lexer and does not
+  colourise. The two listings set the SAME source under the two conditions and
+  pair across pages one and two (STANDARD.md B7 flow exemption): with the gutter
+  and without it, so a regression that stops narrowing the measure shows up as
+  one panel overrunning the margin its twin respects.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one hairline,
+  # one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      # RESERVED `code` — the listing face when a listing declares no style of
+      # its own. Concrete, never the bare `monospace` generic: a generic cannot
+      # be pinned by the closure (STANDARD.md E4).
+      code:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      # The second listing style — the reason CodeFlow.style exists.
+      code-emphasis:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: accent
+        line_height: 1.4
+      caption:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: code-gutter
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: A gutter is width, not decoration
+        style: h1
+      - type: paragraph
+        style: body
+        text: >-
+          Line numbers cost horizontal space. A listing that draws them without
+          narrowing its own measure sets the code into a column it does not
+          have, and the last token of a long line falls outside the margin.
+
+      # D4 — `language: python` is the assertion for the tag: it must reach the
+      # group as data-language. It does NOT colourise, and the fixture claims no
+      # more than that. `line_numbers` is the assertion for the gutter: the
+      # longest line below is authored to fit the NARROWED measure and to
+      # overrun the full one, so a regression is visible rather than inferred.
+      - type: code
+        id: listing-numbered
+        style: code
+        language: python
+        line_numbers: true
+        source: |
+          def wrap(text, size, style, width):
+              face = closure.face(style["family"])
+              return greedy(text, width, size, face)
+
+      - type: heading
+        level: 2
+        text: The same source, without the gutter
+        style: h2
+        break_before: page
+      - type: paragraph
+        style: body
+        text: >-
+          Page two sets the identical source with no gutter and in the emphasis
+          style. Read the two pages together: the code starts flush with the
+          column on this page and one gutter in on the last, and every line ends
+          inside the measure on both.
+
+      # D4 — the pair. Same source, no gutter, a different listing style: this
+      # is what CodeFlow.style buys, and setting it beside its twin is what
+      # makes the difference readable in the golden instead of asserted about it.
+      - type: code
+        id: listing-plain
+        style: code-emphasis
+        source: |
+          def wrap(text, size, style, width):
+              face = closure.face(style["family"])
+              return greedy(text, width, size, face)
+
+      # A decorated `block` — its fill and rule put the ground and the hairline
+      # into this fixture's ink (B7), and it routes emit_container, which the
+      # listing's own grouping must not disturb.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 600x400 · canon 45/60/90/120 · gutter on page 1 · none on page 2

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins the declared structure that never reached the artifact. Layer.id now produces a group, and a layer that declares no id still emits none, so the cost objection SvgPainter.layer_group was written around is answered rather than overruled; Page.semantic and FlowSection.semantic reach the output as data-semantic-* pairs; and FlowSection.lang sets xml:lang on the section&#x27;s pages, which also fixed the omission it exposed — _render_flow_pages called document() with no lang, title or desc at all, so every page of every flow section shipped without the accessibility surface a fixed page has always had. Page one sets two named panels side by side (STANDARD.md B7): the left layer is named and the right one is not, so the golden shows both branches of the id rule at once. Page two is a flow section in French to pin the language and semantics that a fixed page cannot carry.">
+<title>Structure — layer identity, page semantics, section language</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ground: #fdfcfa;
+  --fg-accent: #8c2f1f;
+  --fg-ink: #1c2733;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-panel-label { font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.5px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Structure — layer identity, page semantics, section language</h1>
+<figure class="fg-figure" id="page-panels" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>panels</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Structure — layer identity, page semantics, section language</title><desc>Pins the declared structure that never reached the artifact. Layer.id now produces a group, and a layer that declares no id still emits none, so the cost objection SvgPainter.layer_group was written around is answered rather than overruled; Page.semantic and FlowSection.semantic reach the output as data-semantic-* pairs; and FlowSection.lang sets xml:lang on the section&#x27;s pages, which also fixed the omission it exposed — _render_flow_pages called document() with no lang, title or desc at all, so every page of every flow section shipped without the accessibility surface a fixed page has always had. Page one sets two named panels side by side (STANDARD.md B7): the left layer is named and the right one is not, so the golden shows both branches of the id rule at once. Page two is a flow section in French to pin the language and semantics that a fixed page cannot carry.</desc><rect width="100%" height="100%" fill="white"/><g data-semantic-role="specimen" data-semantic-part="front-matter"><g data-reading-order="panel-a-label panel-a-copy panel-b-label panel-b-copy"><g class="fg-layer" data-layer="named-panel" data-z="0"><g id="panel-a-ground"><g id="panel-a-ground" class="fg-obj fg-rect"><rect x="45" y="60" width="210" height="220" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="panel-a-label" aria-flowto="panel-a-copy"><g id="panel-a-label" class="fg-obj fg-text"><text y="87" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="60">Named layer</tspan></text></g></g><g id="panel-a-copy" aria-flowto="panel-b-label"><g id="panel-a-copy" class="fg-obj fg-text"><text y="116.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="60">This panel sits on a layer</tspan><tspan x="60" dy="18.125">that declares an id, so the</tspan><tspan x="60" dy="18.125">render carries a group</tspan><tspan x="60" dy="18.125">named for it.</tspan></text></g></g><g id="panel-a-metric"><g id="panel-a-metric" class="fg-obj fg-text"><text y="251" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="60">id: named-panel</tspan></text></g></g></g><g class="fg-layer" data-z="1"><g id="panel-b-ground"><g id="panel-b-ground" class="fg-obj fg-rect"><rect x="285" y="60" width="210" height="220" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="panel-b-label" aria-flowto="panel-b-copy"><g id="panel-b-label" class="fg-obj fg-text"><text y="87" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="300">Anonymous layer</tspan></text></g></g><g id="panel-b-copy"><g id="panel-b-copy" class="fg-obj fg-text"><text y="116.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="300">This panel sits on a layer</tspan><tspan x="300" dy="18.125">with no id. Nothing wraps</tspan><tspan x="300" dy="18.125">it, and the bytes are what</tspan><tspan x="300" dy="18.125">they were before the rule</tspan><tspan x="300" dy="18.125">changed.</tspan></text></g></g><g id="panel-b-metric"><g id="panel-b-metric" class="fg-obj fg-text"><text y="251" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="300">id: (none)</tspan></text></g></g></g></g></g></svg>
+
+</figure>
+<figure class="fg-figure" id="page-section-fr" role="group" aria-labelledby="fg-figcap-1">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-1">page <code>section-fr</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="fr"><title>Structure — layer identity, page semantics, section language</title><desc>Pins the declared structure that never reached the artifact. Layer.id now produces a group, and a layer that declares no id still emits none, so the cost objection SvgPainter.layer_group was written around is answered rather than overruled; Page.semantic and FlowSection.semantic reach the output as data-semantic-* pairs; and FlowSection.lang sets xml:lang on the section&#x27;s pages, which also fixed the omission it exposed — _render_flow_pages called document() with no lang, title or desc at all, so every page of every flow section shipped without the accessibility surface a fixed page has always had. Page one sets two named panels side by side (STANDARD.md B7): the left layer is named and the right one is not, so the golden shows both branches of the id rule at once. Page two is a flow section in French to pin the language and semantics that a fixed page cannot carry.</desc><rect width="100%" height="100%" fill="white"/><g data-semantic-role="chapter"><text x="90" y="77.94" text-anchor="start" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600">Une section a sa propre langue</text><text x="90" y="109.775" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">La langue d&#x27;une section n&#x27;est pas celle du document. Un lecteur d&#x27;écran</text><text x="90" y="127.9" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">doit entendre cette page en français, et la déclaration ne servait à rien</text><text x="90" y="146.025" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">tant que le moteur ne la transmettait pas.</text><rect x="90" y="152.65" width="465" height="34" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/><text x="110" y="171.85" text-anchor="start" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)">600x400 · canon 45/60/90/120 · xml:lang fr · semantic role chapter</text></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

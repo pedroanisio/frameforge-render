@@ -1,0 +1,143 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — footnotes at the foot, endnotes at the end
+description: >-
+  Pins Renderer.register_note and the two sinks that drain it, paint_notes and
+  paint_end_notes: a `footnote` span leaves a call mark in the running text and
+  sets its body at the column foot above a short rule, while an `endnote` span
+  leaves a mark on the same page and defers its body to the end of the section.
+  Both number into ONE series in document order. Two pages by construction, and
+  the pair IS the assertion (STANDARD.md B7 flow exemption): page one's foot must
+  carry note 1 and NOT note 2, and page two must carry note 3 at its foot and
+  note 2 after the last flowable. A regression that flattens a note back into the
+  prose shows as its body appearing mid-sentence on the page that called it.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one accent
+  # carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it — including the
+    # engine's 9.0 note size, which is why this fixture is set on 600 and not
+    # on a page wide enough to push that constant under its own floor.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      # RESERVED — a note is set through `named("caption")` at the engine's
+      # note size, so this is the face and colour the foot of the page takes,
+      # and the colour the short rule above it is drawn in. The data face.
+      caption:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: footnotes-endnotes
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: The foot of the page
+        style: h1
+
+      # D4 — note 1 is a FOOTNOTE: its mark replaces it here and its body is
+      # set at the foot of this page. Registering it shrinks the column bottom
+      # BEFORE the prose below is laid, so the reservation is real rather than
+      # an overprint.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'A note is called where the argument would otherwise stop'
+          - kind: footnote
+            id: note-foot
+            placement: footnote
+            content:
+              - type: paragraph
+                text: 'Set at the foot of its own page, above a short rule.'
+          - text: ', and the reader may take it or leave it.'
+
+      # D4 — note 2 is an ENDNOTE: the mark lands here, on page one, and the
+      # body is deferred past the last flowable. The pair is what makes the
+      # distinction visible; a single note cannot show it.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'An endnote is called the same way'
+          - kind: footnote
+            id: note-end
+            placement: endnote
+            content:
+              - type: paragraph
+                text: 'Deferred to the end of the section, where it flows.'
+          - text: ' but keeps its body clear of the running text entirely.'
+
+      # The page turn is scaffolding, not the assertion: it is pinned by
+      # flow-break-policy. It is here so that "note 3 is at the foot of page
+      # two" is a fact about placement rather than about how the prose fills.
+      - type: heading
+        level: 1
+        text: The end of the section
+        style: h1
+        break_before: page
+
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'Notes number in document order across the whole story'
+          - kind: footnote
+            id: note-third
+            placement: footnote
+            content:
+              - type: paragraph
+                text: 'The third call, and the first on this page.'
+          - text: ', not per page, so the third mark is a three.'
+
+      # A decorated `block` — its fill and rule put the ground and the hairline
+      # into this fixture's ink (B7), and its heading exercises the label face.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: heading
+            level: 2
+            text: Where a note may be set
+            style: h2
+          - type: paragraph
+            style: caption
+            text: footnote · endnote

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins Renderer._connector and _anchor_ref/_anchor_ref_sided: the left pair binds from an authored `port` to a computed `side` and routes straight; the right pair binds side-to-side and routes orthogonally through explicit `points`. A regression in side resolution moves only the right connector&#x27;s entry, and one in port lookup moves only the left&#x27;s — so the pair says WHICH anchor path broke, which a single connector cannot.">
+<title>Connector — a straight port anchor against an orthogonal routed path</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-card: #f4f1ec;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-title { font-family:DejaVu Serif, serif;font-size:19.8px;fill:#1c2733;font-weight:600 }
+.fg-ts-label { font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-edge { font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Connector — a straight port anchor against an orthogonal routed path</h1>
+<figure class="fg-figure" id="page-connector-pair" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>connector-pair</code></span><span class="fg-figmeta">760&times;300px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" xml:lang="en"><title>Connector — a straight port anchor against an orthogonal routed path</title><desc>Pins Renderer._connector and _anchor_ref/_anchor_ref_sided: the left pair binds from an authored `port` to a computed `side` and routes straight; the right pair binds side-to-side and routes orthogonally through explicit `points`. A regression in side resolution moves only the right connector&#x27;s entry, and one in port lookup moves only the left&#x27;s — so the pair says WHICH anchor path broke, which a single connector cannot.</desc><rect width="100%" height="100%" fill="white"/><defs><marker id="ah1" viewBox="0 0 8 5" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L8,2.5 L0,5 Z" fill="#8c2f1f"/></marker><clipPath id="clip1"><rect x="156" y="122" width="104" height="16"/></clipPath><marker id="ah2" viewBox="0 0 8 5" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L8,2.5 L0,5 Z" fill="#5a6672"/></marker><clipPath id="clip2"><rect x="468" y="192" width="104" height="16"/></clipPath></defs><g data-reading-order="title label_a a_from a_to edge_a label_b b_from b_to edge_b"><g class="fg-layer" data-layer="nodes" data-z="0"><g id="title" aria-flowto="label_a"><g id="title" class="fg-obj fg-text"><text y="48" text-anchor="start" dominant-baseline="central" class="fg-ts-title" style="font-family:DejaVu Serif, serif;font-size:19.8px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="40">Port to side, straight; side to side, orthogonal</tspan></text></g></g><g id="label_a" aria-flowto="a_from"><g id="label_a" class="fg-obj fg-text"><text y="91" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="40">PORT → SIDE · STRAIGHT</tspan></text></g></g><g id="a_from" aria-flowto="a_to"><g id="a_from" class="fg-obj fg-rect"><rect x="48" y="120" width="96" height="48" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="a_to" aria-flowto="edge_a"><g id="a_to" class="fg-obj fg-rect"><rect x="260" y="120" width="96" height="48" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_b" aria-flowto="b_from"><g id="label_b" class="fg-obj fg-text"><text y="91" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="396">SIDE → SIDE · ORTHOGONAL</tspan></text></g></g><g id="b_from" aria-flowto="b_to"><g id="b_from" class="fg-obj fg-rect"><rect x="404" y="120" width="96" height="48" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="b_to" aria-flowto="edge_b"><g id="b_to" class="fg-obj fg-rect"><rect x="616" y="190" width="96" height="48" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g></g><g class="fg-layer" data-layer="edges" data-z="10"><g id="edge_a" aria-hidden="true"><g id="edge_a" class="fg-obj fg-connector"><line x1="144" y1="144" x2="260" y2="144" stroke="#8c2f1f" stroke-width="1.5" marker-end="url(#ah1)"/><g clip-path="url(#clip1)"><text y="130" text-anchor="middle" dominant-baseline="central" class="fg-ts-edge" style="font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:var(--fg-quiet, #5a6672)"><tspan x="208">port</tspan></text></g></g></g><g id="edge_b" aria-hidden="true"><g id="edge_b" class="fg-obj fg-connector"><polyline points="452,168 452,214 616,214 616,214" fill="none" stroke="#5a6672" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah2)"/><g clip-path="url(#clip2)"><text y="200" text-anchor="middle" dominant-baseline="central" class="fg-ts-edge" style="font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:var(--fg-quiet, #5a6672)"><tspan x="520">side</tspan></text></g></g></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

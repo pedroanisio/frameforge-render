@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins CiteInline and BibliographyFlow, neither of which the paginator had a branch for. A bibliography fell to emit_flow&#x27;s final else, produced no text and was counted under skipped_flowables; a cite span was worse, because text_of had no case for it, so the citation flattened to the empty string and the sentence closed over the hole. The three modes set side by side in column one — parenthetical, textual, and a locator — are the assertion: each must read as a different shape of the same reference, and a regression that drops one leaves a visible gap in running prose rather than a missing attribute. The works-cited list draws from defs.data through `source`, sorted by author. `csl` is deliberately absent: it names a citation STYLE, this engine does not process CSL styles, and a fixture that declared one would have to declare the warning too.">
+<title>Flow — citations in prose and the works-cited list they resolve against</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+  --fg-ground: #fdfcfa;
+}
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:10px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Flow — citations in prose and the works-cited list they resolve against</h1>
+<figure class="fg-figure" id="page-citations" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>citations</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Flow — citations in prose and the works-cited list they resolve against</title><desc>Pins CiteInline and BibliographyFlow, neither of which the paginator had a branch for. A bibliography fell to emit_flow&#x27;s final else, produced no text and was counted under skipped_flowables; a cite span was worse, because text_of had no case for it, so the citation flattened to the empty string and the sentence closed over the hole. The three modes set side by side in column one — parenthetical, textual, and a locator — are the assertion: each must read as a different shape of the same reference, and a regression that drops one leaves a visible gap in running prose rather than a missing attribute. The works-cited list draws from defs.data through `source`, sorted by author. `csl` is deliberately absent: it names a citation STYLE, this engine does not process CSL styles, and a fixture that declared one would have to declare the warning too.</desc><rect width="100%" height="100%" fill="white"/><g data-region="scholarly"><text x="45" y="74.352" text-anchor="start" style="font-family:DejaVu Serif, serif;font-size:15.6px;fill:var(--fg-ink, #1c2733);font-weight:600">Three shapes of one</text><text x="45" y="96.972" text-anchor="start" style="font-family:DejaVu Serif, serif;font-size:15.6px;fill:var(--fg-ink, #1c2733);font-weight:600">reference</text><text x="45" y="124.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">The line-breaking problem was set as an</text><text x="45" y="138.94" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">optimisation over the whole paragraph</text><text x="45" y="153.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">rather than line by line(Knuth &amp; Plass</text><text x="45" y="167.94" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">1981), and the result is the reason a</text><text x="45" y="182.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">justified column can be set without rivers.</text><text x="55" y="196.94" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Knuth &amp; Plass (1981)gives the algorithm</text><text x="45" y="211.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">in full. The measure it assumes is the one</text><text x="45" y="225.94" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">this page uses.</text><text x="55" y="240.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">On the comfortable band for a measure</text><text x="45" y="254.94" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">(see Bringhurst 1992, 2.1.2), which is what</text><text x="45" y="269.44" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">the two columns on this page exist to stay</text><text x="295" y="69.2" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">inside.</text><line x1="280" y1="60" x2="280" y2="280" stroke="#d8d2c8" stroke-width="0.5"/></g></svg>
+
+</figure>
+<figure class="fg-figure" id="page-citations" role="group" aria-labelledby="fg-figcap-1">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-1">page <code>citations</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Flow — citations in prose and the works-cited list they resolve against</title><desc>Pins CiteInline and BibliographyFlow, neither of which the paginator had a branch for. A bibliography fell to emit_flow&#x27;s final else, produced no text and was counted under skipped_flowables; a cite span was worse, because text_of had no case for it, so the citation flattened to the empty string and the sentence closed over the hole. The three modes set side by side in column one — parenthetical, textual, and a locator — are the assertion: each must read as a different shape of the same reference, and a regression that drops one leaves a visible gap in running prose rather than a missing attribute. The works-cited list draws from defs.data through `source`, sorted by author. `csl` is deliberately absent: it names a citation STYLE, this engine does not process CSL styles, and a fixture that declared one would have to declare the warning too.</desc><rect width="100%" height="100%" fill="white"/><g data-region="scholarly"><text x="45" y="71.5" text-anchor="start" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600">Works cited</text><g id="works-cited"><text x="45" y="97.325" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Bringhurst, Robert (1992) The Elements of</text><text x="45" y="111.825" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Typographic Style. Hartley &amp; Marks.</text><text x="45" y="129.325" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Knuth, Donald E.; Plass, Michael F. (1981)</text><text x="45" y="143.825" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Breaking Paragraphs into Lines. Software:</text><text x="45" y="158.325" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:10px;fill:var(--fg-ink, #1c2733)">Practice and Experience.</text></g><rect x="45" y="174.625" width="220" height="44" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/><text x="63" y="191.825" text-anchor="start" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)">source=refs · sorted by author ·</text><text x="53" y="205.825" text-anchor="start" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)">470/2-15 = 220</text><line x1="280" y1="60" x2="280" y2="280" stroke="#d8d2c8" stroke-width="0.5"/></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins the accessibility surface end to end: page `reading_order` emits data-reading-order for the whole sequence AND chains each object to its successor with aria-flowto, the ARIA property a screen reader actually consumes (Renderer._reading_chain -&gt; SvgPainter.a11y_wrap). The left panel is fully sequenced and labelled; the right carries the same ink as decorative, so it is excluded from the order and marked aria-hidden — and, being outside the accessibility tree, is never chained into. Two defects made this fixture necessary: until 2026-08-01 the ids were dropped, so 0 of 35 corpus references resolved; and until the aria-flowto chain landed, the order they resolved to was carried only by a data-* attribute no assistive technology reads. Both were well-formed and inert, which is how they survived.
+SELF-CONTAINED (STANDARD.md A3): no external asset. The fixture it replaces referenced a diagram.png that is not in this repository, and its golden had recorded the engine&#x27;s missing-asset placeholder as correct output.">
+<title>Accessibility — a sequenced panel against an unsequenced one</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-ground: #fdfcfa;
+  --fg-accent: #8c2f1f;
+  --fg-card: #f4f1ec;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-title { font-family:DejaVu Serif, serif;font-size:19.8px;fill:#1c2733;font-weight:600 }
+.fg-ts-label { font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.7px;fill:#1c2733 }
+.fg-ts-metric { font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Accessibility — a sequenced panel against an unsequenced one</h1>
+<figure class="fg-figure" id="page-reading-order-pair" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>reading-order-pair</code></span><span class="fg-figmeta">760&times;300px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" xml:lang="en"><title>Accessibility — a sequenced panel against an unsequenced one</title><desc>Pins the accessibility surface end to end: page `reading_order` emits data-reading-order for the whole sequence AND chains each object to its successor with aria-flowto, the ARIA property a screen reader actually consumes (Renderer._reading_chain -&gt; SvgPainter.a11y_wrap). The left panel is fully sequenced and labelled; the right carries the same ink as decorative, so it is excluded from the order and marked aria-hidden — and, being outside the accessibility tree, is never chained into. Two defects made this fixture necessary: until 2026-08-01 the ids were dropped, so 0 of 35 corpus references resolved; and until the aria-flowto chain landed, the order they resolved to was carried only by a data-* attribute no assistive technology reads. Both were well-formed and inert, which is how they survived.
+SELF-CONTAINED (STANDARD.md A3): no external asset. The fixture it replaces referenced a diagram.png that is not in this repository, and its golden had recorded the engine&#x27;s missing-asset placeholder as correct output.</desc><rect width="100%" height="100%" fill="white"/><defs><clipPath id="clip1"><rect x="40" y="34" width="680" height="28"/></clipPath></defs><g data-reading-order="title label_a copy_a figure_a metric_a"><g class="fg-layer" data-layer="main" data-z="0"><g id="title" aria-flowto="label_a"><g id="title" class="fg-obj fg-text"><g clip-path="url(#clip1)"><text y="48" text-anchor="start" dominant-baseline="central" class="fg-ts-title" style="font-family:DejaVu Serif, serif;font-size:19.8px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="40">Sequenced, and deliberately not</tspan></text></g></g></g><g id="frame_a" aria-hidden="true"><g id="frame_a" class="fg-obj fg-rect"><rect x="40" y="84" width="324" height="170" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_a" aria-flowto="copy_a"><g id="label_a" class="fg-obj fg-text"><text y="107" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="56">IN THE READING ORDER</tspan></text></g></g><g id="copy_a" aria-flowto="figure_a"><g id="copy_a" class="fg-obj fg-text"><text y="136.414" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.7px;fill:var(--fg-ink, #1c2733)"><tspan x="56">Assistive technology traverses these five</tspan><tspan x="56" dy="18.415">objects in the order the page declares, each</tspan><tspan x="56" dy="18.415">chained on with aria-flowto.</tspan></text></g></g><g id="figure_a" aria-flowto="metric_a" role="img" aria-label="A band standing in for a figure, named so it can be reached"><title>A band standing in for a figure, named so it can be reached</title><desc>figure placeholder</desc><g id="figure_a" class="fg-obj fg-rect"><rect x="56" y="192" width="292" height="34" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="metric_a"><g id="metric_a" class="fg-obj fg-text"><text y="239" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:var(--fg-quiet, #5a6672)"><tspan x="56">5 ids · 4 flowto links</tspan></text></g></g><g id="frame_b" aria-hidden="true"><g id="frame_b" class="fg-obj fg-rect"><rect x="396" y="84" width="324" height="170" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_b" aria-hidden="true"><g id="label_b" class="fg-obj fg-text"><text y="107" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.7px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="412">EXCLUDED AS DECORATIVE</tspan></text></g></g><g id="copy_b" aria-hidden="true"><g id="copy_b" class="fg-obj fg-text"><text y="136.414" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.7px;fill:var(--fg-ink, #1c2733)"><tspan x="412">The same ink, marked decorative, so it is</tspan><tspan x="412" dy="18.415">aria-hidden and absent from the order a</tspan><tspan x="412" dy="18.415">reader is given.</tspan></text></g></g><g id="figure_b" aria-hidden="true"><g id="figure_b" class="fg-obj fg-rect"><rect x="412" y="192" width="292" height="34" rx="3" fill="#f4f1ec" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="metric_b" aria-hidden="true"><g id="metric_b" class="fg-obj fg-text"><text y="239" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:12.7px;fill:var(--fg-quiet, #5a6672)"><tspan x="412">0 ids · aria-hidden</tspan></text></g></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

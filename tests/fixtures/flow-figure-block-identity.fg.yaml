@@ -1,0 +1,161 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — figure alignment, block role, and the ids that carry them
+description: >-
+  Pins the three container fields the flow emitter declared and read with
+  nothing: FigureFlow.align (emit_figure's translate, which set every figure
+  flush left regardless), and BlockFlow.role / .id, which emit_container passed
+  over so a note and an aside were the same anonymous group. Every container
+  here also carries an `id`, because an id the render never emits is an id no
+  `ref` can resolve against. Two pages by construction, and the pair IS the
+  assertion (STANDARD.md B7 flow exemption): page one sets one plate at each of
+  the three alignments, page two sets two blocks that differ ONLY in role. A
+  regression that ignores align stacks page one's plates at one x; one that
+  drops role makes page two's blocks byte-identical to each other.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one accent
+  # carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      # RESERVED — figure captions resolve through `named("caption")`.
+      caption:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      # The prose column is therefore 600 - 45 - 90 = 465 wide, starting at 45.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: figure-block-identity
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: Where a plate sits
+        style: h1
+
+      # D4 — the three alignments, at one width, in one column. A 120-wide
+      # plate in a 465-wide column starting at 45 lands at x = 45 (left),
+      # 45 + (465 - 120) / 2 = 217.5 (centre) and 45 + 465 - 120 = 390 (right).
+      # `left` is the control: it must not move, because it is what every
+      # figure did before `align` was read.
+      - type: figure
+        id: plate_left
+        size: [120, 26]
+        align: left
+        caption: flush left — the documented default
+        object:
+          type: rect
+          box: [0, 0, 120, 26]
+          fill: accent
+      - type: figure
+        id: plate_center
+        size: [120, 26]
+        align: center
+        caption: centred in the column
+        object:
+          type: rect
+          box: [0, 0, 120, 26]
+          fill: quiet
+      - type: figure
+        id: plate_right
+        size: [120, 26]
+        align: right
+        caption: flush to the outer edge
+        object:
+          type: rect
+          box: [0, 0, 120, 26]
+          fill: accent
+
+      # The page turn is scaffolding, not the assertion: it is pinned by
+      # flow-break-policy. It keeps the plates and the blocks on pages of their
+      # own, so a diff attributes itself to one field without being read twice.
+      - type: heading
+        level: 1
+        text: What a block says it is
+        style: h1
+        break_before: page
+
+      # D4 — the role pair. The two blocks are identical in every declared
+      # value except `role`, so the ONLY difference the golden can show is the
+      # semantic hint reaching the output. Before this landed, both emitted the
+      # same anonymous group and nothing downstream could tell them apart.
+      - type: block
+        id: block_note
+        role: note
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 'role: note — an aside the author expects to be read'
+      - type: block
+        id: block_aside
+        role: aside
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 'role: aside — the same ink, a different semantic'
+
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: heading
+            level: 2
+            text: What reaches the output
+            style: h2
+          - type: paragraph
+            style: body
+            text: >-
+              An identity that is declared and not emitted is worse than one
+              that was never asked for, because a reference resolves against
+              what the render carries, not against what the document said.

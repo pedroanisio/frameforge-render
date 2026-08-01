@@ -1,0 +1,146 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Legibility — the justified measure floor, against its ragged control
+description: >-
+  Pins LegibilityPolicy.min_measure_justified_ch and the branch that reads it,
+  which is checked independently of the readability floor rather than as its
+  alternative. This is a NEGATIVE fixture (STANDARD.md C2): it provokes
+  justified-measure-too-short deliberately, and its sidecar declares exactly
+  that one signal, so any OTHER signal it starts emitting is a failure. The two
+  panels set the same copy at the same 234-unit measure — a median of 34
+  characters, comfortably inside Bringhurst's 25-character readability floor and
+  well under the 45 a justified block needs to share its slack — and differ only
+  in align.
+  The left is justified and must be flagged; the right is ragged at the same
+  width and must not be, because the eye can track this line either way and only
+  the justified setting has too few word gaps to absorb the stretch.
+lang: en
+
+defs:
+  # B1 — closed palette: one ground, one ink, two greys off the ink's scale,
+  # one accent with a single duty (panel labels).
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it. The failure this
+    # fixture provokes is a MEASURE failure, never a size one: a fixture that
+    # trips two floors cannot say which branch it pins.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      body_justified:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+        align: justify
+      body_ragged:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+        align: left
+      label:                      # the label face: panel titles
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        weight: 600
+      metric:                     # the data face: the measured column
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        weight: 600
+
+pages:
+  - mode: page
+    id: justified-measure
+    canvas:
+      size: [600, 400]
+      units: px
+    layers:
+      - id: frames
+        z: 0
+        objects:
+          - type: rect
+            id: frame_a
+            box: [30, 76, 258, 268]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: rect
+            id: frame_b
+            box: [312, 76, 258, 268]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+
+      - id: main
+        z: 10
+        objects:
+          - type: text
+            id: title
+            box: [30, 28, 540, 28]
+            text: Too narrow to justify
+            style: title
+
+          - type: text
+            id: label_a
+            box: [42, 90, 234, 18]
+            text: JUSTIFIED
+            style: label
+          # D4 — 175 characters over 5 lines here and 6 in the ragged panel,
+          # which clears the prose gate (3 lines / 120 chars) either way, so the
+          # measure rule is actually reached rather than skipped as a label.
+          - type: text
+            id: copy_a
+            box: [42, 120, 234, 200]
+            text: >-
+              A justified column has to share its slack among the word gaps it
+              happens to contain. Narrow the column and the gaps thin out, each
+              one opens further, and the rivers show.
+            style: body_justified
+          - type: text
+            id: metric_a
+            box: [42, 320, 234, 16]
+            text: '234 units · 34 ch · floor 45'
+            style: metric
+
+          - type: text
+            id: label_b
+            box: [324, 90, 234, 18]
+            text: RAGGED RIGHT
+            style: label
+          - type: text
+            id: copy_b
+            box: [324, 120, 234, 200]
+            text: >-
+              A justified column has to share its slack among the word gaps it
+              happens to contain. Narrow the column and the gaps thin out, each
+              one opens further, and the rivers show.
+            style: body_ragged
+          - type: text
+            id: metric_b
+            box: [324, 320, 234, 16]
+            text: '234 units · 34 ch · no floor'
+            style: metric

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins Renderer._reference and the dry/real pair that answers it: a `ref` span resolves against `flow_targets`, which only exists after a first pagination, so a story carrying one now takes the two-pass path a `toc` already took. Two pages by construction, and the pair IS the assertion (STANDARD.md B7 flow exemption): page one carries a FORWARD reference to a heading it has not laid yet and must print its title and page 2, page two carries a BACK reference to the figure on page one and must print its number and page 1. A regression that drops the dry pass leaves the forward reference showing its raw target id, which is visible on page one alone — so the pair says which direction broke.">
+<title>Flow — cross-references, forward and back</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+  --fg-ground: #fdfcfa;
+}
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.5px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Flow — cross-references, forward and back</h1>
+<figure class="fg-figure" id="page-cross-references" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>cross-references</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Flow — cross-references, forward and back</title><desc>Pins Renderer._reference and the dry/real pair that answers it: a `ref` span resolves against `flow_targets`, which only exists after a first pagination, so a story carrying one now takes the two-pass path a `toc` already took. Two pages by construction, and the pair IS the assertion (STANDARD.md B7 flow exemption): page one carries a FORWARD reference to a heading it has not laid yet and must print its title and page 2, page two carries a BACK reference to the figure on page one and must print its number and page 1. A regression that drops the dry pass leaves the forward reference showing its raw target id, which is visible on page one alone — so the pair says which direction broke.</desc><rect width="100%" height="100%" fill="white"/><text x="45" y="77.94" text-anchor="start" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600">Pointing elsewhere</text><text x="45" y="109.775" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">The argument is finished under What was pointed at, on page 2, and</text><text x="45" y="127.9" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">rests on the plate below.</text><g transform="translate(207.5,134.525)"><g id="apparatus"><g class="fg-obj fg-rect"><rect x="0" y="0" width="140" height="40" fill="#8c2f1f"/></g></g></g><text x="45" y="189.725" text-anchor="start" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)">Figure 1 — the apparatus, drawn to scale</text></svg>
+
+</figure>
+<figure class="fg-figure" id="page-cross-references" role="group" aria-labelledby="fg-figcap-1">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-1">page <code>cross-references</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Flow — cross-references, forward and back</title><desc>Pins Renderer._reference and the dry/real pair that answers it: a `ref` span resolves against `flow_targets`, which only exists after a first pagination, so a story carrying one now takes the two-pass path a `toc` already took. Two pages by construction, and the pair IS the assertion (STANDARD.md B7 flow exemption): page one carries a FORWARD reference to a heading it has not laid yet and must print its title and page 2, page two carries a BACK reference to the figure on page one and must print its number and page 1. A regression that drops the dry pass leaves the forward reference showing its raw target id, which is visible on page one alone — so the pair says which direction broke.</desc><rect width="100%" height="100%" fill="white"/><text x="90" y="77.94" text-anchor="start" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600">What was pointed at</text><text x="90" y="109.775" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">The plate is Figure 1, set on page 1. This section is What was pointed at,</text><text x="90" y="127.9" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)">which is a title because the heading carries no number.</text><rect x="90" y="134.525" width="465" height="62.125" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/><text x="100" y="156.025" text-anchor="start" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600">What a reference may show</text><text x="100" y="181.85" text-anchor="start" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)">auto · number · label · page · title</text></svg>
+
+</figure>
+</main>
+</body>
+</html>

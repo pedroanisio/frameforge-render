@@ -1,6 +1,43 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 5 (1M) via Claude Code"
+  date: "2026-08-01"
+---
+
 # The Golden Corpus Standard
 
 How to compose a fixture in `tests/fixtures/`.
+
+> **This document governs TIER 1 only.**
+>
+> The corpus has two tiers, with opposite contracts, and conflating them is what
+> kept coverage at ten pages:
+>
+> | | tier 1 — `tests/fixtures/` | tier 2 — `tests/bulk/` |
+> |---|---|---|
+> | what it is | **specimens**: the spec, the tutorial, and the floor | **inputs**: real documents, rendered in bulk |
+> | authored | here, by hand, to every rule below | copied, with provenance recorded |
+> | graded on craft | yes — B0–B7, and the engine grades itself | **no** — nobody reads them for typography |
+> | compared | byte-for-byte | by page hash, with `within_tolerance` to classify a miss |
+> | size | grown deliberately; one gauge-only (A5). `make golden-status` counts it | `make bulk-status` counts it |
+> | governed by | this document | `tooling/bulk_oracle.py`, `tests/bulk/PROVENANCE.json` |
+>
+> Tier 1 is capped by what a human will craft, which is why it teaches well and
+> covers narrowly. Tier 2 has no craft requirement and exists only so that a
+> change moving a pixel anywhere in 88 pages fails loudly. Applying B7 to a tier-2
+> document and concluding the corpus is broken is the predictable mistake; a test
+> (`test_bulk_is_exempt_from_the_specimen_standard`) exists to head it off.
+>
+> **A2 still means what it says.** Never copy into tier 1 — a specimen must not
+> inherit another project's purposes. Tier 2 documents *are* copies, deliberately,
+> and `PROVENANCE.json` records their source, commit and retrieval date. What is
+> forbidden is pretending a copy was authored here. The **lock** is ours either
+> way: upstream's reference SVGs predate this engine's justification and identity
+> fixes, so importing them would import known-wrong pixels.
 
 ---
 
@@ -34,14 +71,50 @@ engine's own legibility service:
 | `text-spans.fg.yaml` | clean |
 | `uml-class.fg.yaml` | clean |
 
-The fixture named `accessibility` — whose own `description` claims it is
-"authored to be clean" — is the one that fails, with an `error`. It references
+The fixture named `accessibility` — whose own `description` claimed it was
+"authored to be clean" — is the one that failed, with an `error`. It referenced
 `diagram.png`, which does not exist in this repository, so the engine drew a
 missing-asset placeholder and **the golden SVG pinned that placeholder as
 correct output**. The regression floor was holding a broken state in place.
 
 That is the failure this standard prevents: not a wrong pixel, but a *right*
 pixel of a wrong document.
+
+**All six were replaced on 2026-08-01** by fixtures authored here, and every
+clause below is now executed by `tests/test_corpus_standard.py` rather than
+trusted. Writing them surfaced two engine defects the old corpus had been
+rendering past in silence:
+
+- **Authored `id`s were dropped.** `data-reading-order` named objects that no
+  element carried — 0 of 35 references across the corpus resolved. The attribute
+  was well-formed and completely inert, which reads as an implemented feature.
+- **Inert style keys vanished quietly.** A fixture declaring `lh: 1.45` (the
+  resolver's *output* field name, not its input `line_height`) rendered at the
+  1.4 default with nothing said.
+
+Both are fixed, and both now have a test. A corpus that is read as a specimen
+finds this class of bug; a corpus that only pins bytes never will.
+
+### And then someone looked at the pictures
+
+The clauses above are read off the YAML and the emitted string. Later the same
+day the ten golden pages were rasterized through headless Chromium and **looked
+at**, and four more defects fell out — every one of them well-formed,
+non-crashing SVG that the byte floor had been pinning as correct:
+
+| what the picture showed | what it was |
+|---|---|
+| justified copy visibly letterspaced inside its words | `lengthAdjust="spacing"` spreads slack across every glyph advance, and Knuth's tolerance was set at 3.0, admitting a line stretched to three times its own stretchability |
+| the "three runs" panel identical to the "one flat run" control beside it | inline runs were dropped the moment the copy wrapped — the exact regression that fixture's `description` says it exists to catch, blessed into its own golden |
+| `publicsha256: str {readOnly}` in a class box | the visibility *keyword* concatenated onto the member name instead of the UML glyph |
+| a column of decimals set flush left | per-column `align` was implemented, documented nowhere, and reached by no fixture |
+
+Two of those had a fixture written specifically to catch them. Neither did,
+because a fixture catches a regression *from* its golden and cannot catch a
+defect blessed *into* it. The gap closes only by rendering the corpus and reading
+it — [README's "Look at the corpus, not only at its bytes"](../../README.md)
+gives the script. Do it whenever a golden is re-blessed, and the reason for the
+re-bless (C4) should say what the picture showed.
 
 ---
 
@@ -94,13 +167,88 @@ Show the smallest document that reaches the path — no decorative object that
 pins nothing. But whatever *is* shown must be correctly set. Minimality governs
 how many features appear; it never licenses a badly typeset one.
 
+**A5 — A gauge-only fixture declares itself.** ✅ *Written 2026-08-01.*
+This document opens by saying a fixture has two duties: it is a **gauge** that
+pins bytes and a **specimen** that teaches. Almost every fixture serves both.
+One does not.
+
+`vitreous.fg.yaml` is 58,545 lines of generated atlas — filter chains, pattern
+tiles, conic ramps, fractal noise, blend modes and raster post, at a scale no
+hand-authored specimen reaches. It pins engine paths nothing else in the corpus
+touches, and it teaches nothing about craft: its title is a deliberate
+0.55-opacity watermark and its colophon is 8pt, because that is what the
+document *is*.
+
+A fixture in that position declares `role: gauge` in its C2 sidecar, and this
+standard excuses it from exactly two clauses:
+
+| excused | why |
+|---|---|
+| **B1** (closed palette) | B1's teeth are that someone *chose* a palette. An atlas has seventy colours, and declaring all seventy would satisfy the letter of the clause while emptying it — a list scraped back out of the render is not a choice. |
+| **B7** (the pairing half) | Pairing exists so a behaviour is visible *in the diff* to a reviewer comparing two panels. A document that is only ever a byte gauge has no such reviewer, and an atlas is not a comparison sheet. |
+
+**Nothing else is excused, and that is the whole design.** A1 still applies — a
+gauge must say what it pins, in prose, or it is an unexplained blob. So do C1
+and C2 (its signals are *declared*, not switched off — 51 legibility findings
+and 20 warnings, each one a two-way claim), C5, D, E, and the byte floor in both
+targets. B7's other half — three type families with distinct duties — is
+deliberately **not** excused, and that mattered: the exemption-shaped failure
+`only []` was the first visible symptom of 56 text objects being silently
+dropped (C5). An exemption that had swallowed the whole clause would have hidden
+the defect that motivated writing this one.
+
+The role is read from the sidecar and never inferred from a fixture's shape,
+because an inferred exemption grows quietly — any document failing B1 could earn
+it by failing harder. `test_a5_the_gauge_exemption_is_narrow_and_enumerated`
+pins the excused set as data, and
+`test_a5_the_gauge_exemption_does_not_blunt_the_gate` is the negative control:
+if the corpus ever became mostly gauges, or a truthy default let every fixture
+claim the role, that test fails.
+
 ### B · The craft floor
 
-**B1 — Closed palette, declared once.**
+**B0 — Declare the reserved `body` style, always.**
+`body` is the document default every text surface cascades from (ADR-0006 /
+GH #74) — table cells, UML compartments and flow prose all resolve through it.
+Omit it and they fall back to the engine's sanctioned constant, `serif` at
+`#1c1c1c`. That is a real face and a real colour, so nothing *looks* broken:
+the palette is breached and the type scale abandoned, silently, in exactly the
+places a fixture is least likely to be inspected closely. Two fixtures in this
+directory were built wrong this way before the rule was written down.
+
+**B1 — Closed palette, declared once — and the RENDER is what is counted.**
 Every colour lives in `defs.tokens.colors` with a role: one `ground`, one `ink`
 (never `#000000`), greys drawn from the ink's own scale, and **one** accent with
 one duty. No inline hex on any object. A seventh colour must earn its place the
 way an italic does.
+
+> **The engine is bound by this too.** The clause used to be read as a rule about
+> what a *fixture* declares, so nobody counted what the *renderer* contributed.
+> `UmlRenderer` was contributing two colours — a `#999` compartment divider and
+> `#222` member text — into the one fixture whose object type reached that code,
+> while the box around them resolved `fill` and `stroke` from the tokens
+> correctly. One object, painted half in the author's palette and half in the
+> renderer's, in the only fixture nobody had grepped. `test_corpus_standard.py`
+> now diffs every hex in the emitted SVG against `defs.tokens.colors`, so a
+> palette breach fails wherever it comes from. White is exempt (the SVG root
+> paints the page ground before any object exists), and an out-of-profile object
+> type still draws its loud out-of-palette placeholder on purpose — that is the
+> renderer saying it could not draw something, and making it blend in hides it.
+
+> **Synthesised paint is judged by ownership, not membership.** A conic gradient
+> has no SVG primitive, so the engine interpolates the ramp itself and every step
+> lands in the markup — where a `<linearGradient>` emits two stops and lets the
+> rasterizer interpolate off-document. Counting those steps as undeclared would
+> have banned conic gradients from the corpus outright, which is an accidental
+> prohibition rather than a decision: the steps are no less palette-owned, since
+> each one is determined entirely by two colours the fixture declared.
+>
+> So inside a `<pattern>` a colour must lie **on a segment between two declared
+> colours**; everywhere else it must be declared outright. This is a narrower
+> relaxation than it sounds — a colour off every declared segment still fails, so
+> the `#999` divider above is caught exactly as before, and
+> `test_b1_the_ramp_exemption_does_not_blunt_the_gate` is the negative control
+> that keeps it that way.
 
 **B2 — Modular scale, derived from the canvas.**
 Sizes are `base * ratio ** step`, with `ratio` one of 1.2 / 1.25 / 1.333 / 1.5.
@@ -164,27 +312,119 @@ block moved to page two" instead of trusting that it did.
 > multi-region flow upstream; until then, pretending the rule applies would be
 > the dishonest option.
 
+### E · Determinism — the metrics pairing
+
+A golden is a claim that *these exact bytes* are correct. That claim is only
+meaningful if the bytes are reproducible on a machine that is not yours.
+
+**E1 — A fixture declares its metric mode, and the corpus renders in one.**
+The engine has two measurement providers, and they do not agree:
+
+| mode | provider | reproducible? |
+|---|---|---|
+| **estimate** (today's default) | per-character `avg` width | yes — pure arithmetic, no host input |
+| **real** | glyph advances from a resolved font file | **only if the font set is pinned** |
+
+`real_metrics_enabled(None)` returns `False` unless `FRAMEFORGE_REAL_METRICS`
+opts in — a deliberate choice, so that "author-time measurement and layout-time
+fitting" cannot silently disagree merely because `fontTools` happens to be
+installed.
+
+**E2 — The corpus renders through a pinned closure.** ✅ *Landed 2026-08-01.*
+`tests/fonts/corpus.fp` carries five faces as exact bytes; `tooling/corpus_render.py`
+imports it into a cold store at `tests/fonts/.store/` and injects it via
+`Renderer(metrics_provider=…)`. Measured: the closure changes the pixels versus
+the estimate, and a warm store and a cold store agree byte-for-byte.
+
+**E3 — Never bless against host fonts.** The `metrics` extra measures *real*
+advances, which sounds strictly better, but its chain is
+`get_font_metrics(family)` → `_resolve_font_file()` → **`fc-match` against the
+host's font directory**. On the machine this standard was written, `serif`
+resolves to `NotoSerif-Regular.ttf`. On a host without Noto it resolves to
+something else, advances change, line breaks and pagination move, and the golden
+diverges with nothing failing to say why. That mode is for applications, never
+for the corpus.
+
+**E4 — Only pinned faces, and again the RENDER is what is counted.**
+`corpus_render` renders `strict=True`, so an unpinned family raises instead of
+quietly measuring by estimate. Strict alone is not enough — it only fires when a
+face is actually *measured*, and a fixture that never wraps text never invokes
+the provider — so `test_corpus_standard.py` also checks every declared
+`font_family` against the closure statically. Add a face with
+`tooling/build_closure.py`, then re-bless.
+
+Both of those checks read the **fixture**, and neither could see a face the
+**engine** injected: `UmlRenderer` hardcoded `font-family:sans-serif`, a bare
+generic no closure can pin. Those runs measured by estimate while the page
+around them measured exactly — the determinism guarantee split in half, inside
+one object, silently. A third check now asserts that no emitted `font-family`
+is a bare generic, so every face in the output resolves to pinned bytes.
+
+**E6 — One generic-to-face map, shared by both tiers.** ✅ *Landed 2026-08-01.*
+A closure pins **faces**. A generic (`serif`, `sans-serif`, `monospace`) is not
+a face — it is a request for whatever the host thinks it means, which is the
+thing a closure exists to remove. So a generic resolves only through a map this
+repository owns, and strict mode correctly refuses one without it.
+
+That map lived in `tooling/bulk_oracle.py`, and tier 1 had no equivalent. Same
+closure, same cold store, two different answers to "what is `serif`" — while
+bulk_oracle's own header promised the tiers "can never disagree about what a
+face is". A tier-1 fixture naming a generic raised `UnavailableFontError`, the
+renderer skipped the object, and C5 above is what that cost.
+
+The map is now declared once, in `tooling/corpus_render.py`, and `bulk_oracle`
+imports it; `test_both_tiers_resolve_a_generic_family_the_same_way` asserts they
+are the same object, so a second copy cannot reappear quietly. Changing a line
+in it moves pixels across **both** tiers and requires a re-bless and a re-lock.
+
+**E5 — Rebuilding the closure is a pixel-moving act.** If a face resolves to
+different bytes than last time (a system font upgrade), every golden changes.
+That is why `build_closure.py` is a separate human-run command with its own
+diff, and why the `.fp` is committed.
+
 ### C · The gate
 
-**C1 — A positive fixture renders clean.**
+**C1 — A positive fixture renders clean, and loses nothing to its own boxes.**
 `assess_pages()` returns no signal. `overflow_report` and `paint_report` return
 none. This is checked before the golden is recorded, and again on every run.
 
-**C2 — A negative fixture declares exactly what it provokes.**
+Only the legibility half of that was ever executed. The overflow half was
+written down and trusted, and it does not hold by luck: editing a fixture's copy
+— to describe a feature more accurately, say — pushes a line past the box it was
+measured for, and the render clips it mid-sentence while every other gate stays
+green, including the byte floor, which cheerfully pins the truncated text. Both
+halves are now code.
+
+**C2 — A negative fixture declares exactly what it provokes.** ✅ *Executed
+2026-08-01.*
 Some paths can only be pinned by tripping a diagnostic. Those fixtures are
 legitimate and necessary — but they declare the signal codes they expect in a
 sidecar `<stem>.expect.yaml`, and provoking **any other** signal is a failure.
-An undeclared signal is a defect; a declared one is a specification.
+An undeclared signal is a defect; a declared one is a specification. Failing to
+provoke a *declared* one is equally a failure: a sidecar is a two-way claim.
 
 ```yaml
-# tests/fixtures/legibility-contrast-floor.expect.yaml
-legibility:
-  - code: low-contrast
+# tests/fixtures/legibility-justified-measure.expect.yaml
+legibility:                       # assess_pages(), matched on (page, code, level)
+  - code: justified-measure-too-short
     level: warn
     page: 1
-overflow: []
-paint: []
+overflow: []                      # renderer truncations, matched on (id, kind)
+warnings:                         # renderer diagnostics, matched on kind
+  - kind: justification_relaxed
 ```
+
+**Three keys, and no others.** A render warning *is* a signal, so `warnings`
+is governed on the same terms — the corpus-wide no-warnings gate subtracts what
+a sidecar declares rather than being switched off for that fixture. There is
+deliberately no `paint` key: this tree emits no paint report to assert against,
+and accepting the key would make a sidecar look enforced when nothing reads it.
+A sidecar naming an unknown key fails.
+
+Until 2026-08-01 this clause was prose. Nothing read a sidecar, C1 asserted
+emptiness over the whole corpus, and a negative fixture therefore could not be
+admitted at all — which is why the justified-measure floor shipped in 1.3.0 with
+unit tests and no specimen.
 
 The expectations live in a sidecar, not in the document, so the `.fg.yaml`
 stays a document you would be willing to hand to an author as an example. A
@@ -198,6 +438,24 @@ for checking.
 **C4 — A re-bless is an argument, not a reflex.**
 Re-recording rewrites the regression floor. It requires a stated reason for why
 the pixels *should* have moved. `make test` never refreshes a golden.
+
+**C5 — An object either renders or is declared lost.** ✅ *Executed 2026-08-01.*
+`Renderer` files an object it could not draw under
+`diagnostics["skipped_objects"]` and draws nothing. That is reasonable. What was
+not reasonable is that **no gate in this repository read that key**: C1 reads
+`warnings`, C2 reads the sidecar, the legibility report grades what *is* on the
+page, and the byte floor pins whatever came out.
+
+So an object that disappeared took its own evidence with it. `vitreous.fg.yaml`
+lost **all 56** of its text objects this way — eight pages of an atlas rendered
+with no type on them at all, a golden that faithfully pinned the loss, and a
+green suite. The only gate that noticed reported `only []` type families, which
+reads as a complaint about craft three clauses away from the truth.
+
+A byte golden cannot catch this alone: it pins an absence as faithfully as it
+pins content. C1 already says the same thing about overflow — the floor
+"cheerfully pins the truncated text" — and it holds with more force here,
+because a truncation leaves a visible stump and a skip leaves nothing.
 
 ### D · Legibility of the artifact
 
@@ -277,10 +535,19 @@ pages:
 ## Verifying
 
 ```bash
-python tooling/bless_golden.py --check          # C1/C2 for every fixture
-python tooling/bless_golden.py --add flow-keep-together
-python tooling/bless_golden.py --status         # corpus size and path coverage
+uv run pytest tests/test_corpus_standard.py    # every clause above, per fixture
+python tooling/bless_golden.py --status        # corpus size and path coverage
+
+# Record the golden. A fixture authored here is already in the corpus, so it is
+# --rebless; --add takes a PATH and is for importing one from elsewhere.
+python tooling/bless_golden.py --rebless flow-keep-together
+python tooling/bless_golden.py --add ../elsewhere/tests/fixtures/x.fg.yaml
 ```
+
+`bless_golden.py` has no `--check`, and does not itself enforce C3: it will
+record a golden for a fixture that has not passed C1/C2, so **run the gate
+first**. Closing that hole means moving the clause checks out of the test module
+and into a tool both can call.
 
 `--status` reports **which engine paths the corpus reaches**, measured by
 coverage, rather than counting fixtures against another repository's corpus. The

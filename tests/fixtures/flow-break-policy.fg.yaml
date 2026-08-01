@@ -1,0 +1,117 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — authored break policy, forced against avoided
+description: >-
+  Pins Renderer.break_policy and the two hooks that consume it: apply_break_before
+  at the head of emit_flow, and the keep-with-next lookahead in the story loop.
+  The first heading takes break_before: page and must open page two; the second
+  takes break_after: avoid and must not be stranded at the foot of the page its
+  paragraph cannot share. Two pages by construction, and the pair IS the assertion
+  (STANDARD.md B7 flow exemption): a regression that ignores break_before collapses
+  the corpus to one page, and one that ignores avoid strands the second heading.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one accent
+  # carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:                    # the data face: the measured geometry
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: break-policy
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: Where the page turns
+        style: h1
+      - type: paragraph
+        style: body
+        text: >-
+          A break policy is how a document asks for a page turn without
+          interrupting its own content stream with a pseudo-item. The paginator
+          reads it at the head of every flowable.
+
+      # D4 — `page` here is the assertion: this heading MUST open page two. A
+      # regression that ignores break_before puts it back on page one and the
+      # corpus collapses to a single page.
+      - type: heading
+        level: 2
+        text: Forced onto a fresh page
+        style: h2
+        break_before: page
+      - type: paragraph
+        style: body
+        text: >-
+          Everything below this heading begins a new page because the heading
+          asked for one. A break where the cursor already sits at the top of a
+          page emits nothing, so the policy can never manufacture a blank.
+
+      # D4 — `avoid` here is the second assertion: this heading and the
+      # paragraph after it must share a page. Without the rule the heading fits
+      # at the foot and its paragraph does not, stranding it.
+      - type: heading
+        level: 2
+        text: Kept with what follows
+        style: h2
+        break_after: avoid
+      - type: paragraph
+        style: body
+        text: >-
+          A heading alone at the foot of a page is a widow, and the rule that
+          prevents it measures the pair before committing to either. If the two
+          will not fit together in what is left, both move.
+
+      # A decorated `block` — its fill and rule are what put the ground and the
+      # hairline into this fixture's ink (B7), and it routes emit_container,
+      # which the break hooks must not disturb.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 600x400 · canon 45/60/90/120 · break_before page · break_after avoid

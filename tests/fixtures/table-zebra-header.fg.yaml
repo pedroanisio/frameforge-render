@@ -1,0 +1,141 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Table — chrome opted in against chrome left off
+description: >-
+  Pins TableRenderer.draw's opt-in chrome contract (ADR-0006 / GH #69): fills,
+  zebra and grid the document did not declare are NOT drawn. The left table
+  declares header_fill, zebra_fill and grid_color and takes every chrome branch;
+  the right declares none and must emit cell text only. A regression that
+  reintroduces a default sans/white/grey kit shows as ink appearing in the right
+  panel, where the contract says there should be none — which is the failure the
+  pair exists to catch, and which a single styled table could not.
+lang: en
+
+defs:
+  # B1 — closed palette. `zebra` is a tint of the ground, not a seventh hue, so
+  # the set stays closed; the accent's one duty is the header band.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+      zebra: '#f4f1ec'
+    # B2 — smallest step = 760/60 = 12.7; ratio 1.25. Warn floor 760/70 = 10.9.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # RESERVED. `body` is the document default every text surface cascades
+      # from (ADR-0006 / GH #74), and table cells resolve through it. Omit it and
+      # the cells fall back to the sanctioned serif/#1c1c1c constant — which is
+      # a real colour and a real face, so nothing looks wrong and the palette is
+      # silently breached.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.7
+        color: ink
+        line_height: 1.4
+      chrome:                     # the styled table's chrome, all opt-in
+        header_fill: accent
+        header_text: ground
+        header_weight: 700
+        zebra_fill: zebra
+        grid_color: rule
+        grid_width: 0.5
+        cell_text: ink
+        cell_padding: 6
+      bare:                       # the same geometry, no chrome declared
+        cell_padding: 6
+      label:                      # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.7
+        color: accent
+        font_weight: 600
+      metric:                     # the data face
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 12.7
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 19.8
+        color: ink
+        font_weight: 600
+
+pages:
+  - mode: page
+    id: table-pair
+    canvas:
+      size: [760, 320]
+      units: px
+    reading_order: [title, label_a, table_a, metric_a, label_b, table_b, metric_b]
+    layers:
+      - id: main
+        z: 0
+        objects:
+          - type: text
+            id: title
+            box: [40, 34, 680, 28]
+            text: Identical rows, chrome on and off
+            style: title
+
+          - type: text
+            id: label_a
+            box: [40, 82, 324, 18]
+            text: CHROME DECLARED
+            style: label
+          - type: table
+            id: table_a
+            box: [40, 108, 324, 130]
+            style: chrome
+            # D4 — the figures column is declared, not defaulted: a column of
+            # decimals is read by comparing magnitudes down it, which needs the
+            # units in one vertical line. Bare widths set every column flush
+            # left and put `131.86` and `1.2` three characters apart.
+            columns:
+              - {width: 150}
+              - {width: 84}
+              - {width: 90, align: right}
+            row_height: 26
+            header_height: 26
+            zebra: true
+            header: [Face, Weight, Advance]
+            rows:
+              - [DejaVu Serif, '400', '131.86']
+              - [DejaVu Sans, '400', '128.28']
+              - [DejaVu Sans Mono, '400', '145.27']
+          - type: text
+            id: metric_a
+            box: [40, 248, 324, 18]
+            text: 3x3 · header + zebra + grid
+            style: metric
+
+          - type: text
+            id: label_b
+            box: [396, 82, 324, 18]
+            text: CHROME OMITTED
+            style: label
+          - type: table
+            id: table_b
+            box: [396, 108, 324, 130]
+            style: bare
+            # D4 — the figures column is declared, not defaulted: a column of
+            # decimals is read by comparing magnitudes down it, which needs the
+            # units in one vertical line. Bare widths set every column flush
+            # left and put `131.86` and `1.2` three characters apart.
+            columns:
+              - {width: 150}
+              - {width: 84}
+              - {width: 90, align: right}
+            row_height: 26
+            header_height: 26
+            header: [Face, Weight, Advance]
+            rows:
+              - [DejaVu Serif, '400', '131.86']
+              - [DejaVu Sans, '400', '128.28']
+              - [DejaVu Sans Mono, '400', '145.27']
+          - type: text
+            id: metric_b
+            box: [396, 248, 324, 18]
+            text: 3x3 · text only
+            style: metric

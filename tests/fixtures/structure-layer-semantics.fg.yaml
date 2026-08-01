@@ -1,0 +1,170 @@
+dsl: FrameForge
+version: 2.2.0
+title: Structure — layer identity, page semantics, section language
+description: >-
+  Pins the declared structure that never reached the artifact. Layer.id now
+  produces a group, and a layer that declares no id still emits none, so the
+  cost objection SvgPainter.layer_group was written around is answered rather
+  than overruled; Page.semantic and FlowSection.semantic reach the output as
+  data-semantic-* pairs; and FlowSection.lang sets xml:lang on the section's
+  pages, which also fixed the omission it exposed — _render_flow_pages called
+  document() with no lang, title or desc at all, so every page of every flow
+  section shipped without the accessibility surface a fixed page has always had.
+  Page one sets two named panels side by side (STANDARD.md B7): the left layer
+  is named and the right one is not, so the golden shows both branches of the
+  id rule at once. Page two is a flow section in French to pin the language and
+  semantics that a fixed page cannot carry.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, one grey off the ink's scale, one
+  # hairline, one accent carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      caption:                    # the data face
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      panel-label:                # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  # ---------------------------------------------------------------------- #
+  #  Page one — two panels, one named layer and one anonymous               #
+  # ---------------------------------------------------------------------- #
+  - mode: page
+    id: panels
+    canvas:
+      size: [600, 400]
+      units: px
+    # D4 — `semantic` is the assertion: these pairs must reach the output as
+    # data-semantic-role / data-semantic-part. The bag is "loose" by schema,
+    # which is not the same as ignorable.
+    semantic:
+      role: specimen
+      part: front-matter
+    layers:
+      # D4 — a NAMED layer: this id must appear as a group. Paired below with
+      # an anonymous one, so the golden carries both branches of the rule.
+      - id: named-panel
+        z: 0
+        objects:
+          - type: rect
+            id: panel-a-ground
+            box: [45, 60, 210, 220]
+            fill: ground
+            stroke: rule
+            radius: 3
+          - type: text
+            id: panel-a-label
+            box: [60, 76, 180, 22]
+            text: Named layer
+            style: panel-label
+          - type: text
+            id: panel-a-copy
+            box: [60, 106, 180, 120]
+            text: >-
+              This panel sits on a layer that declares an id, so the render
+              carries a group named for it.
+            style: body
+          - type: text
+            id: panel-a-metric
+            box: [60, 236, 180, 30]
+            text: 'id: named-panel'
+            style: caption
+      # D4 — the anonymous layer. It must emit NO group: a document that never
+      # named a layer pays nothing for this feature, which is the whole answer
+      # to the byte-cost objection the previous rule was written around.
+      - z: 1
+        objects:
+          - type: rect
+            id: panel-b-ground
+            box: [285, 60, 210, 220]
+            fill: ground
+            stroke: rule
+            radius: 3
+          - type: text
+            id: panel-b-label
+            box: [300, 76, 180, 22]
+            text: Anonymous layer
+            style: panel-label
+          - type: text
+            id: panel-b-copy
+            box: [300, 106, 180, 120]
+            text: >-
+              This panel sits on a layer with no id. Nothing wraps it, and the
+              bytes are what they were before the rule changed.
+            style: body
+          - type: text
+            id: panel-b-metric
+            box: [300, 236, 180, 30]
+            text: 'id: (none)'
+            style: caption
+    reading_order: [panel-a-label, panel-a-copy, panel-b-label, panel-b-copy]
+
+  # ---------------------------------------------------------------------- #
+  #  Page two — a flow section carrying its own language and semantics      #
+  # ---------------------------------------------------------------------- #
+  - mode: flow
+    id: section-fr
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    # D4 — `lang` is the assertion: the section's pages must carry xml:lang="fr"
+    # rather than the document's `en`. That is what a per-section language is
+    # for, and until this change no flow page carried a language at all.
+    lang: fr
+    semantic:
+      role: chapter
+    story:
+      - type: heading
+        level: 1
+        text: Une section a sa propre langue
+        style: h1
+      - type: paragraph
+        style: body
+        text: >-
+          La langue d'une section n'est pas celle du document. Un lecteur
+          d'écran doit entendre cette page en français, et la déclaration ne
+          servait à rien tant que le moteur ne la transmettait pas.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: paragraph
+            style: caption
+            text: 600x400 · canon 45/60/90/120 · xml:lang fr · semantic role chapter

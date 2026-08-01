@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins the two token-resolution paths that read their declaration with nothing. defs.tokens.fonts names a face once and every style that cites the name now resolves to its family plus the token&#x27;s OWN fallback stack; before this the token NAME was emitted as a font-family, so the face existed nowhere and, under the pinned closure, matched nothing and the object was skipped. Gradient.shape chooses how an unsized radial ramp ends: objectBoundingBox space defines the ramp on a unit square that is stretched back to the box aspect on paint, so it cannot express a circle on a wide box at all, and `circle` leaves that space for userSpaceOnUse with a farthest-corner radius. The two panels are the same 3:1 box under the two shapes, side by side on one canvas (STANDARD.md B7), so the difference is legible in the golden rather than asserted about it.">
+<title>Tokens — a named face, and a radial ramp that ends on a circle</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-h1 { font-family:DejaVu Serif, serif;font-size:19.5px;fill:#1c2733;font-weight:600 }
+.fg-ts-panel-label { font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.5px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Tokens — a named face, and a radial ramp that ends on a circle</h1>
+<figure class="fg-figure" id="page-tokens" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>tokens</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Tokens — a named face, and a radial ramp that ends on a circle</title><desc>Pins the two token-resolution paths that read their declaration with nothing. defs.tokens.fonts names a face once and every style that cites the name now resolves to its family plus the token&#x27;s OWN fallback stack; before this the token NAME was emitted as a font-family, so the face existed nowhere and, under the pinned closure, matched nothing and the object was skipped. Gradient.shape chooses how an unsized radial ramp ends: objectBoundingBox space defines the ramp on a unit square that is stretched back to the box aspect on paint, so it cannot express a circle on a wide box at all, and `circle` leaves that space for userSpaceOnUse with a farthest-corner radius. The two panels are the same 3:1 box under the two shapes, side by side on one canvas (STANDARD.md B7), so the difference is legible in the golden rather than asserted about it.</desc><rect width="100%" height="100%" fill="white"/><defs><radialGradient id="g1"><stop offset="0%" stop-color="#8c2f1f"/><stop offset="100%" stop-color="#fdfcfa"/></radialGradient><radialGradient id="g2" gradientUnits="userSpaceOnUse" cx="390" cy="135" r="110.68" fx="390" fy="135"><stop offset="0%" stop-color="#8c2f1f"/><stop offset="100%" stop-color="#fdfcfa"/></radialGradient></defs><g data-reading-order="title label_a copy_a metric_a label_b copy_b metric_b colophon"><g class="fg-layer" data-layer="ramps"><g id="title" aria-flowto="label_a"><g id="title" class="fg-obj fg-text"><text y="65" text-anchor="start" dominant-baseline="central" class="fg-ts-h1" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="45">One name, one face; one ramp, two ends</tspan></text></g></g><g id="ground_a"><g id="ground_a" class="fg-obj fg-rect"><rect x="45" y="100" width="210" height="70" fill="url(#g1)" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_a" aria-flowto="copy_a"><g id="label_a" class="fg-obj fg-text"><text y="193" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="45">Default — ellipse</tspan></text></g></g><g id="copy_a" aria-flowto="metric_a"><g id="copy_a" class="fg-obj fg-text"><text y="218.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="45">The ramp is defined on a unit</tspan><tspan x="45" dy="18.125">square and stretched back to the</tspan><tspan x="45" dy="18.125">box, so a wide box ends on a</tspan><tspan x="45" dy="18.125">wide ellipse.</tspan></text></g></g><g id="metric_a" aria-flowto="label_b"><g id="metric_a" class="fg-obj fg-text"><text y="302" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="45">210x70 · objectBoundingBox</tspan></text></g></g><g id="ground_b"><g id="ground_b" class="fg-obj fg-rect"><rect x="285" y="100" width="210" height="70" fill="url(#g2)" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="label_b" aria-flowto="copy_b"><g id="label_b" class="fg-obj fg-text"><text y="193" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="285">Declared — circle</tspan></text></g></g><g id="copy_b" aria-flowto="metric_b"><g id="copy_b" class="fg-obj fg-text"><text y="218.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="285">The circle is placed in the</tspan><tspan x="285" dy="18.125">object&#x27;s own coordinates, so it</tspan><tspan x="285" dy="18.125">stays round however wide the</tspan><tspan x="285" dy="18.125">box becomes.</tspan></text></g></g><g id="metric_b" aria-flowto="colophon"><g id="metric_b" class="fg-obj fg-text"><text y="302" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="285">r = hypot(105, 35) = 110.7</tspan></text></g></g><g id="colophon"><g id="colophon" class="fg-obj fg-text"><text y="340" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="45">fonts.text / fonts.label / fonts.data — three names, three faces</tspan></text></g></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

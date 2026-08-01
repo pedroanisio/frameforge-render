@@ -1,0 +1,139 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: List — authored marker indent against the documented fallback
+description: >-
+  Pins the `bullet_list` branch of Renderer._obj, where `BulletList.indent` was
+  the single most-declared inert field in the inertness audit (51 occurrences):
+  the item text was laid at a hardcoded `size * 1.1` and the authored value was
+  read by nothing. The two panels set the same three items at the same measure,
+  differing only in `indent` — the left omits it and must take the fallback, the
+  right authors 48 and must hang its text there. The indent also NARROWS what
+  the measure has left, so the right panel breaks two items the left sets
+  differently; a regression that ignores the field collapses the two panels to
+  identical output, and one that drops the fallback moves the left alone.
+lang: en
+
+defs:
+  # B1 — closed palette: one ground, one ink, two greys off the ink's scale,
+  # one accent with a single duty (panel labels and list markers).
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 900/60 = 15; ratio 1.25 -> 15, 18.8, 23.4.
+    # Warn floor is 900/70 = 12.9, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:                       # the text face: the list items
+        font_family: [DejaVu Serif, serif]
+        size: 15
+        color: ink
+        line_height: 1.4
+      label:                      # the label face: panel titles
+        font_family: [DejaVu Sans, sans-serif]
+        size: 15
+        color: accent
+        weight: 600
+      metric:                     # the data face: the measured indent
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 15
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 23.4
+        color: ink
+        weight: 600
+
+pages:
+  - mode: page
+    id: marker-indent
+    canvas:
+      size: [900, 360]
+      units: px
+    layers:
+      - id: frames
+        z: 0
+        objects:
+          # B7 — the two panels. Same box, same items, same style: the only
+          # variable is `indent`, so any diff between them is the field.
+          - type: rect
+            id: frame_a
+            box: [40, 84, 400, 226]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: rect
+            id: frame_b
+            box: [460, 84, 400, 226]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+
+      - id: main
+        z: 10
+        objects:
+          - type: text
+            id: title
+            box: [40, 32, 820, 32]
+            text: One list, two indents
+            style: title
+
+          - type: text
+            id: label_a
+            box: [56, 100, 368, 20]
+            text: FALLBACK
+            style: label
+          # D4 — no `indent`: the item text takes the documented fallback,
+          # size * 1.1 = 16.5, and wraps against 368 - 16.5 = 351.5. Items two
+          # and three are set to break inside that 31.5-unit difference, so the
+          # narrowing is legible in the golden and not only in the x origins.
+          - type: bullet_list
+            id: list_a
+            box: [56, 136, 368, 150]
+            style: body
+            marker_color: accent
+            items:
+              - The marker sits at the box origin
+              - Each wrapped line hangs at the indent, not at the marker
+              - A wider indent narrows the measure it leaves
+          - type: text
+            id: metric_a
+            box: [56, 278, 368, 20]
+            text: indent 16.5 · measure 351.5
+            style: metric
+
+          - type: text
+            id: label_b
+            box: [476, 100, 368, 20]
+            text: AUTHORED 48
+            style: label
+          # D4 — 48 is far enough from the fallback that the diff is legible in
+          # the golden rather than a rounding difference, and it narrows the
+          # wrap width to 320: item two breaks one word earlier here, and item
+          # three takes a second line the left panel does not need.
+          - type: bullet_list
+            id: list_b
+            box: [476, 136, 368, 150]
+            style: body
+            marker_color: accent
+            indent: 48
+            items:
+              - The marker sits at the box origin
+              - Each wrapped line hangs at the indent, not at the marker
+              - A wider indent narrows the measure it leaves
+          - type: text
+            id: metric_b
+            box: [476, 278, 368, 20]
+            text: indent 48 · measure 320
+            style: metric

@@ -1,0 +1,154 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — cross-references, forward and back
+description: >-
+  Pins Renderer._reference and the dry/real pair that answers it: a `ref` span
+  resolves against `flow_targets`, which only exists after a first pagination,
+  so a story carrying one now takes the two-pass path a `toc` already took.
+  Two pages by construction, and the pair IS the assertion (STANDARD.md B7 flow
+  exemption): page one carries a FORWARD reference to a heading it has not laid
+  yet and must print its title and page 2, page two carries a BACK reference to
+  the figure on page one and must print its number and page 1. A regression that
+  drops the dry pass leaves the forward reference showing its raw target id,
+  which is visible on page one alone — so the pair says which direction broke.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one accent
+  # carrying a single duty: structure.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25 -> 10, 12.5, 15.6, 19.5.
+    # Warn floor is 600/70 = 8.6, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.45
+      # RESERVED — figure captions resolve through `named("caption")`, so the
+      # label a `ref` reads back is set here. The data face.
+      caption:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 10
+        color: quiet
+        line_height: 1.4
+      h2:                         # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      h1:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: cross-references
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: Pointing elsewhere
+        style: h1
+
+      # D4 — the FORWARD reference. `conclusion` is laid on page two, so
+      # neither `show: title` nor `show: page` can be answered in one pass;
+      # both come from the dry pass's telemetry.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'The argument is finished under '
+          - kind: ref
+            target: conclusion
+            show: title
+          - text: ', on page '
+          - kind: ref
+            target: conclusion
+            show: page
+          - text: ', and rests on the plate below.'
+
+      # D4 — the reference target. The number's `suffix` is a plain space, not
+      # the em dash: the suffix is the only separator the engine emits, and it
+      # travels with the label into the referencing sentence, where a dangling
+      # dash would read as a typo. The dash is authored in the caption, where
+      # it is a typographic choice rather than part of the number.
+      - type: figure
+        id: apparatus
+        size: [140, 40]
+        align: center
+        caption: '— the apparatus, drawn to scale'
+        number:
+          series: figure
+          prefix: 'Figure '
+          suffix: ' '
+        object:
+          type: rect
+          box: [0, 0, 140, 40]
+          fill: accent
+
+      # The page turn is scaffolding, not the assertion: it is pinned by
+      # flow-break-policy. It is here so that "on page 2" is a fact about
+      # pagination rather than about how the prose happens to fill.
+      - type: heading
+        id: conclusion
+        level: 1
+        text: What was pointed at
+        style: h1
+        break_before: page
+
+      # D4 — the BACK reference. `show: number` reads the label the counter
+      # produced for the figure; `show: page` reads the page it landed on,
+      # which is the previous one. The last is the default, `auto`: it shows a
+      # number where the target has one and a title where it does not, and this
+      # heading has none — so the same span kind resolves differently by target.
+      - type: paragraph
+        style: body
+        spans:
+          - text: 'The plate is '
+          - kind: ref
+            target: apparatus
+            show: number
+          - text: ', set on page '
+          - kind: ref
+            target: apparatus
+            show: page
+          - text: '. This section is '
+          - kind: ref
+            target: conclusion
+          - text: ', which is a title because the heading carries no number.'
+
+      # A decorated `block` — its fill and rule put the ground and the hairline
+      # into this fixture's ink (B7), and its heading exercises the label face.
+      - type: block
+        style: body
+        padding: 10
+        fill: ground
+        stroke: rule
+        radius: 3
+        children:
+          - type: heading
+            level: 2
+            text: What a reference may show
+            style: h2
+          - type: paragraph
+            style: caption
+            text: auto · number · label · page · title

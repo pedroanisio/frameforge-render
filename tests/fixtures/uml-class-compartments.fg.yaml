@@ -1,0 +1,116 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: UML — a full class box against a name-only one
+description: >-
+  Pins UmlRenderer's compartment layout: a class with `attributes` and
+  `operations` draws two divider rules and lays each member with its visibility
+  glyph, type and return type; a class with neither draws the name compartment
+  alone and NO dividers. The pair is the assertion — a regression that always
+  emits dividers is invisible on the left panel and obvious on the right, and a
+  regression that never emits them is the reverse.
+lang: en
+
+defs:
+  # B1 — closed palette; `card` is a ground tint for the class body, and the
+  # accent's single duty is the stereotype line.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+      card: '#f4f1ec'
+    # B2 — smallest step = 600/60 = 10; ratio 1.25. Warn floor 600/70 = 8.6.
+    # The canvas is 600 rather than 760 for a reason: UmlRenderer.box HARDCODES
+    # its member type at 10 units and ignores the document scale entirely, so a
+    # wider canvas puts the engine's own output under its own legible floor.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # RESERVED — the document default every text surface cascades from. The
+      # UML renderer resolves member text through it, so its absence would put
+      # the compartments in the sanctioned fallback face.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.5
+        color: ink
+        line_height: 1.4
+      label:
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.5
+        color: accent
+        font_weight: 600
+      metric:
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 12.5
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 19.5
+        color: ink
+        font_weight: 600
+
+pages:
+  - mode: page
+    id: uml-pair
+    canvas:
+      size: [600, 300]
+      units: px
+    reading_order: [title, label_a, class_a, metric_a, label_b, class_b, metric_b]
+    layers:
+      - id: main
+        z: 0
+        objects:
+          - type: text
+            id: title
+            box: [32, 30, 536, 26]
+            text: Three compartments against one
+            style: title
+
+          - type: text
+            id: label_a
+            box: [32, 74, 256, 16]
+            text: ATTRIBUTES + OPERATIONS
+            style: label
+          - type: uml.classifier_box
+            id: class_a
+            box: [32, 96, 256, 138]
+            name: FontHandle
+            stereotype: value object
+            fill: card
+            stroke: rule
+            attributes:
+              - {name: sha256, type: str, visibility: public, readonly: true}
+              - {name: path, type: Path, visibility: public}
+              - {name: face_index, type: int, visibility: private}
+            operations:
+              - {name: verify, return_type: None, visibility: public}
+              - name: as_face
+                return_type: FontFace
+                visibility: public
+          - type: text
+            id: metric_a
+            box: [32, 240, 256, 16]
+            text: 3 attrs · 2 ops · 2 rules
+            style: metric
+
+          - type: text
+            id: label_b
+            box: [312, 74, 256, 16]
+            text: NAME ONLY
+            style: label
+          # D4 — the point of this panel is what it OMITS. Adding a single
+          # attribute here silently removes the no-divider assertion.
+          - type: uml.classifier_box
+            id: class_b
+            box: [312, 96, 256, 138]
+            name: FontQuery
+            stereotype: value object
+            fill: card
+            stroke: rule
+          - type: text
+            id: metric_b
+            box: [312, 240, 256, 16]
+            text: 0 attrs · 0 ops · 0 rules
+            style: metric

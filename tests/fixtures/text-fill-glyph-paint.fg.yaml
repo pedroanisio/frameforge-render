@@ -1,0 +1,162 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Text — fill as the glyph paint, and colour's right of way over it
+description: >-
+  Pins TextStyleResolver's glyph-paint resolution, the one genuinely inert style
+  key the 1.4.0 audit found: `Renderer._obj` has always documented an authored
+  `style.fill` as glyph paint rather than a box background, and excluded it from
+  the background chain accordingly, while nothing then handed it to the glyphs —
+  so text declaring `fill` rendered in the engine's default ink and the
+  declaration was reported inert on top of being ignored. The two panels set the
+  same word in the same accent, the left through `color` and the right through
+  `fill`, so they must paint identically; the line beneath declares BOTH and
+  must take `color`, which outranks `fill` so a document declaring the pair
+  keeps the behaviour it already had. A regression drops the right panel and the
+  precedence line back to the default ink, which also breaches the palette.
+lang: en
+
+defs:
+  # B1 — closed palette: one ground, one ink, two greys off the ink's scale,
+  # one accent with a single duty (the paint under test).
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+    # B2 — smallest step = 900/60 = 15; ratio 1.25 -> 15, 18.8, 23.4.
+    # Warn floor is 900/70 = 12.9, so every step clears it.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # B0 — RESERVED. The document default every text surface cascades from.
+      body:                       # the text face: continuous copy
+        font_family: [DejaVu Serif, serif]
+        size: 15
+        color: ink
+        line_height: 1.45
+      # The two spellings of one property. `painted_by_color` is the control:
+      # it is what the engine has always honoured.
+      painted_by_color:
+        font_family: [DejaVu Serif, serif]
+        size: 18.8
+        color: accent
+        line_height: 1.45
+        weight: 600
+      # D4 — `fill` and no `color`. This is the case that rendered in the
+      # default ink and was reported inert while doing so.
+      painted_by_fill:
+        font_family: [DejaVu Serif, serif]
+        size: 18.8
+        fill: accent
+        line_height: 1.45
+        weight: 600
+      # D4 — both declared. `color` outranks `fill`, so this must resolve to
+      # ink and not to accent: the older key keeps its meaning.
+      painted_by_both:
+        font_family: [DejaVu Serif, serif]
+        size: 15
+        color: ink
+        fill: accent
+        line_height: 1.45
+      label:                      # the label face: panel titles
+        font_family: [DejaVu Sans, sans-serif]
+        size: 15
+        color: accent
+        weight: 600
+      metric:                     # the data face: the resolved paint
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 15
+        color: quiet
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 23.4
+        color: ink
+        weight: 600
+
+pages:
+  - mode: page
+    id: fill-glyph-paint
+    canvas:
+      size: [900, 400]
+      units: px
+    layers:
+      - id: frames
+        z: 0
+        objects:
+          # B7 — the two panels. Same word, same face, same size: the only
+          # variable is which key names the paint.
+          - type: rect
+            id: frame_a
+            box: [40, 84, 400, 150]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+          - type: rect
+            id: frame_b
+            box: [460, 84, 400, 150]
+            fill: ground
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            decorative: true
+
+      - id: main
+        z: 10
+        objects:
+          - type: text
+            id: title
+            box: [40, 32, 820, 32]
+            text: One paint, two keys
+            style: title
+
+          - type: text
+            id: label_a
+            box: [56, 100, 368, 20]
+            text: COLOR
+            style: label
+          - type: text
+            id: copy_a
+            box: [56, 140, 368, 26]
+            text: Manufactured light
+            style: painted_by_color
+          - type: text
+            id: metric_a
+            box: [56, 196, 368, 20]
+            text: 'color accent · #8c2f1f'
+            style: metric
+
+          - type: text
+            id: label_b
+            box: [476, 100, 368, 20]
+            text: FILL
+            style: label
+          - type: text
+            id: copy_b
+            box: [476, 140, 368, 26]
+            text: Manufactured light
+            style: painted_by_fill
+          - type: text
+            id: metric_b
+            box: [476, 196, 368, 20]
+            text: 'fill accent · #8c2f1f'
+            style: metric
+
+          # D4 — the precedence case, set across the pair rather than beside it
+          # so it reads as a third condition and not as a third panel. 660 at
+          # size 15 is 88 characters, inside the 100-character ceiling the
+          # engine's own measure rule enforces; the 80 of height is the three
+          # lines the copy takes there, so nothing is lost to the box.
+          - type: text
+            id: precedence
+            box: [40, 268, 660, 80]
+            text: >-
+              Where a style declares both, colour keeps its right of way: this
+              line asks for ink by colour and for accent by fill, and is set in
+              ink, because fill is the lower-priority synonym and not a rival.
+            style: painted_by_both

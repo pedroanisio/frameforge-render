@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins TextStyleResolver&#x27;s glyph-paint resolution, the one genuinely inert style key the 1.4.0 audit found: `Renderer._obj` has always documented an authored `style.fill` as glyph paint rather than a box background, and excluded it from the background chain accordingly, while nothing then handed it to the glyphs — so text declaring `fill` rendered in the engine&#x27;s default ink and the declaration was reported inert on top of being ignored. The two panels set the same word in the same accent, the left through `color` and the right through `fill`, so they must paint identically; the line beneath declares BOTH and must take `color`, which outranks `fill` so a document declaring the pair keeps the behaviour it already had. A regression drops the right panel and the precedence line back to the default ink, which also breaches the palette.">
+<title>Text — fill as the glyph paint, and colour&#x27;s right of way over it</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ground: #fdfcfa;
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-title { font-family:DejaVu Serif, serif;font-size:23.4px;fill:#1c2733;font-weight:600 }
+.fg-ts-label { font-family:DejaVu Sans, sans-serif;font-size:15px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-painted_by_color { font-family:DejaVu Serif, serif;font-size:18.8px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-metric { font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:#5a6672 }
+.fg-ts-painted_by_fill { font-family:DejaVu Serif, serif;font-size:18.8px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-painted_by_both { font-family:DejaVu Serif, serif;font-size:15px;fill:#1c2733 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Text — fill as the glyph paint, and colour&#x27;s right of way over it</h1>
+<figure class="fg-figure" id="page-fill-glyph-paint" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>fill-glyph-paint</code></span><span class="fg-figmeta">900&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" xml:lang="en"><title>Text — fill as the glyph paint, and colour&#x27;s right of way over it</title><desc>Pins TextStyleResolver&#x27;s glyph-paint resolution, the one genuinely inert style key the 1.4.0 audit found: `Renderer._obj` has always documented an authored `style.fill` as glyph paint rather than a box background, and excluded it from the background chain accordingly, while nothing then handed it to the glyphs — so text declaring `fill` rendered in the engine&#x27;s default ink and the declaration was reported inert on top of being ignored. The two panels set the same word in the same accent, the left through `color` and the right through `fill`, so they must paint identically; the line beneath declares BOTH and must take `color`, which outranks `fill` so a document declaring the pair keeps the behaviour it already had. A regression drops the right panel and the precedence line back to the default ink, which also breaches the palette.</desc><rect width="100%" height="100%" fill="white"/><defs><clipPath id="clip1"><rect x="40" y="32" width="820" height="32"/></clipPath><clipPath id="clip2"><rect x="56" y="100" width="368" height="20"/></clipPath><clipPath id="clip3"><rect x="56" y="140" width="368" height="26"/></clipPath><clipPath id="clip4"><rect x="56" y="196" width="368" height="20"/></clipPath><clipPath id="clip5"><rect x="476" y="100" width="368" height="20"/></clipPath><clipPath id="clip6"><rect x="476" y="140" width="368" height="26"/></clipPath><clipPath id="clip7"><rect x="476" y="196" width="368" height="20"/></clipPath></defs><g class="fg-layer" data-layer="frames" data-z="0"><g id="frame_a" aria-hidden="true"><g id="frame_a" class="fg-obj fg-rect"><rect x="40" y="84" width="400" height="150" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="frame_b" aria-hidden="true"><g id="frame_b" class="fg-obj fg-rect"><rect x="460" y="84" width="400" height="150" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g></g><g class="fg-layer" data-layer="main" data-z="10"><g id="title"><g id="title" class="fg-obj fg-text"><g clip-path="url(#clip1)"><text y="48" text-anchor="start" dominant-baseline="central" class="fg-ts-title" style="font-family:DejaVu Serif, serif;font-size:23.4px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="40">One paint, two keys</tspan></text></g></g></g><g id="label_a"><g id="label_a" class="fg-obj fg-text"><g clip-path="url(#clip2)"><text y="110" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:15px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="56">COLOR</tspan></text></g></g></g><g id="copy_a"><g id="copy_a" class="fg-obj fg-text"><g clip-path="url(#clip3)"><text y="153" text-anchor="start" dominant-baseline="central" class="fg-ts-painted_by_color" style="font-family:DejaVu Serif, serif;font-size:18.8px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="56">Manufactured light</tspan></text></g></g></g><g id="metric_a"><g id="metric_a" class="fg-obj fg-text"><g clip-path="url(#clip4)"><text y="206" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:var(--fg-quiet, #5a6672)"><tspan x="56">color accent · #8c2f1f</tspan></text></g></g></g><g id="label_b"><g id="label_b" class="fg-obj fg-text"><g clip-path="url(#clip5)"><text y="110" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:15px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="476">FILL</tspan></text></g></g></g><g id="copy_b"><g id="copy_b" class="fg-obj fg-text"><g clip-path="url(#clip6)"><text y="153" text-anchor="start" dominant-baseline="central" class="fg-ts-painted_by_fill" style="font-family:DejaVu Serif, serif;font-size:18.8px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="476">Manufactured light</tspan></text></g></g></g><g id="metric_b"><g id="metric_b" class="fg-obj fg-text"><g clip-path="url(#clip7)"><text y="206" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:var(--fg-quiet, #5a6672)"><tspan x="476">fill accent · #8c2f1f</tspan></text></g></g></g><g id="precedence"><g id="precedence" class="fg-obj fg-text"><text y="280.3" text-anchor="start" class="fg-ts-painted_by_both" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)"><tspan x="40">Where a style declares both, colour keeps its right of way: this line asks for ink by</tspan><tspan x="40" dy="21.75">colour and for accent by fill, and is set in ink, because fill is the lower-priority</tspan><tspan x="40" dy="21.75">synonym and not a rival.</tspan></text></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins the `bullet_list` branch of Renderer._obj, where `BulletList.indent` was the single most-declared inert field in the inertness audit (51 occurrences): the item text was laid at a hardcoded `size * 1.1` and the authored value was read by nothing. The two panels set the same three items at the same measure, differing only in `indent` — the left omits it and must take the fallback, the right authors 48 and must hang its text there. The indent also NARROWS what the measure has left, so the right panel breaks two items the left sets differently; a regression that ignores the field collapses the two panels to identical output, and one that drops the fallback moves the left alone.">
+<title>List — authored marker indent against the documented fallback</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ground: #fdfcfa;
+  --fg-ink: #1c2733;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-title { font-family:DejaVu Serif, serif;font-size:23.4px;fill:#1c2733;font-weight:600 }
+.fg-ts-label { font-family:DejaVu Sans, sans-serif;font-size:15px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:15px;fill:#8c2f1f }
+.fg-ts-metric { font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">List — authored marker indent against the documented fallback</h1>
+<figure class="fg-figure" id="page-marker-indent" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>marker-indent</code></span><span class="fg-figmeta">900&times;360px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" xml:lang="en"><title>List — authored marker indent against the documented fallback</title><desc>Pins the `bullet_list` branch of Renderer._obj, where `BulletList.indent` was the single most-declared inert field in the inertness audit (51 occurrences): the item text was laid at a hardcoded `size * 1.1` and the authored value was read by nothing. The two panels set the same three items at the same measure, differing only in `indent` — the left omits it and must take the fallback, the right authors 48 and must hang its text there. The indent also NARROWS what the measure has left, so the right panel breaks two items the left sets differently; a regression that ignores the field collapses the two panels to identical output, and one that drops the fallback moves the left alone.</desc><rect width="100%" height="100%" fill="white"/><defs><clipPath id="clip1"><rect x="40" y="32" width="820" height="32"/></clipPath><clipPath id="clip2"><rect x="56" y="100" width="368" height="20"/></clipPath><clipPath id="clip3"><rect x="56" y="278" width="368" height="20"/></clipPath><clipPath id="clip4"><rect x="476" y="100" width="368" height="20"/></clipPath><clipPath id="clip5"><rect x="476" y="278" width="368" height="20"/></clipPath></defs><g class="fg-layer" data-layer="frames" data-z="0"><g id="frame_a" aria-hidden="true"><g id="frame_a" class="fg-obj fg-rect"><rect x="40" y="84" width="400" height="226" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="frame_b" aria-hidden="true"><g id="frame_b" class="fg-obj fg-rect"><rect x="460" y="84" width="400" height="226" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g></g><g class="fg-layer" data-layer="main" data-z="10"><g id="title"><g id="title" class="fg-obj fg-text"><g clip-path="url(#clip1)"><text y="48" text-anchor="start" dominant-baseline="central" class="fg-ts-title" style="font-family:DejaVu Serif, serif;font-size:23.4px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="40">One list, two indents</tspan></text></g></g></g><g id="label_a"><g id="label_a" class="fg-obj fg-text"><g clip-path="url(#clip2)"><text y="110" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:15px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="56">FALLBACK</tspan></text></g></g></g><g id="list_a"><g id="list_a" class="fg-obj fg-bullet_list"><text x="56" y="149.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="72.5" y="149.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">The marker sits at the box origin</text><text x="56" y="172.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="72.5" y="172.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">Each wrapped line hangs at the indent, not at</text><text x="72.5" y="193.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">the marker</text><text x="56" y="215.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="72.5" y="215.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">A wider indent narrows the measure it leaves</text></g></g><g id="metric_a"><g id="metric_a" class="fg-obj fg-text"><g clip-path="url(#clip3)"><text y="288" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:var(--fg-quiet, #5a6672)"><tspan x="56">indent 16.5 · measure 351.5</tspan></text></g></g></g><g id="label_b"><g id="label_b" class="fg-obj fg-text"><g clip-path="url(#clip4)"><text y="110" text-anchor="start" dominant-baseline="central" class="fg-ts-label" style="font-family:DejaVu Sans, sans-serif;font-size:15px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="476">AUTHORED 48</tspan></text></g></g></g><g id="list_b"><g id="list_b" class="fg-obj fg-bullet_list"><text x="476" y="149.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="524" y="149.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">The marker sits at the box origin</text><text x="476" y="172.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="524" y="172.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">Each wrapped line hangs at the indent,</text><text x="524" y="193.3" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">not at the marker</text><text x="476" y="215.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-accent, #8c2f1f)">•</text><text x="524" y="215.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">A wider indent narrows the measure it</text><text x="524" y="236.8" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:15px;fill:var(--fg-ink, #1c2733)">leaves</text></g></g><g id="metric_b"><g id="metric_b" class="fg-obj fg-text"><g clip-path="url(#clip5)"><text y="288" text-anchor="start" dominant-baseline="central" class="fg-ts-metric" style="font-family:DejaVu Sans Mono, monospace;font-size:15px;fill:var(--fg-quiet, #5a6672)"><tspan x="476">indent 48 · measure 320</tspan></text></g></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

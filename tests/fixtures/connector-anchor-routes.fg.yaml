@@ -1,0 +1,157 @@
+dsl: FrameForge
+version: 2.2.0
+profile: diagram
+title: Connector — a straight port anchor against an orthogonal routed path
+description: >-
+  Pins Renderer._connector and _anchor_ref/_anchor_ref_sided: the left pair
+  binds from an authored `port` to a computed `side` and routes straight; the
+  right pair binds side-to-side and routes orthogonally through explicit
+  `points`. A regression in side resolution moves only the right connector's
+  entry, and one in port lookup moves only the left's — so the pair says WHICH
+  anchor path broke, which a single connector cannot.
+lang: en
+
+defs:
+  # B1 — closed palette. `card` is a tint of the ground for node fills, not a
+  # new hue; the accent's one duty is the connector ink.
+  tokens:
+    colors:
+      ground: '#fdfcfa'
+      ink: '#1c2733'
+      quiet: '#5a6672'
+      rule: '#d8d2c8'
+      accent: '#8c2f1f'
+      card: '#f4f1ec'
+    stroke_styles:
+      flow:
+        stroke: accent
+        stroke_width: 1.5
+        arrow_end: true
+      hint:
+        stroke: quiet
+        stroke_width: 1.2
+        stroke_dasharray: [4, 3]
+        arrow_end: true
+    # B2 — smallest step = 760/60 = 12.7; ratio 1.25. Warn floor 760/70 = 10.9.
+    # B7 — three families, three duties: text / label / data.
+    text_styles:
+      # RESERVED — the document default every text surface cascades from.
+      body:
+        font_family: [DejaVu Serif, serif]
+        size: 12.7
+        color: ink
+        line_height: 1.4
+      node:                       # the text face: node names
+        font_family: [DejaVu Serif, serif]
+        size: 12.7
+        color: ink
+        align: center
+      label:                      # the label face
+        font_family: [DejaVu Sans, sans-serif]
+        size: 12.7
+        color: accent
+        font_weight: 600
+      edge:                       # the data face: the anchor spelling
+        font_family: [DejaVu Sans Mono, monospace]
+        size: 12.7
+        color: quiet
+        align: center
+      title:
+        font_family: [DejaVu Serif, serif]
+        size: 19.8
+        color: ink
+        font_weight: 600
+
+pages:
+  - mode: page
+    id: connector-pair
+    canvas:
+      size: [760, 300]
+      units: px
+    rendering:
+      coordinate_mode: absolute
+    reading_order: [title, label_a, a_from, a_to, edge_a, label_b, b_from, b_to, edge_b]
+    layers:
+      - id: nodes
+        z: 0
+        objects:
+          - type: text
+            id: title
+            box: [40, 34, 680, 28]
+            text: Port to side, straight; side to side, orthogonal
+            style: title
+
+          - type: text
+            id: label_a
+            box: [40, 82, 324, 18]
+            text: PORT → SIDE · STRAIGHT
+            style: label
+          # The authored `ports` map is what the left connector resolves against.
+          - type: rect
+            id: a_from
+            box: [48, 120, 96, 48]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+            ports:
+              east: [144, 144]
+          - type: rect
+            id: a_to
+            box: [260, 120, 96, 48]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+
+          - type: text
+            id: label_b
+            box: [396, 82, 324, 18]
+            text: SIDE → SIDE · ORTHOGONAL
+            style: label
+          - type: rect
+            id: b_from
+            box: [404, 120, 96, 48]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+          - type: rect
+            id: b_to
+            box: [616, 190, 96, 48]
+            fill: card
+            stroke: rule
+            stroke_style:
+              stroke_width: 1
+            radius: 3
+
+      - id: edges
+        z: 10
+        objects:
+          - type: connector
+            id: edge_a
+            from: {object: a_from, port: east}
+            to: {object: a_to, side: west}
+            route: {type: straight}
+            stroke_style: flow
+            label:
+              text: port
+              box: [156, 122, 104, 16]
+              style: edge
+          # D4 — the waypoints are authored, not derived: they are what makes
+          # this the orthogonal branch rather than a straight line with a bend.
+          - type: connector
+            id: edge_b
+            from: {object: b_from, side: south}
+            to: {object: b_to, side: west}
+            route:
+              type: orthogonal
+              points: [[452, 214], [616, 214]]
+            stroke_style: hint
+            label:
+              text: side
+              box: [468, 192, 104, 16]
+              style: edge
