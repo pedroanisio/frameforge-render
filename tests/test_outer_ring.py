@@ -74,6 +74,11 @@ def _ring(**kw) -> dict:
     return {"color": "#1c2733", "width": 2, "gap": 6, **kw}
 
 
+def _ring_rect(svg: str) -> dict:
+    """The ring's own rect — the one stroked in the ring colour."""
+    return next(r for r in _rects(svg) if r.get("stroke") == "#1c2733")
+
+
 def _kinds(r: Renderer) -> list[str]:
     return [w.get("kind") for w in (r.diagnostics.get("warnings") or [])]
 
@@ -89,16 +94,15 @@ def test_an_outer_ring_is_drawn() -> None:
 
 def test_the_ring_takes_its_declared_colour_and_width() -> None:
     svg, _ = _render([_rect(outer_ring=_ring(color="#1c2733", width=3))])
-    ring = [r for r in _rects(svg) if r.get("stroke") == "#1c2733"]
-    assert ring, f"no ring stroke; rects were {_rects(svg)}"
-    assert ring[0].get("stroke-width") == "3"
+    ring = _ring_rect(svg)
+    assert ring.get("stroke-width") == "3"
 
 
 def test_the_gap_offsets_the_ring_outwards() -> None:
     """`gap` is the distance from the object's edge to the ring's INNER edge,
     so a 6-unit gap on a box at x=40 puts the ring path at 40 - 6 - width/2."""
     svg, _ = _render([_rect(outer_ring=_ring(gap=6, width=2))])
-    ring = [r for r in _rects(svg) if r.get("stroke") == "#1c2733"][0]
+    ring = _ring_rect(svg)
     assert float(ring["x"]) == 40 - 6 - 1.0
     assert float(ring["y"]) == 40 - 6 - 1.0
     assert float(ring["width"]) == 120 + 2 * (6 + 1.0)
@@ -108,14 +112,14 @@ def test_the_gap_offsets_the_ring_outwards() -> None:
 def test_a_larger_gap_pushes_the_ring_further_out() -> None:
     near, _ = _render([_rect(outer_ring=_ring(gap=4))])
     far, _ = _render([_rect(outer_ring=_ring(gap=20))])
-    nx = float([r for r in _rects(near) if r.get("stroke") == "#1c2733"][0]["x"])
-    fx = float([r for r in _rects(far) if r.get("stroke") == "#1c2733"][0]["x"])
+    nx = float(_ring_rect(near)["x"])
+    fx = float(_ring_rect(far)["x"])
     assert fx < nx
 
 
 def test_a_zero_gap_means_touching() -> None:
     svg, _ = _render([_rect(outer_ring=_ring(gap=0, width=2))])
-    ring = [r for r in _rects(svg) if r.get("stroke") == "#1c2733"][0]
+    ring = _ring_rect(svg)
     assert float(ring["x"]) == 40 - 1.0
 
 
@@ -131,7 +135,7 @@ def test_the_ring_is_painted_behind_the_object() -> None:
 def test_the_ring_carries_no_fill() -> None:
     """A filled ring is a backing plate; the schema has `fill` for that."""
     svg, _ = _render([_rect(outer_ring=_ring())])
-    ring = [r for r in _rects(svg) if r.get("stroke") == "#1c2733"][0]
+    ring = _ring_rect(svg)
     assert ring.get("fill") in (None, "none")
 
 
@@ -139,7 +143,7 @@ def test_the_ring_follows_the_corner_radius() -> None:
     """A ring around a rounded rect that came back square would read as a second
     object rather than a surround."""
     svg, _ = _render([_rect(radius=10, outer_ring=_ring(gap=6, width=2))])
-    ring = [r for r in _rects(svg) if r.get("stroke") == "#1c2733"][0]
+    ring = _ring_rect(svg)
     assert ring.get("rx") is not None and float(ring["rx"]) > 10
 
 

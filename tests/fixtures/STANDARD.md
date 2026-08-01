@@ -28,7 +28,7 @@ How to compose a fixture in `tests/fixtures/`.
 >
 > Tier 1 is capped by what a human will craft, which is why it teaches well and
 > covers narrowly. Tier 2 has no craft requirement and exists only so that a
-> change moving a pixel anywhere in 88 pages fails loudly. Applying B7 to a tier-2
+> change moving a pixel anywhere in 217 pages fails loudly. Applying B7 to a tier-2
 > document and concluding the corpus is broken is the predictable mistake; a test
 > (`test_bulk_is_exempt_from_the_specimen_standard`) exists to head it off.
 >
@@ -304,13 +304,26 @@ the same content under two conditions, so the behaviour is **visible in the
 golden** rather than inferred from it. A reviewer reading the diff sees "the
 block moved to page two" instead of trusting that it did.
 
-> **The one documented exemption.** `flow_layout.content_box` resolves the prose
-> column from `regions[0]` only, so a `mode: flow` page has exactly one column
-> and *cannot* hold two panels side by side. Flow fixtures therefore pair across
-> **adjacent pages** (`page-01.svg` against `page-02.svg`), and their sidecar
-> names the pair explicitly. Lifting this exemption means implementing
-> multi-region flow upstream; until then, pretending the rule applies would be
-> the dishonest option.
+> **The flow exemption, and how it ended.** This clause used to read: "`flow_
+> layout.content_box` resolves the prose column from `regions[0]` only, so a
+> `mode: flow` page has exactly one column and *cannot* hold two panels side by
+> side", and it excused flow fixtures into pairing across **adjacent pages**
+> instead. It closed with "Lifting this exemption means implementing
+> multi-region flow upstream" — which is exactly what happened.
+>
+> `FlowRegion.columns` is implemented. A two-column flow page holds two panels
+> on one canvas, and the columns ARE the pair:
+> `flow-two-column-measure.fg.yaml` and `flow-citations-bibliography.fg.yaml`
+> satisfy B7 the ordinary way. The adjacent-page form remains **legal and
+> useful** — a single-column fixture whose subject is pagination (a page break,
+> a repeated table header, a keep-together retreat) genuinely has nothing to set
+> beside anything, and forcing it into two columns to satisfy a clause would be
+> composing for the gate rather than for the reader. What is gone is the claim
+> that flow *cannot* do it.
+>
+> A flow fixture therefore pairs across columns when its subject is the measure,
+> and across pages when its subject is the break. Both are stated in the
+> `description`, which is where a reviewer looks for what the pair is proving.
 
 ### E · Determinism — the metrics pairing
 
@@ -560,10 +573,17 @@ we have?".
 
 Continuous Delivery lists test coverage and cyclomatic complexity as health
 signals to read *together* — a corpus is useless if it covers 5% of the code,
-and complexity is tolerable only where tests hold it down. Today this engine's
-highest-complexity function, `_render_flow_pages` (815 lines, CC 304), has
-**1 of 507 statements covered**. It is simultaneously the code most in need of
-refactoring and the code least safe to touch.
+and complexity is tolerable only where tests hold it down. This engine's
+highest-complexity function is `_render_flow_pages`, and when this section was
+first written it carried **1 of 507 statements covered**: simultaneously the
+code most in need of refactoring and the code least safe to touch.
+
+That has inverted. The 2026-08-01 pass added multi-column layout, citations,
+code listings, table detail and closure-backed measurement to that same
+function, and every one of them landed against a corpus that renders 48 tier-1
+pages byte-for-byte and 217 tier-2 pages by hash. The function is longer than
+it was; it is also, for the first time, safe to change — which is the order the
+two health signals actually have to be fixed in.
 
 The Pragmatic Programmer is blunt about what closes that gap: *"In order to
 guarantee that the external behavior hasn't changed, you need good, automated

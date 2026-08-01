@@ -1,3 +1,13 @@
+---
+disclaimer:
+  notice: >-
+    No information within this document should be taken for granted.
+    Any statement or premise not backed by a real logical definition
+    or verifiable reference may be invalid, erroneous, or a hallucination.
+  generated_by: "Claude Opus 5 (1M) via Claude Code"
+  date: "2026-08-01"
+---
+
 # Migration: `frameforge-render` becomes the source of truth
 
 **Status:** in force since 2026-08-01
@@ -199,13 +209,43 @@ no longer reads as a pass.
 `LegibilityPolicy`, `LegibilitySignal`, `OverflowSignal`, `PaintSignal` are now
 importable from `frameforge_render` directly. The deep paths still work.
 
-## 6. Outstanding cross-repo action
+## 6. Cross-repo cutover status
 
-`frameforge/src/frameforge/conform.py` still imports the legibility service from
-`frameforge.rendering.domain.services.legibility` — its own copy, not this
-package. **Until that import is repointed at `frameforge_render`, the monorepo's
-`legibility_report()` and MCP render warning keep the old, unfixed behaviour.**
+Closed on 2026-08-01. `frameforge.conform`, the engine-side validator, and MCP
+now import the standalone `frameforge_render` boundary. The monorepo
+`src/frameforge/rendering/` subtree has been removed; restoring or editing it
+would recreate the fork this migration retired.
 
-The in-flight SDK split is already moving those imports (the monorepo's
-`tests/test_legibility_signals.py` imports `frameforge_render` today), so this
-resolves when that work lands. No change is needed in this repository.
+## 7. Migrate portable closure metrics
+
+Install both optional surfaces:
+
+```bash
+pip install 'frameforge-render[fonts]' 'frameforge-sdk[metrics]'
+```
+
+Create the provider from its owning package and reuse it everywhere:
+
+```python
+from frameforge_fonts import closure_provider
+from frameforge_sdk import measure_text, validate_static_rules
+from frameforge.conform import render_pages_with_stats
+
+provider = closure_provider(
+    "book.fp", strict=True,
+    generics={"sans-serif": "Inter"},
+)
+width = measure_text(
+    "Portable", font_family="Inter", font_size=12,
+    metrics_provider=provider)
+report = validate_static_rules(doc, metrics_provider=provider)
+svgs, stats = render_pages_with_stats(doc, metrics_provider=provider)
+```
+
+Verify `report.ok`, then inspect renderer diagnostics: `metrics_mode` must be
+`closure`. A missing family in strict mode is a closure construction error;
+add the face or generic alias instead of switching to estimates.
+
+The former `frameforge_render.infrastructure.font_closure` import continues to
+work as a compatibility re-export. New integrations should name
+`frameforge_fonts`, where the implementation now lives.

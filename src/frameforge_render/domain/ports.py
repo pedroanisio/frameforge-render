@@ -56,15 +56,21 @@ class RenderContext(Protocol):
 
 class ScenePainter(Protocol):
     # ---- per-page backend state ----
-    def new_page(self) -> None:
-        """Reset per-page resources (e.g. the <defs> registry / id counter)."""
+    def new_page(self, size: tuple[float, float] | None = None) -> None:
+        """Reset per-page resources (e.g. the <defs> registry / id counter).
+
+        `size` is the page's (width, height) when the builder knows it. A
+        backend needs it only to synthesise a paint server that must cover the
+        page — the SVG conic sweep is the one such case — and may ignore it.
+        Optional so a backend that does not care keeps its zero-argument form.
+        """
 
     # ---- paint / clip / filter registry (allocate ids in document order) ----
     # These return an OPAQUE BACKEND HANDLE (an id/reference, not a neutral value):
     # the `*_wrap`/paint methods take a handle a prior call returned and the backend
     # is free to choose its representation. They are inherently backend-specific —
     # a non-SVG adapter reimplements them rather than formatting a shared value.
-    def gradient(self, g: dict) -> str:
+    def gradient(self, g: dict, box: list | None = None) -> str:
         """Register a gradient paint and return a backend paint reference."""
 
     def image_pattern(self, href: str, x, y, w, h,
@@ -126,6 +132,13 @@ class ScenePainter(Protocol):
     # backend formats the font (runs is a list of (text, run_style_dict) pairs).
     # `baseline` (set for a centred single line) requests vertical centring on the
     # box centre via the backend's own metrics rather than the baseline grid.
+    # WHEN IT IS SET, `base_y` IS THE BOX CENTRE, NOT A BASELINE. The two are one
+    # decision: a backend that accepts `base_y` and ignores `baseline` seats the
+    # line (ascent+descent)/2 too high — ~0.35em — and a builder that computes
+    # the centred `base_y` without forwarding `baseline` causes the same defect
+    # from the other side. SVG answers it with `dominant-baseline="central"`,
+    # TikZ by anchoring the node on `mid` instead of `base`; a backend that can
+    # do neither must seat the line itself, not silently take `base_y` raw.
     # `justify_width`/`justifies` carry the justification decision the flow
     # layout already made (ADR-0003): `justify_width` is the target measure and
     # `justifies[i]` says whether line i is flush (a paragraph's last line is
@@ -137,7 +150,7 @@ class ScenePainter(Protocol):
     def text_block(self, base_y, anchor, st, size, lines, tx, line_dy,
                    justify_width=None, justifies=None, baseline=None) -> str: ...
     def text_runs(self, base_y, anchor, tx, base_st, size, runs,
-                  text_len=None, baseline=None) -> str: ...
+                  text_len=None, baseline=None, word_gap=None) -> str: ...
 
     # ---- text helpers ----
     def anchor(self, align) -> str:
@@ -181,21 +194,36 @@ class ScenePainter(Protocol):
         concerns and a backend may implement either without the other.
         """
 
-    def a11y_wrap(self, inner: str, obj: Mapping[str, Any]) -> str:
+    def a11y_wrap(self, inner: str, obj: Mapping[str, Any],
+                  flow_to: Optional[str] = None) -> str:
         """Wrap one object's output with its accessibility semantics.
 
         Receives the *source object* — the one place the backend still sees the
         authored node — so `decorative`, `role`, `alt` and `actual_text` can
         become native markup. Must be byte-for-byte identity for an object that
-        carries no accessibility fields.
+        carries no accessibility fields and no `flow_to`.
+
+        `flow_to` is the id of this object's successor in the page's declared
+        `reading_order`. A medium with an accessibility tree should express it
+        (SVG/HTML: `aria-flowto`); one without must pass it over rather than
+        invent a channel — a reading order that only one backend honours is a
+        promise the document cannot keep.
         """
 
     def document(self, w, h, body: str, lang=None, title=None, desc=None,
-                 background=None) -> str:
+                 background=None, navigation=None) -> str:
         """Assemble a full page document from accumulated defs + body. `lang`/`title`/
         `desc` are root accessibility attributes a backend may use or ignore.
         `background` is the resolved page background colour; None means the
-        backend's documented default (white, per ADR-0006)."""
+        backend's documented default (white, per ADR-0006).
+
+        `navigation` is the page's resolved `PageLink` list — ordered mappings of
+        `to`/`relation`/`label`/`external`. A backend MUST carry it into its
+        medium in some readable form; it is declared document data, and the
+        whole reason it is passed here is that dropping it is the defect being
+        fixed. What that form is differs per medium (SVG `<metadata>`, a TeX
+        comment block) and that is a backend decision, but silence is not one of
+        the options."""
 
 
 class PainterCapabilities(Protocol):

@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 
 from frameforge_render.domain.geometry import esc, fnum, num
+from frameforge_render.domain.services.conic import ConicStop, conic_wedges
 from frameforge_render.domain.services.stroke_resolver import (
     DEFAULT_ARROW_MARKER, StrokeResolver)
 
@@ -54,13 +55,24 @@ class SvgPainter:
         self._ids: set[str] = set()                      # def ids allocated on this page
         self._markers: dict[tuple[str, str], str] = {}   # (kind, colour) -> marker id
         self._filters: dict[tuple, str] = {}             # effect signature -> filter id
+        # The page's (width, height) when the builder knows it. Only the
+        # synthesised conic sweep reads it — a page-covering `<pattern>` tile
+        # has to be sized to the page, and a paint server registered before
+        # `document()` has no other way to learn it. None keeps every existing
+        # caller working; `_conic_centre` falls back to a centre-relative tile.
+        self._page_size: tuple[float, float] | None = None
 
     # ---- per-page backend state ------------------------------------------- #
-    def new_page(self):
+    def new_page(self, size=None):
         self._defs = []
         self._ids = set()
         self._markers = {}
         self._filters = {}
+        self._page_size = (
+            (float(size[0]), float(size[1]))
+            if isinstance(size, (list, tuple)) and len(size) >= 2
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                    for v in size[:2]) else None)
 
     def has_def_id(self, def_id: str) -> bool:
         """True when this page has already allocated a `<defs>` entry with `def_id`.
@@ -213,7 +225,16 @@ class SvgPainter:
             return float(value[0]), float(value[1])
         return None
 
-    def _gradient_geometry(self, g, kind):
+    @staticmethod
+    def _box4(box):
+        """A painted object's [x, y, w, h] as floats, or None."""
+        if (isinstance(box, (list, tuple)) and len(box) >= 4
+                and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                        for v in box[:4])):
+            return tuple(float(v) for v in box[:4])
+        return None
+
+    def _gradient_geometry(self, g, kind, box=None):
         """The geometry attribute string for one gradient spec (possibly "").
 
         * linear `line` → gradientUnits="userSpaceOnUse" + x1/y1/x2/y2 in the
@@ -228,9 +249,35 @@ class SvgPainter:
         * radial/conic `at` → cx/cy (+ fx/fy focus at the same point).
         * `repeating` → spreadMethod="repeat".
 
+        * radial `shape: circle` → gradientUnits="userSpaceOnUse" + cx/cy/r, with
+          `r` at CSS's `farthest-corner` default. The default `objectBoundingBox`
+          space defines the ramp on a UNIT SQUARE that is stretched back to the
+          object's aspect on paint, so it cannot express a circle on a non-square
+          box at all — which is why `ellipse` is the schema default and why
+          `circle` has to leave that space. Not done with a `gradientTransform`
+          correction: that would also skew a spec which already set an explicit
+          `radius` or `focal`.
+
         A spec with none of those fields returns "" so its emitted bytes are
         identical to the pre-geometry renderer (golden protection)."""
         attrs = ""
+        shape = g.get("shape")
+        if shape is not None and shape not in ("circle", "ellipse"):
+            self._note_warning("unknown_gradient_shape",
+                               f"gradient shape: {shape!r} is not one of circle, "
+                               f"ellipse — the declaration is ignored, not guessed at",
+                               value=shape)
+            shape = None
+        elif shape is not None and kind != "radial":
+            # "Radial gradients: end shape". On any other family it is a
+            # declaration the engine cannot carry out, and saying nothing is the
+            # exact defect this pass exists to remove.
+            self._note_warning("gradient_shape_ignored",
+                               f"gradient shape: {shape!r} applies to radial "
+                               f"gradients; this one is {kind!r}, so the "
+                               f"declaration does nothing",
+                               value=shape, gradient_kind=kind)
+            shape = None
         if kind == "linear":
             line = g.get("line")
             p0 = self._user_point(line[0]) if isinstance(line, (list, tuple)) and len(line) == 2 else None
@@ -257,7 +304,32 @@ class SvgPainter:
                 attrs += (f' gradientUnits="userSpaceOnUse"'
                           f' cx="{fnum(centre[0])}" cy="{fnum(centre[1])}" r="{fnum(radius)}"'
                           f' fx="{fnum(fx)}" fy="{fnum(fy)}"')
+            elif shape == "circle" and self._box4(box) is not None:
+                # An explicit `radius` above already won: `shape` chooses how an
+                # UNSIZED ramp ends, and cannot override geometry the author
+                # measured (A1).
+                bx, by, bw, bh = self._box4(box)
+                unit = self._radial_center(g.get("at")) or (0.5, 0.5)
+                cx, cy = bx + unit[0] * bw, by + unit[1] * bh
+                # CSS `farthest-corner`: the radius reaches the corner furthest
+                # FROM THIS CENTRE, so an off-centre circle does not clip its own
+                # last stop.
+                r = max(math.hypot(cx - x, cy - y)
+                        for x in (bx, bx + bw) for y in (by, by + bh))
+                fx, fy = self._user_point(g.get("focal")) or (cx, cy)
+                attrs += (f' gradientUnits="userSpaceOnUse"'
+                          f' cx="{fnum(cx)}" cy="{fnum(cy)}" r="{fnum(r)}"'
+                          f' fx="{fnum(fx)}" fy="{fnum(fy)}"')
             else:
+                if shape == "circle":
+                    # Without the object's box there is no user-space circle to
+                    # draw. Painting the ellipse and saying nothing would make an
+                    # unhonoured declaration look honoured.
+                    self._note_warning("gradient_shape_unresolved",
+                                       "gradient shape: circle needs the painted "
+                                       "object's box to place a user-space circle, "
+                                       "and none was supplied — the default "
+                                       "ellipse is painted")
                 center = self._radial_center(g.get("at"))
                 if center is not None:
                     cx, cy = (fnum(round(v * 100, 3)) for v in center)
@@ -266,7 +338,13 @@ class SvgPainter:
             attrs += ' spreadMethod="repeat"'
         return attrs
 
-    def gradient(self, g):
+    def gradient(self, g, box=None):
+        """`box` is the painted object's [x, y, w, h] when the builder knows it.
+
+        Only the synthesised conic reads it, to multiply a bounding-box-relative
+        centre out into page coordinates (see `_conic_centre`). Optional, so
+        every existing call site and backend is unaffected.
+        """
         self._gid += 1
         gid = f"g{self._gid}"
         self._ids.add(gid)
@@ -285,19 +363,141 @@ class SvgPainter:
             o_attr = (f' stop-opacity="{fnum(op)}"'
                       if isinstance(op, (int, float)) and not isinstance(op, bool) else "")
             stops.append(f'<stop offset="{fnum(o)}%" stop-color="{esc(col)}"{o_attr}/>')
+        if kind == "conic":
+            self._defs.append(self._conic_pattern(gid, g, box))
+            return f"url(#{gid})"
         body = "".join(stops)
-        geo = self._gradient_geometry(g, kind)
-        if kind == "radial" or kind == "conic":     # conic ≈ radial fallback
-            if kind == "conic":
-                self._note_warning(
-                    "gradient_conic_fallback",
-                    "conic gradient approximated as a radial gradient in the SVG proxy "
-                    "(no native SVG conic primitive); verify against the raster",
-                )
+        geo = self._gradient_geometry(g, kind, box)
+        if kind == "radial":
             self._defs.append(f'<radialGradient id="{gid}"{geo}>{body}</radialGradient>')
         else:
             self._defs.append(f'<linearGradient id="{gid}"{geo}>{body}</linearGradient>')
         return f"url(#{gid})"
+
+    # ---- conic: synthesised, because SVG has no primitive for it ----------- #
+    #: Angular overlap between neighbouring wedges, in degrees. Abutting opaque
+    #: polygons do not composite to a solid edge: each is antialiased against
+    #: the transparent tile, the two half-covered edge pixels sum to less than
+    #: full coverage, and the ground shows through as a hairline seam radiating
+    #: from the centre. Overlapping them hides the join. Neighbouring wedges
+    #: differ by at most one interpolation step, so the overlap is invisible.
+    _CONIC_SEAM_OVERLAP_DEG = 0.35
+
+    def _conic_stops(self, g):
+        """Model stops → `ConicStop`s with colours resolved and positions in 0..1.
+
+        Mirrors the position handling of the gradient path above (a bare number
+        or a `"<n>%"` string, else an even distribution) so a conic and a linear
+        gradient read the same authored stop list the same way.
+        """
+        raw = g.get("stops") or []
+        n = max(1, len(raw))
+        out = []
+        for i, st in enumerate(raw):
+            pos = st.get("position")
+            value = num(pos)
+            if value is None and isinstance(pos, str) and pos.strip().endswith("%"):
+                value = num(pos.strip()[:-1])
+            if value is None:
+                value = i / (n - 1) * 100 if n > 1 else 0.0
+            alpha = st.get("opacity")
+            out.append(ConicStop(
+                position=float(value) / 100.0,
+                color=self._color.resolve(st.get("color")) or "#000",
+                alpha=(float(alpha) if isinstance(alpha, (int, float))
+                       and not isinstance(alpha, bool) else 1.0)))
+        return out
+
+    def _conic_centre(self, g, box=None):
+        """(centre, reach, pattern-head) for one conic spec, all in USER SPACE.
+
+        TWO COORDINATE READINGS, and the ambiguity is real. `at: [0.4, 0.6]` is
+        a bounding-box fraction; `at: [397.0, 612.0]` is a point on the page.
+        The radial branch disambiguates by requiring an explicit `radius` for
+        the user-space reading, but the conic specs in the wild carry a centre
+        and no radius (a sweep has no radius to declare), and reading those as
+        fractions is what emitted `cx="39700%"`. So: a component outside 0..1
+        cannot be a fraction and is read as a page coordinate; an explicit
+        `radius` says the same thing.
+
+        BOTH READINGS RESOLVE TO PAGE COORDINATES HERE, and deliberately.
+        The obvious encoding for the fraction case is a tile in
+        `patternContentUnits="objectBoundingBox"` — no page knowledge needed,
+        and it is what the radial branch does with `cx="50%"`. It renders wrong:
+        cairosvg, which is this package's `--to pdf`/`--to png` path, does not
+        implement bounding-box pattern CONTENT units. It tiles the fan instead
+        of clipping it, so a sweep came out as a mirrored kaleidoscope. (Gradient
+        elements are fine — `gradientUnits` is well supported. It is patterns.)
+        A bounding-box fraction is therefore multiplied out against the object's
+        own box here, and every conic emits one page-sized user-space tile.
+
+        Falling back when `box` is absent (a mask, a backend that does not pass
+        one): the page rect stands in for the box, so `at: [0.5, 0.5]` centres on
+        the page rather than silently landing at the origin.
+        """
+        page = self._page_size
+        frame = None
+        if isinstance(box, (list, tuple)) and len(box) >= 4:
+            values = [num(v, None) for v in box[:4]]
+            if all(v is not None for v in values):
+                frame = (values[0], values[1], values[2], values[3])
+        if frame is None:
+            frame = (0.0, 0.0, page[0], page[1]) if page else None
+
+        point = self._user_point(g.get("at"))
+        radius = g.get("radius")
+        explicit = (isinstance(radius, (int, float)) and not isinstance(radius, bool)
+                    and radius > 0)
+        if point is not None and (explicit or point[0] > 1.0 or point[1] > 1.0):
+            cx, cy = point
+        elif frame is not None:
+            fx, fy = self._radial_center(g.get("at")) or (0.5, 0.5)
+            cx, cy = frame[0] + fx * frame[2], frame[1] + fy * frame[3]
+        else:
+            cx, cy = self._radial_center(g.get("at")) or (0.5, 0.5)
+
+        if page:
+            w, h = page
+            reach = max(math.hypot(cx - x, cy - y) for x in (0.0, w) for y in (0.0, h))
+            head = (f'<pattern id="%s" patternUnits="userSpaceOnUse" '
+                    f'x="0" y="0" width="{fnum(w)}" height="{fnum(h)}">')
+        else:
+            # No page extent to cover: bound the tile to the centre's own scale.
+            # Big enough for the object that declared it, and never the
+            # multi-thousand-unit tile a rasterizer would allocate a surface for.
+            reach = 2.0 * max(abs(cx), abs(cy), 1.0)
+            head = (f'<pattern id="%s" patternUnits="userSpaceOnUse" '
+                    f'x="{fnum(cx - reach)}" y="{fnum(cy - reach)}" '
+                    f'width="{fnum(2 * reach)}" height="{fnum(2 * reach)}">')
+        return (cx, cy), reach, head
+
+    def _conic_pattern(self, gid, g, box=None):
+        """A `<pattern>` holding the wedge fan for one conic spec.
+
+        A pattern rather than a gradient because `<pattern>` is the only other
+        SVG paint server: the result is usable as `fill` OR `stroke`, which a
+        conic used as a stroke (as `vitreous.fg.yaml` does) needs.
+
+        The sweep is exact in angle; its one approximation is the angular
+        quantisation (`conic.DEFAULT_SEGMENTS`), 3.75 degrees per wedge.
+        """
+        start = self._angle_deg(g.get("from"))
+        if start is None:
+            start = self._angle_deg(g.get("angle")) or 0.0
+        wedges = conic_wedges(self._conic_stops(g), start_deg=start,
+                              repeating=bool(g.get("repeating")))
+        (cx, cy), reach, head = self._conic_centre(g, box)
+        body = []
+        for wedge in wedges:
+            a0 = math.radians(wedge.start_deg)
+            a1 = math.radians(wedge.end_deg + self._CONIC_SEAM_OVERLAP_DEG)
+            x0, y0 = cx + reach * math.sin(a0), cy - reach * math.cos(a0)
+            x1, y1 = cx + reach * math.sin(a1), cy - reach * math.cos(a1)
+            alpha = (f' fill-opacity="{fnum(round(wedge.alpha, 4))}"'
+                     if wedge.alpha < 1.0 else "")
+            body.append(f'<path d="M{fnum(cx)},{fnum(cy)}L{fnum(x0)},{fnum(y0)}'
+                        f'L{fnum(x1)},{fnum(y1)}Z" fill="{esc(wedge.color)}"{alpha}/>')
+        return (head % gid) + "".join(body) + "</pattern>"
 
     # Pattern tile geometry per kind: which primitives one `spacing`-sized tile
     # draws (lines centred in the tile so tile-edge clipping never halves them),
@@ -724,31 +924,59 @@ class SvgPainter:
         style = self.font_style(st, size)
         dom = f' dominant-baseline="{baseline}"' if baseline else ""
         n = len(lines)
-        # `justify_width` set → flush the lines `justifies[i]` marks (default: all
-        # but the last) to the column via textLength; None → unchanged.
-        def flush(i, ln):
+        # JUSTIFICATION OPENS WORD SPACES, NOT LETTER SPACES.
+        #
+        # This used to emit `textLength=W lengthAdjust="spacing"`, which asks the
+        # SVG renderer to distribute the slack across EVERY glyph advance — so a
+        # loose line came out letterspaced inside its words. Letterspacing
+        # lowercase text is a defect in every typographic tradition (Johnston
+        # tracks capitals, never minuscules), and it is what made a justified
+        # column read as gappy beside an identical ragged one.
+        #
+        # `justifies[i]` now carries the per-gap adjustment in px (the renderer
+        # measured the line, so it knows the slack and the gap count), or None
+        # for a line that is set naturally. Negative values compress, which is
+        # the correct answer for an overfull line too.
+        def adjust(i, ln):
             if justify_width is None or not ln.strip():
-                return False
-            return justifies[i] if (justifies is not None and i < len(justifies)) else i < n - 1
+                return None
+            if justifies is not None:
+                return justifies[i] if i < len(justifies) else None
+            return None
+
         def span(i, ln):
             dy = f' dy="{fnum(line_dy)}"' if i else ""
-            fit = (f' textLength="{fnum(justify_width)}" lengthAdjust="spacing"'
-                   if flush(i, ln) else "")
+            gap = adjust(i, ln)
+            if gap is None:
+                fit = ""
+            elif ln.count(" "):
+                fit = f' style="word-spacing:{fnum(gap)}px"'
+            else:
+                # A single unbreakable token: it has no word gap to give, so the
+                # only lever left is the glyph advance. Deliberate and rare.
+                fit = f' textLength="{fnum(justify_width)}" lengthAdjust="spacing"'
             return f'<tspan x="{fnum(tx)}"{dy}{fit}>{esc(ln)}</tspan>'
         spans = "".join(span(i, ln) for i, ln in enumerate(lines))
         return (f'<text y="{fnum(base_y)}" text-anchor="{anchor}"{dom}'
                 f'{self.space_attr(st)}{self._text_class_attr(st)} '
                 f'style="{style}">{spans}</text>')
 
-    def text_runs(self, base_y, anchor, tx, base_st, size, runs, text_len=None, baseline=None):
+    def text_runs(self, base_y, anchor, tx, base_st, size, runs, text_len=None,
+                  baseline=None, word_gap=None):
         """A single baseline of inline styled runs (rich `text.spans`).
 
         `runs` is a list of (text, run_style_dict) pairs — the neutral style dicts;
         this backend formats each at `size`. The first run carries the anchor x; the
         rest flow inline. Each run's style overrides the base. A run style carrying
         the reserved `link_href` key (a LinkInline span) gets its tspan wrapped in
-        an SVG `<a href>` so the link is real in every SVG consumer. `text_len` set
-        (span-aware justification) flushes the whole line to that length."""
+        an SVG `<a href>` so the link is real in every SVG consumer.
+
+        Justification (span-aware) arrives as `word_gap`: the per-gap adjustment in
+        px, applied to the whole line — the same mechanism `text_block` uses, for
+        the same reason (SVG's `lengthAdjust="spacing"` letterspaces the words).
+        `text_len` remains for the one case a word gap cannot serve: a line with
+        no interior space, where the glyph advance is the only lever left.
+        """
         base_style = self.font_style(base_st, size)
         segs = []
         for i, (text, run_st) in enumerate(runs):
@@ -758,8 +986,14 @@ class SvgPainter:
             if href:
                 seg = f'<a href="{esc(href)}">{seg}</a>'
             segs.append(seg)
-        fit = (f' textLength="{fnum(text_len)}" lengthAdjust="spacing"'
-               if text_len is not None and anchor == "start" else "")
+        fit = ""
+        if word_gap is not None and anchor == "start":
+            # Merged into the element's own style rather than emitted as a second
+            # `style` attribute — `<text>` already carries one, and a duplicate
+            # attribute is not well-formed XML.
+            base_style = f"{base_style};word-spacing:{fnum(word_gap)}px"
+        elif text_len is not None and anchor == "start":
+            fit = f' textLength="{fnum(text_len)}" lengthAdjust="spacing"'
         dom = f' dominant-baseline="{baseline}"' if baseline else ""
         return (f'<text y="{fnum(base_y)}" text-anchor="{anchor}"{fit}{dom}'
                 f'{self.space_attr(base_st)}{self._text_class_attr(base_st)} '
@@ -811,11 +1045,24 @@ class SvgPainter:
     # ---- structural seams (identity on this backend) ---------------------- #
     @staticmethod
     def layer_group(inner, layer):
-        """SVG has no layer element. Emitting a `<g data-layer>` here would be
-        harmless but would shift every golden byte for zero visual gain, so this
-        backend declines the structure and returns `inner` untouched. The seam
-        exists for backends whose medium *does* carry it (HTML `<section>`)."""
-        return inner
+        """SVG has no layer element, so this backend emits one only for identity.
+
+        The previous rule returned `inner` untouched on the grounds that a
+        `<g data-layer>` per layer "would shift every golden byte for zero
+        visual gain". That is a cost argument, and it is ANSWERED rather than
+        overruled: `Layer.id` — declared by the schema and reaching nothing —
+        now produces a group, and a layer that declares no id still returns
+        `inner` unchanged. Documents that never named a layer pay nothing;
+        documents that did stop having the name discarded.
+
+        Structural only: the group paints nothing and inherits everything, so it
+        cannot alter ink or reorder it."""
+        if not inner or not isinstance(layer, dict):
+            return inner
+        lid = layer.get("id")
+        if not (isinstance(lid, str) and lid.strip()):
+            return inner
+        return f'<g id="{esc(lid.strip())}">{inner}</g>' 
 
     @staticmethod
     def object_group(inner, obj):
@@ -825,7 +1072,7 @@ class SvgPainter:
         return inner
 
     @staticmethod
-    def a11y_wrap(inner, obj):
+    def a11y_wrap(inner, obj, flow_to=None):
         """Wrap one object's SVG with accessibility markup when it carries any.
 
         Additive and minimal: objects with no accessibility semantics are returned
@@ -833,13 +1080,48 @@ class SvgPainter:
         object with `role`, `alt`, or `actual_text` gets a semantic group. `alt`
         is the short label; `actual_text` is the verbatim content.
 
+        `flow_to` is the id of this object's successor in the page's declared
+        reading order, emitted as `aria-flowto` — the ARIA property for "an
+        alternate reading order, overriding the general default" (WAI-ARIA 1.2
+        §6.6.9). It is a global property, so it is valid here regardless of role.
+        Without it the declared order reached no reader at all: `data-reading-
+        order` is a custom attribute that no assistive technology consumes.
+
         The parameter is named `inner` to match the `ScenePainter` port and the
         sibling wrap methods — this is the one seam where a painter still sees
         the authored object, so the name must not be backend-specific."""
         if not inner or not isinstance(obj, dict):
             return inner
+        # IDENTITY IS PART OF THE ACCESSIBILITY SURFACE, not decoration.
+        #
+        # `render_page` emits `data-reading-order="a b c"` naming objects in the
+        # sequence assistive technology should traverse. Until this line existed,
+        # those names resolved to NOTHING — measured across the golden corpus,
+        # 0 of 35 references pointed at an element that was in the document. The
+        # attribute was well-formed and completely inert, which is worse than
+        # absent: it reads as an implemented feature.
+        #
+        # So an authored `id` is emitted wherever it appears, on the same group
+        # that carries the object's other semantics when it has any.
+        oid = obj.get("id")
+        id_attr = f' id="{esc(oid)}"' if isinstance(oid, str) and oid.strip() else ""
+        # A decorative object is `aria-hidden`, i.e. absent from the accessibility
+        # tree — so it can neither be flowed to nor flow onward. The renderer
+        # already refuses to chain one and says so; this is the backend half of
+        # the same rule.
+        flow = (f' aria-flowto="{esc(flow_to)}"'
+                if isinstance(flow_to, str) and flow_to.strip()
+                and not obj.get("decorative") else "")
+        # `CodeFlow.language` — "Language tag for syntax highlighting". This
+        # engine ships no lexer, so the tag does not colourise; carrying it onto
+        # the group is what lets a consumer that DOES highlight use what the
+        # author declared, instead of the tag being dropped on the floor.
+        lang = obj.get("language")
+        lang_attr = (f' data-language="{esc(lang)}"'
+                     if isinstance(lang, str) and lang.strip() else "")
+        id_attr += lang_attr
         if obj.get("decorative"):
-            return f'<g aria-hidden="true">{inner}</g>'
+            return f'<g{id_attr} aria-hidden="true">{inner}</g>'
         role = obj.get("role")
         alt, actual = obj.get("alt"), obj.get("actual_text")
         if role or alt or actual:
@@ -847,19 +1129,45 @@ class SvgPainter:
             title = f"<title>{esc(alt)}</title>" if alt else ""
             desc = f"<desc>{esc(actual)}</desc>" if actual else ""
             label = f' aria-label="{esc(alt)}"' if alt else ""
-            return f'<g role="{esc(semantic_role)}"{label}>{title}{desc}{inner}</g>'
+            return (f'<g{id_attr}{flow} role="{esc(semantic_role)}"{label}>'
+                    f'{title}{desc}{inner}</g>')
+        if flow:
+            return f'<g{id_attr}{flow}>{inner}</g>'
+        if id_attr:
+            # No other semantics: a bare identity (or language) group. Structural
+            # only — it paints nothing and inherits everything, so it cannot
+            # alter ink.
+            return f'<g{id_attr}>{inner}</g>'
         return inner
 
     def document(self, w, h, body, lang=None, title=None, desc=None,
-                 background=None):
+                 background=None, navigation=None):
         """Assemble the page `<svg>`. `lang`/`title`/`desc` are the document-level
         accessibility surface; each is omitted when absent, so a document without
         them renders byte-for-byte as before. `background` is the resolved
         CanvasObject.background; absent, the documented `white` fallback holds
-        (ADR-0006's one sanctioned page-paint constant — kept byte-identical)."""
+        (ADR-0006's one sanctioned page-paint constant — kept byte-identical).
+
+        `navigation` is the page's resolved `PageLink` list. It goes in
+        `<metadata>` — the SVG element whose whole purpose is non-rendered
+        document data — and NOT in an `<a href>`: a page-level link has no
+        geometry, so wrapping ink in one would invent a hit target the author
+        never placed, which is the opposite of the defect being fixed. The
+        vocabulary is unprefixed and this engine's own; no namespace URI is
+        minted, because minting one means claiming a domain that then has to go
+        on meaning this, and an unnamespaced child of `<metadata>` is already
+        valid XML."""
         defs = f"<defs>{''.join(self._defs)}</defs>" if self._defs else ""
         lang_attr = f' xml:lang="{esc(lang)}"' if lang else ""
-        meta = ((f"<title>{esc(title)}</title>" if title else "")
+        nav = ""
+        if navigation:
+            entries = "".join(
+                "<link" + "".join(f' {name}="{esc(str(value))}"'
+                                  for name, value in link.items()) + "/>"
+                for link in navigation)
+            nav = f"<metadata><links>{entries}</links></metadata>"
+        meta = (nav
+                + (f"<title>{esc(title)}</title>" if title else "")
                 + (f"<desc>{esc(desc)}</desc>" if desc else ""))
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{fnum(w)}" height="{fnum(h)}" '
                 f'viewBox="0 0 {fnum(w)} {fnum(h)}"{lang_attr}>'

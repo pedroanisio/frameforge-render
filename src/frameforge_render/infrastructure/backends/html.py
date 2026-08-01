@@ -233,7 +233,8 @@ def _doc_meta(doc: dict) -> tuple[str, str, str]:
 
 
 def render_document(doc: dict, base_dir: str | None = None,
-                    *, real_metrics: bool | None = None) -> str:
+                    *, real_metrics: bool | None = None,
+                    metrics_provider=None) -> str:
     """Render a whole FrameForge document to one HTML page.
 
     Drives the shared builder with `HtmlPainter`, then assembles the shell. The
@@ -258,7 +259,8 @@ def render_document(doc: dict, base_dir: str | None = None,
         return held["painter"]
 
     renderer = Renderer(data, base_dir or ".", painter_factory=factory,
-                        real_metrics=real_metrics)
+                        real_metrics=real_metrics,
+                        metrics_provider=metrics_provider)
 
     figures: list[str] = []
     index = 0

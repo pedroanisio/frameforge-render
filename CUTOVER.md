@@ -138,19 +138,37 @@ Each step is independently green.
 
 ## 6. Known gaps, honestly
 
-- **`font_metrics.py` is not yet shared.** The operator's decision is that
-  `frameforge-fonts` becomes its home, so `frameforge-sdk` can measure without
-  depending on the engine (the SDK's own CUTOVER §2 promises this and its
-  `[metrics]` extra is inert until it lands). This extraction ships the module
-  **verbatim inside `frameforge_render`** so nothing degrades today. Landing
-  `frameforge_fonts.metrics` is a follow-on with a real hazard attached:
+- **`frameforge-fonts` is now wired in — for the ENGINE, not yet the SDK.**
+  ✅ *Resolved 2026-08-01.* `infrastructure/font_closure.py` adapts a `.fp`
+  closure into the engine's metrics provider, `Renderer(metrics_provider=…)`
+  injects it, and the golden corpus renders through `tests/fonts/corpus.fp` in a
+  cold store. Measured: the closure changes the pixels versus the estimate, and
+  a warm store and a cold store agree byte-for-byte.
+
+  The hazard flagged here was resolved rather than dodged, and the resolution is
+  the opposite of what this note assumed:
 
   > The module has two responsibilities. Advance-width reading needs
   > `fontTools`; fontconfig resolution (`fc-match`) is **stdlib-only** and is
   > what powers the font-**substitution** warnings. If the whole module becomes
   > an optional extra, a missing extra silences the substitution guard as well
-  > as measurement precision — the loud-substitution behaviour would quietly
-  > disappear. Move both, but keep resolution reachable without the extra.
+  > as measurement precision.
+
+  `font_metrics.py` was **not** moved. It stays as the host-bound provider, and
+  `font_closure.py` sits beside it as the pinned one. So the substitution guard
+  keeps its stdlib-only home and never went missing. Under a closure the guard
+  is deliberately suppressed — it asks what the *host* would draw, a question
+  with no meaning once the bytes are pinned, and leaving it on would scream on
+  every CI run.
+
+  Two things remain open:
+
+  1. **The SDK still cannot measure without the engine.** `frameforge-sdk`'s
+     `[metrics]` extra is still inert. Its own CUTOVER §2 promise is unmet.
+  2. **Strict mode only fires when a face is actually measured.** A fixture that
+     never wraps or justifies text never invokes the provider, so it can name an
+     unpinned family and still bless. The guarantee is real for every fixture
+     that measures, and silent for the ones that do not.
 
 - **This repository is shared, and another actor commits into it.** The scaffold
   was authored at 01:29–01:32 and committed by a *different* session at 01:33

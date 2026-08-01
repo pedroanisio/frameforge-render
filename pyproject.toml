@@ -6,8 +6,20 @@ name = "frameforge-render"
 #
 # 1.0.0 because the engine is not new: it is the monorepo's `frameforge.rendering`
 # bounded context, extracted unchanged, already carrying the b1 golden oracle.
-# Semver applies from here — a change that moves rendered pixels is a 2.0.0.
-version = "1.1.0"
+# Semver applies from here.
+#
+# 1.2.0 CARRIES PIXEL MOVEMENT DELIBERATELY. The 2026-08-01 corrections moved
+# rendered bytes in six of the eight golden fixtures: justified prose stopped
+# letterspacing, inline runs survived the line break, and the UML box began
+# speaking UML in the document's own palette. That is a held decision, not an
+# oversight — every one of those diffs is a defect leaving, not an interface
+# changing, and no document, call signature or output contract broke. Callers who
+# store rendered SVG must re-record it; CHANGELOG's Migration section says how.
+#
+# 1.4.0 moves pixels only where a conic gradient is used: SVG has no conic
+# primitive, so the engine now synthesises the sweep instead of emitting a
+# radial gradient and a warning that it had. One golden was re-recorded.
+version = "1.9.0"
 description = "The FrameForge v2 render engine — solve a document into SVG, HTML, or TikZ/PDF"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -62,16 +74,35 @@ raster = ["pillow>=10", "numpy>=1.24"]
 # The `.yaml` document loader and optional JSON-Schema check in the HTML backend.
 # Both are lazily imported conveniences — rendering never depends on them.
 loader = ["pyyaml>=6", "jsonschema>=4"]
-
-[project.urls]
-Repository = "https://github.com/pedroanisio/frameforge-render"
-Issues = "https://github.com/pedroanisio/frameforge-render/issues"
+# EXACT measurement over SHA-256-pinned font bytes (`infrastructure/font_closure.py`).
+#
+# This is the difference between "deterministic" and "faithful". The `metrics`
+# extra above measures real advances but finds the font file through the HOST's
+# fontconfig, so the same document measures differently on two machines. This
+# extra measures through a `.fp` closure — the exact bytes, content-addressed by
+# SHA-256 — so the measurement is reproducible anywhere the closure travels.
+#
+# It is what the golden corpus renders with: `tests/fonts/corpus.fp` pins the
+# faces, CI imports it into a cold store, and no host font is consulted.
+fonts = ["frameforge-fonts>=0.1"]
 
 [dependency-groups]
 dev = [
     "pytest>=8",
     "ruff>=0.6",
+    "pyyaml>=6",
+    "frameforge-fonts>=0.1",
 ]
+
+# Nothing in the family is on a package index yet, so the sibling checkout is
+# resolved by path. This is DEV-ONLY — uv drops it when building the wheel, so a
+# published `frameforge-render[fonts]` resolves `frameforge-fonts` normally.
+[tool.uv.sources]
+frameforge-fonts = { path = "../frameforge-fonts", editable = true }
+
+[project.urls]
+Repository = "https://github.com/pedroanisio/frameforge-render"
+Issues = "https://github.com/pedroanisio/frameforge-render/issues"
 
 [build-system]
 requires = ["hatchling"]

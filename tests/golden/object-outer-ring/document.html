@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="frameforge (html backend)">
+<meta name="description" content="Pins outer_ring, declared by every VisualObject and drawn by nothing. It survived the first inertness audit only because no document in the corpus used it, and surfaced the moment tier 2 grew from nine documents to fourteen — the second tier doing exactly what it exists for. The ring is a SURROUND, so it is painted behind the object; it never takes a fill, because a filled ring is a backing plate and the schema has `fill` for that; and it inherits nothing, because a ring drawn in the object&#x27;s stroke colour would put ink on the page the document never asked for. `gap` is the distance from the object&#x27;s edge to the ring&#x27;s INNER edge, which is the only reading under which `gap: 0` means touching. The two panels set the same square under a tight gap and a wide one, side by side on one canvas (STANDARD.md B7), so a regression that ignores `gap` collapses the pair into two identical rings.">
+<title>Object — the decorative outer ring, and the gap that places it</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:#15161a;color:#e8eaed;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:32px 16px;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.fg-doc{display:flex;flex-direction:column;align-items:center;gap:48px;}
+.fg-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.fg-figure>svg{max-width:100%;height:auto;background:#fff;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px;}
+.fg-figcaption{max-width:480px;text-align:center;color:#9aa0a6;font-size:13px;
+  line-height:1.5;}
+.fg-figtitle{margin:0;font-size:15px;font-weight:600;color:#e8eaed;}
+.fg-figmeta{display:block;margin-top:2px;}
+.fg-pagelinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  gap:12px;justify-content:center;font-size:13px;}
+.fg-link{color:inherit;}
+@media (prefers-color-scheme: light){
+  body{background:#f5f6f7;color:#1f2023;}
+  .fg-figtitle{color:#1f2023;}
+  .fg-figcaption{color:#5f6368;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .fg-doc{gap:0;}
+  .fg-figure{break-inside:avoid;page-break-after:always;}
+  .fg-figure>svg{box-shadow:none;border-radius:0;}
+  .fg-figcaption,.fg-pagelinks{display:none;}
+}
+:root {
+  --fg-ink: #1c2733;
+  --fg-ground: #fdfcfa;
+  --fg-accent: #8c2f1f;
+  --fg-quiet: #5a6672;
+}
+.fg-ts-h1 { font-family:DejaVu Serif, serif;font-size:19.5px;fill:#1c2733;font-weight:600 }
+.fg-ts-panel-label { font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:#8c2f1f;font-weight:600 }
+.fg-ts-body { font-family:DejaVu Serif, serif;font-size:12.5px;fill:#1c2733 }
+.fg-ts-caption { font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:#5a6672 }
+</style>
+</head>
+<body>
+<main class="fg-doc">
+<h1 class="sr-only">Object — the decorative outer ring, and the gap that places it</h1>
+<figure class="fg-figure" id="page-rings" role="group" aria-labelledby="fg-figcap-0">
+<figcaption class="fg-figcaption"><span class="fg-figtitle" id="fg-figcap-0">page <code>rings</code></span><span class="fg-figmeta">600&times;400px</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" xml:lang="en"><title>Object — the decorative outer ring, and the gap that places it</title><desc>Pins outer_ring, declared by every VisualObject and drawn by nothing. It survived the first inertness audit only because no document in the corpus used it, and surfaced the moment tier 2 grew from nine documents to fourteen — the second tier doing exactly what it exists for. The ring is a SURROUND, so it is painted behind the object; it never takes a fill, because a filled ring is a backing plate and the schema has `fill` for that; and it inherits nothing, because a ring drawn in the object&#x27;s stroke colour would put ink on the page the document never asked for. `gap` is the distance from the object&#x27;s edge to the ring&#x27;s INNER edge, which is the only reading under which `gap: 0` means touching. The two panels set the same square under a tight gap and a wide one, side by side on one canvas (STANDARD.md B7), so a regression that ignores `gap` collapses the pair into two identical rings.</desc><rect width="100%" height="100%" fill="white"/><defs><clipPath id="clip1"><rect x="45" y="45" width="465" height="26"/></clipPath></defs><g data-reading-order="title label_a copy_a metric_a label_b copy_b metric_b colophon"><g class="fg-layer" data-layer="specimens"><g id="title" aria-flowto="label_a"><g id="title" class="fg-obj fg-text"><g clip-path="url(#clip1)"><text y="58" text-anchor="start" dominant-baseline="central" class="fg-ts-h1" style="font-family:DejaVu Serif, serif;font-size:19.5px;fill:var(--fg-ink, #1c2733);font-weight:600"><tspan x="45">A ring is a surround, not an overlay</tspan></text></g></g></g><g id="panel_a"><g id="panel_a" class="fg-obj fg-rect"><rect x="45" y="95" width="210" height="250" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="panel_b"><g id="panel_b" class="fg-obj fg-rect"><rect x="345" y="95" width="210" height="250" rx="3" fill="#fdfcfa" stroke="#d8d2c8" stroke-width="1"/></g></g><g id="ground_a"><g id="ground_a" class="fg-obj fg-rect"><rect x="75" y="105" width="100" height="100" rx="13" fill="none" stroke="#1c2733" stroke-width="2"/><rect x="80" y="110" width="90" height="90" rx="8" fill="#8c2f1f"/></g></g><g id="label_a" aria-flowto="copy_a"><g id="label_a" class="fg-obj fg-text"><text y="237" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="45">Tight — gap 4</tspan></text></g></g><g id="copy_a" aria-flowto="metric_a"><g id="copy_a" class="fg-obj fg-text"><text y="262.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="45">The ring sits four units clear of</tspan><tspan x="45" dy="18.125">the edge and follows the corner</tspan><tspan x="45" dy="18.125">radius outwards.</tspan></text></g></g><g id="metric_a" aria-flowto="label_b"><g id="metric_a" class="fg-obj fg-text"><text y="328" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="45">gap 4 + width 2 -&gt; path at 5</tspan></text></g></g><g id="ground_b"><g id="ground_b" class="fg-obj fg-rect"><rect x="381" y="91" width="128" height="128" rx="27" fill="none" stroke="#1c2733" stroke-width="2"/><rect x="400" y="110" width="90" height="90" rx="8" fill="#8c2f1f"/></g></g><g id="label_b" aria-flowto="copy_b"><g id="label_b" class="fg-obj fg-text"><text y="237" text-anchor="start" dominant-baseline="central" class="fg-ts-panel-label" style="font-family:DejaVu Sans, sans-serif;font-size:12.5px;fill:var(--fg-accent, #8c2f1f);font-weight:600"><tspan x="345">Wide — gap 18</tspan></text></g></g><g id="copy_b" aria-flowto="metric_b"><g id="copy_b" class="fg-obj fg-text"><text y="262.25" text-anchor="start" class="fg-ts-body" style="font-family:DejaVu Serif, serif;font-size:12.5px;fill:var(--fg-ink, #1c2733)"><tspan x="345">The same square and the same</tspan><tspan x="345" dy="18.125">ring, standing eighteen units off</tspan><tspan x="345" dy="18.125">instead of four.</tspan></text></g></g><g id="metric_b" aria-flowto="colophon"><g id="metric_b" class="fg-obj fg-text"><text y="328" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="345">gap 18 + width 2 -&gt; path at 19</tspan></text></g></g><g id="colophon"><g id="colophon" class="fg-obj fg-text"><text y="362" text-anchor="start" dominant-baseline="central" class="fg-ts-caption" style="font-family:DejaVu Sans Mono, monospace;font-size:10px;fill:var(--fg-quiet, #5a6672)"><tspan x="45">the ring takes no fill, and none is inherited from the object</tspan></text></g></g></g></g></svg>
+
+</figure>
+</main>
+</body>
+</html>

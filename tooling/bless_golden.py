@@ -14,9 +14,41 @@ The replacement is self-contained: fixtures and their expected SVG both live in
 this repository, so the floor holds with no sibling checkout and nothing to
 skip. This tool is the only writer of ``tests/golden/``.
 
+WHAT A BLESSING RECORDS
+-----------------------
+Three things per fixture, not one:
+
+``page-NN.svg``
+    The SVG pages, as before.
+
+``document.html``
+    The same document through ``--to html``. HTML drives the same builder with
+    ``HtmlPainter``, so in principle it cannot fall behind — but that is a claim
+    about today's wiring, and it was false for the whole life of the standalone
+    HTML transform, which drew 13 of the model's 34 object types and emitted the
+    rest as placeholders. A format that ships is a format that is pinned.
+
+``MANIFEST.json``
+    The anti-drift ledger: the SHA-256 of the fixture, of every artifact
+    recorded from it, and of the font closure it was measured through.
+
+WHY THE MANIFEST, WHEN THE GOLDENS ARE ALREADY THE CHECK
+--------------------------------------------------------
+Byte comparison catches a renderer that moved. It cannot catch the three ways a
+golden corpus rots from the *other* side:
+
+* a golden edited by hand until the gate went quiet — the failure the gate was
+  built to raise, deleted by editing the answer key;
+* a fixture edited without a re-bless, which reads as a renderer regression and
+  invites exactly that hand-edit;
+* a re-bless recorded against a rebuilt font closure, where the pixels moved
+  legitimately and no diff can say so.
+
+Each of those now fails by name, at the fixture, with the command that fixes it.
+
 USAGE
 -----
-Add a fixture to the corpus (copies the document in, then records its SVG)::
+Add a fixture to the corpus (copies the document in, then records SVG + HTML)::
 
     python tooling/bless_golden.py --add ../frameforge/tests/fixtures/table-rows.fg.yaml
 
@@ -44,35 +76,96 @@ FIXTURES = HERE / "tests" / "fixtures"
 GOLDEN = HERE / "tests" / "golden"
 
 sys.path.insert(0, str(HERE / "src"))
+sys.path.insert(0, str(HERE / "tooling"))
 
 
 def render_pages(fixture: Path) -> list[str]:
-    """The SVG pages a fixture solves to, through the public front door."""
-    import yaml
+    """The SVG pages a fixture solves to — through the corpus's ONE render path.
 
-    from frameforge_render.application.normalize import normalize_doc
-    from frameforge_render.application.renderer import Renderer
+    Delegated to `tooling/corpus_render` so the recorder and the gate cannot
+    drift apart. See that module for why that matters.
+    """
+    from corpus_render import render_pages as _render
 
-    doc = normalize_doc(yaml.safe_load(fixture.read_text(encoding="utf-8")))
-    renderer = Renderer(doc, str(HERE))
-    pages: list[str] = []
-    for page in doc.get("pages", []):
-        if isinstance(page, dict):
-            pages.extend(renderer.render_page(page))
-    return pages
+    return _render(fixture)
 
 
-def write_golden(fixture: Path) -> int:
-    """Record ``fixture``'s pages under ``tests/golden/<stem>/``. Returns pages."""
+def render_html(fixture: Path) -> str:
+    """The HTML document a fixture solves to — same module, same reason."""
+    from corpus_render import render_html as _render
+
+    return _render(fixture)
+
+
+#: The HTML document is one file for the whole document, not one per page: the
+#: backend declares `one_file_per_page=False`, and a shell with head, hoisted
+#: stylesheet and page navigation is a property of the document, not of a page.
+HTML_ARTIFACT = "document.html"
+
+
+def write_golden(fixture: Path) -> tuple[int, dict]:
+    """Record ``fixture``'s pages and HTML under ``tests/golden/<stem>/``.
+
+    Returns ``(page_count, manifest_entry)``. The directory is rebuilt from
+    empty, so an artifact that a previous shape of this tool wrote — or a stray
+    file someone dropped in — never survives a re-bless as phantom coverage.
+    """
+    import corpus_render as corpus
+
     stem = fixture.name.removesuffix(".fg.yaml")
     out = GOLDEN / stem
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+
+    artifacts: dict[str, str] = {}
     pages = render_pages(fixture)
     for index, svg in enumerate(pages, start=1):
-        (out / f"page-{index:02d}.svg").write_text(svg, encoding="utf-8")
-    return len(pages)
+        name = f"page-{index:02d}.svg"
+        (out / name).write_text(svg, encoding="utf-8")
+        artifacts[name] = corpus.sha256(svg)
+
+    document = render_html(fixture)
+    (out / HTML_ARTIFACT).write_text(document, encoding="utf-8")
+    artifacts[HTML_ARTIFACT] = corpus.sha256(document)
+
+    entry = {
+        "fixture_sha256": corpus.sha256(fixture.read_bytes()),
+        # Recorded PER FIXTURE, not once for the corpus: `--rebless <stem>`
+        # re-records one fixture, and a single corpus-wide field would then
+        # claim the other fifteen had been measured through a closure they
+        # never saw.
+        "closure_sha256": corpus.closure_digest(),
+        "pages": len(pages),
+        "artifacts": artifacts,
+    }
+    return len(pages), entry
+
+
+def write_manifest(entries: dict[str, dict], *, prune: bool = False) -> None:
+    """Merge ``entries`` into the ledger and write it back canonically.
+
+    Merging, because `--rebless <stem>` must not discard the fifteen fixtures it
+    did not touch. `prune=True` (used by `--rebless-all`) rebuilds from scratch
+    instead, which is what removes the entry of a fixture that has left the
+    corpus.
+    """
+    import corpus_render as corpus
+
+    manifest = {"schema": corpus.MANIFEST_SCHEMA, "note": corpus.MANIFEST_NOTE,
+                "fixtures": {} if prune else dict(corpus.load_manifest().get(
+                    "fixtures", {}))}
+    manifest["fixtures"].update(entries)
+    GOLDEN.mkdir(parents=True, exist_ok=True)
+    corpus.MANIFEST.write_text(corpus.dumps_manifest(manifest), encoding="utf-8")
+
+
+def _record(fixture: Path) -> int:
+    """Bless one fixture and fold its entry into the ledger. Returns pages."""
+    stem = fixture.name.removesuffix(".fg.yaml")
+    pages, entry = write_golden(fixture)
+    write_manifest({stem: entry})
+    return pages
 
 
 def add(source: Path) -> int:
@@ -82,8 +175,8 @@ def add(source: Path) -> int:
     FIXTURES.mkdir(parents=True, exist_ok=True)
     target = FIXTURES / source.name
     shutil.copyfile(source, target)
-    pages = write_golden(target)
-    print(f"added {target.name} ({pages} page{'s' if pages != 1 else ''})")
+    pages = _record(target)
+    print(f"added {target.name} ({pages} page{'s' if pages != 1 else ''} + HTML)")
     return 0
 
 
@@ -92,18 +185,51 @@ def rebless(stem: str) -> int:
     if not fixture.is_file():
         print(f"error: {stem} is not in the corpus", file=sys.stderr)
         return 2
-    print(f"reblessed {stem} ({write_golden(fixture)} pages)")
+    print(f"reblessed {stem} ({_record(fixture)} pages + HTML)")
+    return 0
+
+
+def rebless_all() -> int:
+    """Re-record the whole corpus and REBUILD the ledger.
+
+    The rebuild is the point: entries are collected as fixtures are rendered and
+    written with `prune=True`, so a fixture deleted from `tests/fixtures/` loses
+    its manifest entry here rather than lingering as a claim about a document
+    that no longer exists.
+    """
+    entries: dict[str, dict] = {}
+    for fixture in sorted(FIXTURES.glob("*.fg.yaml")):
+        stem = fixture.name.removesuffix(".fg.yaml")
+        pages, entries[stem] = write_golden(fixture)
+        print(f"reblessed {stem} ({pages} pages + HTML)")
+    write_manifest(entries, prune=True)
+    print(f"manifest: {len(entries)} fixture(s) recorded")
     return 0
 
 
 def status(reference: Path | None) -> int:
     covered = sorted(p.name.removesuffix(".fg.yaml")
                      for p in FIXTURES.glob("*.fg.yaml"))
+    import corpus_render as corpus
+
+    recorded = corpus.load_manifest().get("fixtures", {})
     print(f"golden corpus: {len(covered)} fixture(s)")
     for stem in covered:
-        pages = len(list((GOLDEN / stem).glob("*.svg"))) if (GOLDEN / stem).is_dir() else 0
-        flag = "  " if pages else "!!"
-        print(f"  {flag} {stem} ({pages} page{'s' if pages != 1 else ''})")
+        out = GOLDEN / stem
+        pages = len(list(out.glob("page-*.svg"))) if out.is_dir() else 0
+        html = "html" if (out / HTML_ARTIFACT).is_file() else "NO HTML"
+        # `!!` means "not pinned": no pages, no HTML, or nothing in the ledger.
+        # All three are the same condition from the gate's point of view —
+        # this fixture is in the corpus without being locked.
+        flag = "  " if (pages and html == "html" and stem in recorded) else "!!"
+        ledger = "" if stem in recorded else ", NOT IN MANIFEST"
+        print(f"  {flag} {stem} ({pages} page{'s' if pages != 1 else ''}, "
+              f"{html}{ledger})")
+    orphans = sorted(set(recorded) - set(covered))
+    if orphans:
+        print(f"\nmanifest entries with no fixture: {len(orphans)}")
+        for stem in orphans:
+            print(f"  !! {stem}")
     if reference and reference.is_dir():
         available = sorted(p.name.removesuffix(".fg.yaml")
                            for p in reference.glob("*.fg.yaml"))
@@ -120,11 +246,11 @@ def main(argv: list[str] | None = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--add", type=Path, metavar="FIXTURE",
-                       help="copy a .fg.yaml into the corpus and record its SVG")
+                       help="copy a .fg.yaml in and record its SVG + HTML")
     group.add_argument("--rebless", metavar="STEM",
                        help="re-record one fixture after an INTENDED pixel change")
     group.add_argument("--rebless-all", action="store_true",
-                       help="re-record every fixture in the corpus")
+                       help="re-record every fixture and rebuild the manifest")
     group.add_argument("--status", action="store_true",
                        help="what is covered, and what the reference still has")
     parser.add_argument("--reference", type=Path,
@@ -137,9 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.rebless:
         return rebless(args.rebless)
     if args.rebless_all:
-        for fixture in sorted(FIXTURES.glob("*.fg.yaml")):
-            rebless(fixture.name.removesuffix(".fg.yaml"))
-        return 0
+        return rebless_all()
     return status(args.reference)
 
 

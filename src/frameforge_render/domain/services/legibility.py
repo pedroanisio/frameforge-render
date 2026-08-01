@@ -93,6 +93,22 @@ class LegibilityPolicy:
     max_measure_ch: float = 100.0
     #: warn below this many characters per line (prose-like runs only)
     min_measure_ch: float = 25.0
+    #: JUSTIFIED TYPE IS HELD WIDER, and for a different reason.
+    #:
+    #: `min_measure_ch` encodes Bringhurst's READABILITY band: can the eye track
+    #: the line? Justification adds an independent constraint Bringhurst does not
+    #: cover — are there enough word gaps to absorb the slack without the spacing
+    #: becoming visible? A 30-character justified column is perfectly trackable
+    #: and still wrong: too few gaps share the stretch, each opens far, and the
+    #: block grows rivers.
+    #:
+    #: "A minimum of about 40 to 50 characters per line (or 8 to 10 words, or
+    #:  more, in an average line) is required to create a consistent texture in
+    #:  a block of justified type."  — The Art of Type and Typography
+    #:
+    #: 45 is the midpoint, and it coincides with the bottom of Bringhurst's own
+    #: 45-75 satisfactory range, so the two authorities agree at the boundary.
+    min_measure_justified_ch: float = 45.0
     #: MEASURE IS A PROSE RULE. Bringhurst's band describes *continuous copy*;
     #: a speech balloon, a calendar cell or a two-line callout set to a few
     #: short lines is correct by design, and reporting it as "too short" is
@@ -419,6 +435,11 @@ class _Line:
     fill: Optional[str]
     weight: str
     opacity: float
+    #: True when the painter marked this line as flushed to its column — either
+    #: `word-spacing` (slack divided over the word gaps, the normal mechanism)
+    #: or `textLength`/`lengthAdjust` (the fallback for a line with no gap).
+    #: Read off the EMITTED markup, never guessed from geometry.
+    justified: bool = False
 
 
 @dataclass(frozen=True)
@@ -514,7 +535,8 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
                     in_text["lines"][-1] = _Line(
                         text=last.text + chunk, x=last.x, y=last.y, dy=last.dy,
                         size=min(last.size, span["size"]),
-                        fill=last.fill, weight=last.weight, opacity=last.opacity)
+                        fill=last.fill, weight=last.weight, opacity=last.opacity,
+                        justified=last.justified or bool(span.get("justified")))
                     if span["fill"] != last.fill:
                         # a differently-inked span is its own contrast subject
                         in_text["extra"].append(_Line(
@@ -525,7 +547,8 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
                     in_text["lines"].append(_Line(
                         text=chunk.strip(), x=span["x"], y=span["y"], dy=span["dy"],
                         size=span["size"], fill=span["fill"],
-                        weight=span["weight"], opacity=span["opacity"]))
+                        weight=span["weight"], opacity=span["opacity"],
+                        justified=bool(span.get("justified"))))
             in_text["open_span"] = None
         pos = token.end()
 
@@ -574,6 +597,7 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
                               "y": (_num(props.get("y"), 0.0) or 0.0) + off_y,
                               "dy": _num(props.get("dy")),
                               "continuation": False,
+                              "justified": _is_flushed(props),
                               **_style_of(css)},
                 "y": (_num(props.get("y"), 0.0) or 0.0) + off_y,
                 "x": (_num(props.get("x"), 0.0) or 0.0) + off_x,
@@ -597,6 +621,8 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
                       else (own_y + span_off_y) if own_y is not None else base_y),
                 "dy": dy,
                 "continuation": continuation,
+                # The two shapes the painter emits for a flushed line.
+                "justified": _is_flushed(props),
                 **_style_of(span_css),
             }
         elif tag == "rect" and in_text is None:
@@ -608,6 +634,27 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
             offsets.append(_compose(offsets[-1], props.get("transform")))
 
     return width, height, runs
+
+
+def _is_flushed(props: dict[str, str]) -> bool:
+    """True when this span carries the painter's mark for a JUSTIFIED line.
+
+    `props` is already `_decls(attrs)` — presentation attributes and `style=`
+    declarations merged — so both mechanisms are visible here:
+
+      * ``word-spacing`` — the slack divided over the line's word gaps, which is
+        what the painter emits for any line that has a gap to give.
+      * ``textLength`` / ``lengthAdjust`` — the fallback for a line with no word
+        gap at all (one unbreakable token), where the glyph advance is the only
+        lever left.
+
+    Read off the emitted markup, never inferred from geometry: a line that
+    happens to reach the column edge is not the same claim as a line the painter
+    flushed there.
+    """
+    return ("word-spacing" in props
+            or "textLength" in props or "textlength" in props
+            or "lengthAdjust" in props or "lengthadjust" in props)
 
 
 def _style_of(css: dict[str, str]) -> dict[str, Any]:
@@ -841,6 +888,7 @@ def _assess_page(page: int, width: float, runs: list[_Run],
     unverified: list[str] = []
     long_measure: list[tuple[float, str]] = []
     short_measure: list[tuple[float, str]] = []
+    short_justified: list[tuple[float, str]] = []
     tight: list[tuple[float, str]] = []
     subjects = 0          # every contrast subject on the page — the denominator
 
@@ -887,6 +935,14 @@ def _assess_page(page: int, width: float, runs: list[_Run],
                 long_measure.append((float(median), head))
             elif median < pol.min_measure_ch and _is_prose(lines, pol):
                 short_measure.append((float(median), head))
+            # INDEPENDENT of the readability floor above: a justified run needs
+            # enough word gaps to share its slack, and that threshold is wider.
+            # Checked separately (not `elif`) because a very narrow justified
+            # column fails BOTH, and they are two different findings.
+            if (any(line.justified for line in lines)
+                    and median < pol.min_measure_justified_ch
+                    and _is_prose(lines, pol)):
+                short_justified.append((float(median), head))
             leads = [line.dy for line in lines[1:] if line.dy]
             size = max((line.size for line in lines), default=0.0)
             if leads and size > 0:
@@ -939,6 +995,10 @@ def _assess_page(page: int, width: float, runs: list[_Run],
         (short_measure, "measure-too-short", "characters",
          f"shorter than {pol.min_measure_ch:g} characters; the rhythm breaks up "
          f"(Bringhurst 2.1.2 puts the satisfactory range at 45-75)"),
+        (short_justified, "justified-measure-too-short", "characters",
+         f"JUSTIFIED and shorter than {pol.min_measure_justified_ch:g} characters; "
+         f"too few word gaps to absorb the slack, so the spacing opens visibly "
+         f"and the block grows rivers — set it ragged or widen the column"),
         (tight, "leading-too-tight", "em",
          f"baseline-to-baseline below {pol.min_leading_em:g} em; ascenders and "
          f"descenders of adjacent lines collide"),
@@ -947,6 +1007,8 @@ def _assess_page(page: int, width: float, runs: list[_Run],
             continue
         worst_value, head = (max(values) if code == "measure-too-long" else min(values))
         threshold = (pol.max_measure_ch if code == "measure-too-long"
+                     else pol.min_measure_justified_ch
+                     if code == "justified-measure-too-short"
                      else pol.min_measure_ch if code == "measure-too-short"
                      else pol.min_leading_em)
         out.append(LegibilitySignal(

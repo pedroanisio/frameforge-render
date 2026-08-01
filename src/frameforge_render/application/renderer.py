@@ -22,6 +22,7 @@ import os
 import re
 import sys
 
+from frameforge_render.application.flow_paginator import FlowPaginator
 from frameforge_render.domain.geometry import (
     fnum, fnum_precise, is_point, num,
 )
@@ -35,6 +36,10 @@ from frameforge_render.domain.stacking import effective_z, z_conflict
 from frameforge_render.domain.services.layout_engine import LayoutEngine
 from frameforge_render.domain.services import flow_layout
 from frameforge_render.domain.services.math_text import math_text
+from frameforge_render.domain.services.citation import (
+    bibliography_entry, format_citation, index_entries, sort_key,
+)
+from frameforge_render.domain.services.numbering import Counters
 from frameforge_render.domain.services.overflow import OverflowSignal
 from frameforge_render.domain.services.paint_intent import (
     PaintSignal,
@@ -59,22 +64,45 @@ from frameforge_render.infrastructure.painters.svg import SvgPainter
 class Renderer:
 
     def __init__(self, doc, base_dir, *, real_metrics=None, painter_factory=None,
-                 layout_report=False):
+                 layout_report=False, metrics_provider=None):
         self.doc = doc if isinstance(doc, dict) else {}
         self.base_dir = base_dir
+        # THE MEASUREMENT PROVIDER IS INJECTABLE, and there are three of them.
+        #
+        #   metrics_provider=<callable>  EXACT. Shaped advances over SHA-256-pinned
+        #                                bytes (`frameforge_fonts`). The
+        #                                host is not consulted, so the same document
+        #                                measures identically on every machine. This
+        #                                is what the golden corpus renders with.
+        #   real_metrics=True            REAL BUT HOST-BOUND. fontTools advances from
+        #                                whatever file `fc-match` resolves here.
+        #   (neither)                    ESTIMATE. Per-character `avg` width.
+        #
+        # A provider wins over `real_metrics` because it is strictly more specific:
+        # it names the exact faces, so consulting the env for a coarser mode would
+        # only be able to make the measurement worse.
+        self._metrics_provider = metrics_provider
         # Opt-in: when True (and fontTools resolves the family) text width comes
         # from real glyph advances instead of the per-char `avg` estimate. OFF by
         # default so render_page()/golden output stays byte-identical (§8).
         # `None` (the default) consults FRAMEFORGE_REAL_METRICS so the flag is
-        # reachable through every public entry point (sdk.render_page_svgs, the
+        # reachable through every public entry point (frameforge.conform, the
         # MCP pipeline, the CLI) without a signature change; an explicit bool —
         # e.g. the golden harness passing False — always wins over the env.
         from frameforge_render.infrastructure.font_metrics import real_metrics_enabled
-        self.real_metrics = real_metrics_enabled(real_metrics)
+        host_metrics = real_metrics_enabled(real_metrics)
+        self.metrics_mode = (
+            "closure" if metrics_provider is not None
+            else "real" if host_metrics
+            else "estimate"
+        )
+        self.real_metrics = self.metrics_mode != "estimate"
         # Text fitting (measure/wrap/ellipsize) is a domain service; inject the
         # infra font-metrics provider only when real_metrics is on (estimate mode
         # otherwise), keeping the domain free of the infra import.
-        if self.real_metrics:
+        if metrics_provider is not None:
+            self._fit = TextFitter(metrics_provider)
+        elif self.real_metrics:
             from frameforge_render.infrastructure.font_metrics import get_font_metrics
             self._fit = TextFitter(get_font_metrics)
         else:
@@ -86,7 +114,11 @@ class Renderer:
         self.text_styles = tok.get("text_styles") or {}
         self.styles = tok.get("styles") or {}
         self.stroke_styles = tok.get("stroke_styles") or {}
+        # `defs.tokens.fonts` — named faces the text-style resolver expands.
+        self.fonts = tok.get("fonts") or {}
         self.assets = defs.get("assets") or {}
+        # CSL-JSON sources keyed by name — `BibliographyFlow.source` names one.
+        self.data = defs.get("data") or {}
         self.masters = defs.get("masters") or {}
         self.doc_contract = self.doc.get("text_contract") or {}
         self.contract = {}       # effective per-page text contract (set in render_page)
@@ -130,7 +162,8 @@ class Renderer:
                             # Paint-intent findings (paint-intent/2026-07-31):
                             # authored ink the engine discarded, substituted or
                             # never painted. Populated by _note_paint_intent.
-                            "paint": []}
+                            "paint": [],
+                            "metrics_mode": self.metrics_mode}
         # The ink rectangle (drawn extent) of the most recent render_text call,
         # (x0, y0, x1, y1) or None. Read by the top-level object walk so only
         # absolute layer text — not table/flow cells — feeds the detector.
@@ -162,9 +195,12 @@ class Renderer:
         # to the SVG adapter so existing callers and golden output are unchanged.
         self._painter = (painter_factory(self._color) if painter_factory
                          else SvgPainter(self._color, warn=self.warn))
-        self._text_style = TextStyleResolver(self.text_styles, self.styles, self._color)
+        self._text_style = TextStyleResolver(self.text_styles, self.styles, self._color,
+                                            warn=self.warn,
+                                            fonts=self.fonts)
         self._global_page = 0                 # document-global leaf page number (flow recto/verso)
         self._font_warned: set[str] = set()   # families already screamed about (warn-once)
+        self._cite_index = None               # lazily built {key: CSL-JSON entry}
         self._canvas = CanvasResolver(self.masters, warn=self.warn)
         self._stroke = StrokeResolver(self.stroke_styles, self._color, self.paint)
         self._effect = EffectResolver(self._color)
@@ -184,19 +220,24 @@ class Renderer:
     def color(self, c, depth=0):
         return self._color.resolve(c, depth)
 
-    def paint(self, p, depth=0):
+    def paint(self, p, depth=0, box=None):
         """Return an SVG fill/stroke value: a colour, 'none', or url(#grad/#pat).
 
         Gradient/pattern *emission* (the <defs> entry + id) lives on the painter;
         this routes a gradient or pattern paint to it and a colour to the
         resolver. Backends without a `pattern()` port (e.g. the TikZ adapter)
-        keep the legacy background-colour flattening via ColorResolver."""
+        keep the legacy background-colour flattening via ColorResolver.
+
+        `box` is the painted object's [x, y, w, h] where the caller knows it.
+        Only the synthesised conic sweep needs it — to place a bounding-box
+        relative centre in page coordinates — so it is optional and every other
+        paint is unaffected by its absence."""
         if isinstance(p, str) and depth <= 8 and p in self.fill_styles:
             # tokens.fill_styles key (model-declared; previously never read —
             # a named gradient/pattern fill silently emitted an invalid paint)
-            return self.paint(self.fill_styles[p], depth + 1)
+            return self.paint(self.fill_styles[p], depth + 1, box)
         if isinstance(p, dict) and p.get("stops") and p.get("kind") in ("linear", "radial", "conic"):
-            return self._painter.gradient(p)
+            return self._painter.gradient(p, box)
         if isinstance(p, dict) and p.get("kind") == "pattern":
             emit = getattr(self._painter, "pattern", None)
             if emit is not None:
@@ -318,7 +359,13 @@ class Renderer:
     # thin wrappers preserve the call sites and the tested `Renderer.measure`/
     # `wrap_words` surface (tests/test_font_metrics.py).
     def measure(self, s, size, avg, st=None):
-        if self.real_metrics and st:
+        # The substitution guard asks `fc-match` what the HOST would draw. That
+        # question is meaningless — and its answer actively misleading — when a
+        # closure is supplying the metrics: the closure pins the exact bytes, so
+        # there is no measure-time/render-time gap for the guard to warn about.
+        # Running it anyway would emit a FONT SUBSTITUTION scream for every face
+        # the host happens not to have, which is the normal case in CI.
+        if self.real_metrics and st and self._metrics_provider is None:
             self._check_font_substitution(st)
         return self._fit.measure(s, size, avg, st)
 
@@ -370,6 +417,18 @@ class Renderer:
             if isinstance(sp, dict):
                 if sp.get("kind") == "math" and (sp.get("tex") is not None or sp.get("latex") is not None):
                     text = math_text(sp.get("tex") if sp.get("tex") is not None else sp.get("latex"))
+                elif sp.get("kind") == "ref":
+                    # RefInline: resolve against the registry the flow pass
+                    # built. `show` selects which recorded fact is rendered.
+                    text = self._resolve_reference(sp)
+                    runs.append((self._transform_text(str(text), base_st.get("text_transform")),
+                                 self._run_style(sp.get("style"), base_st)))
+                    continue
+                elif sp.get("kind") == "cite":
+                    text = self._resolve_citation(sp)
+                    runs.append((self._transform_text(str(text), base_st.get("text_transform")),
+                                 self._run_style(sp.get("style"), base_st)))
+                    continue
                 elif sp.get("kind") == "link":
                     # LinkInline: flatten the inline content to the run text and
                     # carry the href on the style dict under the reserved
@@ -447,12 +506,20 @@ class Renderer:
         # Collapsing is conformant, but silently reflowing an authored ledger or
         # address block into one paragraph is exactly the invisible failure the
         # core principles ban — so say so. (Report only; layout is unchanged.)
+        #
+        # NAME THE PAGE. An object is not required to carry an `id`, and the ones
+        # that provoke this most (generated documents) rarely do — so `object`
+        # alone was `None` and the warning located nothing. `vitreous.fg.yaml`
+        # raised this 11 times for 57 discarded breaks, across eight pages, and
+        # was re-blessed anyway: an unlocatable warning is an unactionable one.
+        # Every other diagnostic channel here carries the page; this one now does.
         if "\n" in content and not preserve_nl:
             self.warn(
                 "collapsed_line_breaks",
                 f"{content.count(chr(10))} authored line break(s) collapsed under "
                 f"white_space: {white_space} — set white_space: pre-wrap to keep them",
-                object=oid, white_space=white_space,
+                object=oid, page=getattr(self, "_current_page_id", None),
+                white_space=white_space,
                 line_breaks=content.count("\n"))
 
         # `text_indent` shifts and narrows the first laid line of a justified
@@ -471,6 +538,16 @@ class Renderer:
                         seg, size=sz, avg=avg, lh=lh, width=w,
                         measure=lambda s, z, a: self.measure(s, z, a, st), align="justify",
                         first_line_indent=(ind if not out else 0.0))
+                    if para.relaxed:
+                        # TeX's underfull-hbox report. The paragraph IS set, but
+                        # some line is pulled further than its spaces can give,
+                        # and the reader cannot tell that from looking at it.
+                        self.warn("justification_relaxed",
+                                  f"no justified breaking fits this copy in a "
+                                  f"{fnum(w)}-unit column within Knuth's tolerance; "
+                                  f"a line is stretched past its own stretchability. "
+                                  f"Widen the measure, shorten the copy, or set it ragged.",
+                                  width=w, size=sz, oid=oid)
                     out.extend([ln.text for ln in para.lines] or [seg])
                 elif white_space in ("pre-wrap", "break-spaces"):
                     out.extend(self.wrap_preserved(seg, w, sz, avg, st))
@@ -539,6 +616,16 @@ class Renderer:
         # how `text-anchor: middle` centres horizontally without a hardcoded width.
         # The y is deterministic geometry (golden-stable); no per-font metric leaks
         # into the SVG string.
+        #
+        # `base` AND `dom_baseline` ARE ONE DECISION — NEVER EMIT ONE WITHOUT THE
+        # OTHER. The box centre is not a baseline; it is only a correct `base`
+        # under `dominant-baseline: central`. Every painter call below must
+        # forward `dom_baseline`. Until 2026-08-01 the two justified branches did
+        # not, so a justified lone line was emitted at the box centre with no
+        # attribute, every consumer read it as the ALPHABETIC baseline, and the
+        # line rendered (ascender+descender)/2 too high — 0.346em in DejaVu
+        # Serif. Where the line box also exceeded its box, the containment
+        # clip-path below then shaved the ascenders flat.
         dom_baseline = None
         if centered and len(lines) == 1 and h > 0:
             base, dom_baseline = y + h / 2, "central"
@@ -547,14 +634,33 @@ class Renderer:
         tx = x + (w / 2 if a == "middle" else (w if a == "end" else 0))
         single_span_line = spans and len(lines) == 1 and lines[0] == content
         flushed = None                       # per-line textLength-flush flags (justify)
+        # AN INLINE RUN MUST SURVIVE THE LINE BREAK.
+        #
+        # `spans` declares runs — an emphasised word, an aside, a link. Until
+        # 2026-08-01 the styled path was gated on the text fitting one line
+        # (`single_span_line`), so emphasis worked in a label short enough not to
+        # wrap and vanished silently in the paragraph the feature exists for.
+        # The justify branch below already carried runs across lines via
+        # `slice_runs`; the ragged branch could not, because the greedy wrapper
+        # returns bare strings. `flow_layout.line_offsets` recovers the offsets
+        # that wrapper did not report, and the two branches converge.
+        #
+        # `wrapped_runs` is the ragged multi-line case; None when the lines do
+        # not reconcile with their source (an ellipsized or transformed line),
+        # in which case the paragraph sets flat rather than painting a real
+        # style onto the wrong words.
+        wrapped_runs = None
+        if spans and not single_span_line and not justify and len(lines) > 1:
+            runs = self._span_runs(spans, st)
+            offsets = flow_layout.line_offsets("".join(t for t, _ in runs), lines)
+            if offsets is not None:
+                wrapped_runs = [flow_layout.slice_runs(runs, s, e) or [(ln, st)]
+                                for ln, (s, e) in zip(lines, offsets)]
         # Pass the neutral style dict + fitted size; the backend formats the font.
-        # Rich `text.spans`: when the fitted text is a single, untruncated line,
-        # emit per-run styled tspans (the common inline-emphasis case). Wrapped or
-        # truncated span text falls back to the flattened single-style line.
         if justify and spans and not single_span_line and not clipped:
             # Span-aware justification: re-lay the flattened run text, slice the
-            # styled runs onto each line by char offset, and flush each line to the
-            # column with textLength — inline emphasis survives justification.
+            # styled runs onto each line by char offset, and open each line's word
+            # gaps to the column — inline emphasis survives justification.
             runs = self._span_runs(spans, st)
             flat = "".join(t for t, _ in runs)
             para = flow_layout.layout_paragraph(
@@ -572,9 +678,36 @@ class Renderer:
                 # overfull-last-line rule).
                 flush = ln.justify or self.measure(ln.text, size, avg, st) > ln.width + 0.5
                 flushed.append(flush)
+                # WORD GAPS, NOT LETTER GAPS — the same rule `text_block` follows.
+                # This branch kept `textLength` after plain prose stopped using it,
+                # and was unreachable only because spans never wrapped; fixing that
+                # made it reachable, so it converges here too.
+                gaps = ln.text.strip().count(" ")
                 segs.append(self._painter.text_runs(
                     base + i * (size * lh), "start", x + ln.indent, st, size, lruns,
-                    text_len=(ln.width if flush else None)))
+                    text_len=(ln.width if (flush and not gaps) else None),
+                    word_gap=((ln.width - self.measure(ln.text, size, avg, st)) / gaps
+                              if (flush and gaps) else None),
+                    # `base` is the box centre only when this paragraph is ONE
+                    # line; a second line means it is the first baseline of a
+                    # grid, and `central` would mis-seat the whole block.
+                    baseline=(dom_baseline if len(para.lines) == 1 else None)))
+            el = "".join(segs)
+        elif wrapped_runs is not None:
+            # Ragged wrapped spans: one `<text>` per line, runs inline, the same
+            # shape the justified branch emits. Line geometry is unchanged — these
+            # are the lines the wrapper already chose.
+            segs = []
+            for i, lruns in enumerate(wrapped_runs):
+                ltx, la = tx, a
+                if a != "start" and len(lruns) > 1:
+                    # Same viewer-portability arithmetic as the single-line path:
+                    # several consumers apply `text-anchor` per tspan and overlap
+                    # the runs, so anchor here and emit start-anchored.
+                    total = sum(self.measure(t, size, avg, rst) for t, rst in lruns)
+                    ltx, la = tx - (total / 2 if a == "middle" else total), "start"
+                segs.append(self._painter.text_runs(
+                    base + i * (size * lh), la, ltx, st, size, lruns))
             el = "".join(segs)
         elif justify and not single_span_line:
             # Plain justified prose: flush each line via textLength EXCEPT lone or
@@ -586,9 +719,15 @@ class Renderer:
                 nat = self.measure(ln, size, avg, st)
                 # flush interior lines; compress an overfull last/underfull line
                 # to its target instead of painting it into the clip.
-                justs.append((k < len(lines) - 1 and (" " in ln.strip())
-                              and nat >= 0.5 * w) or nat > t_k + 0.5)
-            flushed = justs
+                wanted = ((k < len(lines) - 1 and (" " in ln.strip())
+                           and nat >= 0.5 * w) or nat > t_k + 0.5)
+                # The painter opens WORD GAPS, so hand it the per-gap adjustment
+                # rather than a bare flag — this side is the one that measured
+                # the line, so it is the side that can divide the slack. `None`
+                # means "set this line naturally".
+                gaps = ln.strip().count(" ")
+                justs.append(((t_k - nat) / gaps if gaps else 0.0) if wanted else None)
+            flushed = [j is not None for j in justs]
             if ind and len(lines) > 1:
                 # First line shifted + narrowed by text_indent: emit it as its
                 # own block so the indent and the flush width both hold.
@@ -599,8 +738,13 @@ class Renderer:
                                                  lines[1:], x, size * lh,
                                                  justify_width=w, justifies=justs[1:]))
             else:
+                # `baseline` travels with `base` here exactly as it does on the
+                # ragged branches — a lone justified line is centred in its box
+                # like any other lone line, and dropping it lifted the line off
+                # the seat this branch had already computed for it.
                 el = self._painter.text_block(base, "start", st, size, lines, x, size * lh,
-                                              justify_width=w, justifies=justs)
+                                              justify_width=w, justifies=justs,
+                                              baseline=dom_baseline)
         elif single_span_line:
             runs = self._span_runs(spans, st)
             if a != "start" and len(runs) > 1:
@@ -704,6 +848,42 @@ class Renderer:
         self._last_text_ink = (ix0, top, ix1, top + drawn_h)
         return el
 
+    #: What `RefInline.show` may ask for.
+    _REFERENCE_SHOW = ("auto", "number", "page", "label", "title")
+
+    def _resolve_reference(self, sp):
+        """The text a `ref` span renders.
+
+        The schema says the target "must resolve". When it does not, the
+        reference renders the target ID and warns — a reference that silently
+        renders NOTHING leaves a hole in a sentence, which is strictly worse
+        than an obviously wrong word.
+        """
+        target = str(sp.get("target") or "").strip()
+        show = sp.get("show") or "auto"
+        if show not in self._REFERENCE_SHOW:
+            self.warn("unknown_reference_show",
+                      f"reference show: {show!r} is not one of "
+                      f"{', '.join(self._REFERENCE_SHOW)} — resolved as 'auto'",
+                      value=show, target=target)
+            show = "auto"
+        found = (getattr(self, "flow_targets", None) or {}).get(target)
+        if not found:
+            self.warn("unresolved_reference",
+                      f"reference target {target!r} does not resolve to any "
+                      f"element in this document; the schema requires that it "
+                      f"does. Rendering the id so the gap is visible.",
+                      target=target, show=show)
+            return target
+        if show == "page":
+            return str(found.get("page") or "")
+        if show == "title":
+            return found.get("title") or target
+        if show in ("number", "label"):
+            return found.get("number") or found.get("title") or target
+        # auto: the number when the target has one, else its title.
+        return found.get("number") or found.get("title") or target
+
     @staticmethod
     def _transform_text(content, transform):
         if transform == "uppercase":
@@ -713,6 +893,53 @@ class Renderer:
         if transform == "capitalize":
             return content.title()
         return content
+
+    def _outer_ring(self, o):
+        """`outer_ring` — "Decorative ring drawn around the object at a gap".
+
+        Every `VisualObject` declares it and `OuterRing` declares `color`,
+        `width` and `gap`; nothing drew one. It survived the first inertness
+        audit only because no document in the corpus then used it, and surfaced
+        when tier 2 grew from 9 documents to 14 — the second tier doing exactly
+        what it exists for.
+
+        `gap` is the distance from the object's edge to the ring's INNER edge,
+        so the stroke grows outward from there and `gap: 0` means touching —
+        the only reading a reader can predict.
+
+        A ring with no `color` is NOT DRAWN and is reported. Inheriting the
+        object's stroke would put ink on the page the document never asked for,
+        which is the defect ADR-0006 exists to prevent.
+        """
+        ring = o.get("outer_ring")
+        if not isinstance(ring, dict):
+            return ""
+        box = o.get("box")
+        if not (isinstance(box, (list, tuple)) and len(box) >= 4):
+            return ""
+        colour = self._color.resolve(ring.get("color")) or ring.get("color")
+        if not colour:
+            self.warn("outer_ring_without_color",
+                      "outer_ring declares no colour, so no ring is drawn — "
+                      "inheriting the object's stroke would put ink on the page "
+                      "the document did not ask for",
+                      id=o.get("id"), type=o.get("type"))
+            return ""
+        width = num(ring.get("width"), 1.0)
+        width = 1.0 if width is None else width
+        gap = num(ring.get("gap"), 0.0) or 0.0
+        # The stroke straddles the path, so the path sits half a width beyond
+        # the gap for the ring's inner edge to land exactly `gap` out.
+        out = gap + width / 2.0
+        x, y, w, h = (num(v, 0) for v in box[:4])
+        stroke = Stroke(color=colour, width=width)
+        p = self._painter
+        if o.get("type") == "ellipse" or o.get("type") == "circle":
+            return p.ellipse(x + w / 2.0, y + h / 2.0, w / 2.0 + out,
+                             h / 2.0 + out, None, stroke)
+        radius = self._shape_radius(o, self._style_dict(o.get("style"))) or 0
+        return p.rect(x - out, y - out, w + 2 * out, h + 2 * out, None, stroke,
+                      radius=(radius + out) if radius else 0)
 
     def obj(self, o):
         if not isinstance(o, dict):
@@ -724,6 +951,9 @@ class Renderer:
             else:
                 inner = self._obj(o)
             if inner:
+                # The ring is a SURROUND, so it precedes the object: painted
+                # after, a wide one would eat the object's own edge.
+                inner = self._outer_ring(o) + inner
                 inner = self._with_side_borders(o, self._style_dict(o.get("style")), inner)
                 inner = self._with_outline(o, self._style_dict(o.get("style")), inner)
                 inner = self._with_style_clip(o, self._style_dict(o.get("style")), inner)
@@ -747,7 +977,10 @@ class Renderer:
             # group must contain the whole object, and `link_wrap` below stays
             # outermost so the entire semantic group is the hit area.
             inner = self._painter.object_group(inner, o)
-            svg = self._painter.a11y_wrap(inner, o)
+            # `flow_to` is the object's successor in the page's declared reading
+            # order (`_reading_chain`), which the backend emits as `aria-flowto`.
+            svg = self._painter.a11y_wrap(
+                inner, o, flow_to=getattr(self, "_reading_next", {}).get(o.get("id")))
             # dict-level `href` pass-through: any visual object carrying a link
             # target is wrapped in <a href> (outermost, so the whole semantic
             # group is the hit area). The model field is owned by the schema
@@ -1233,6 +1466,20 @@ class Renderer:
             # the glyphs (chroma masthead) — a box rect would deface it, so
             # it is excluded here; glyph-clipped gradient fill remains an
             # open engine feature.
+            # A STRING `style.fill` now reaches the glyphs, through
+            # TextStyleResolver (it reads as `color`'s lower-priority synonym).
+            # A paint OBJECT cannot: filling glyphs with a gradient means
+            # clipping the paint to their outlines, which this engine does not
+            # do yet. Say so here — this is the only place that knows the
+            # object is text — rather than letting it resolve to the default ink
+            # and look deliberate.
+            if isinstance(style.get("fill"), dict):
+                self.warn("text_fill_unsupported",
+                          "a text style declares a paint object as `fill`; glyph "
+                          "paint takes a colour, and a gradient or pattern would "
+                          "have to be clipped to the glyph outlines (unimplemented). "
+                          "The text renders in its resolved `color`.",
+                          id=o.get("id"), paint=style["fill"].get("kind"))
             if style.get("background_clip") == "text":
                 bg = None
             else:
@@ -1250,7 +1497,13 @@ class Renderer:
             marker = o.get("marker", "•")
             gap = num(o.get("gap"), None) or st["size"] * 1.5
             mc = self.color(o.get("marker_color")) or st["color"]
-            indent = st["size"] * 1.1
+            # `BulletList.indent` is "text indent right of the marker". It was
+            # declared by the schema and read by nothing — 51 occurrences in the
+            # inertness audit, the most-declared inert field in the corpus. The
+            # `size * 1.1` below stays as the DOCUMENTED fallback; `is None` (not
+            # falsiness) so an authored 0 is honoured rather than falling through.
+            authored_indent = num(o.get("indent"), None)
+            indent = st["size"] * 1.1 if authored_indent is None else authored_indent
             line_h = st["size"] * st["lh"]
             # Wrap each item to the width remaining right of the marker so long
             # items don't run off the box; `nowrap` keeps the legacy single-line
@@ -1561,9 +1814,9 @@ class Renderer:
 
     def _shape_fill(self, o, style):
         if "fill" in o:
-            return self.paint(o.get("fill"))
+            return self.paint(o.get("fill"), box=o.get("box"))
         if "fill" in style:
-            return self.paint(style.get("fill"))
+            return self.paint(style.get("fill"), box=o.get("box"))
         return self._background_fill(style, o.get("box"))
 
     def _background_fill(self, style, box=None):
@@ -1912,11 +2165,198 @@ class Renderer:
         bg = self._canvas.background(page)
         return (self._color.resolve(bg) or bg) if bg else None
 
+    def _citation_entries(self):
+        """`{key: CSL-JSON entry}` for the whole document.
+
+        Built from every `bibliography` block's `entries`, plus every
+        `defs.data` source one of them names. A citation resolves against the
+        document, not against the block that happens to follow it: a `cite` in
+        chapter one must resolve when the works-cited list is at the end, which
+        is where it always is.
+        """
+        if self._cite_index is not None:
+            return self._cite_index
+        merged: dict = {}
+
+        def absorb(block):
+            if not isinstance(block, dict) or block.get("type") != "bibliography":
+                return
+            source = block.get("source")
+            if isinstance(source, str) and source.strip():
+                data = self.data.get(source.strip())
+                if data is None:
+                    self.warn("unresolved_bibliography_source",
+                              f"bibliography source {source!r} names no entry in "
+                              f"defs.data — no works are listed from it",
+                              value=source)
+                else:
+                    merged.update(index_entries(data))
+            merged.update(index_entries(block.get("entries")))
+
+        def walk(items):
+            for item in items or []:
+                if not isinstance(item, dict):
+                    continue
+                absorb(item)
+                for key in ("children", "story", "content"):
+                    child = item.get(key)
+                    if isinstance(child, list):
+                        walk(child)
+
+        for page in (self.doc.get("pages") or []):
+            if isinstance(page, dict):
+                walk(page.get("story"))
+        self._cite_index = merged
+        return merged
+
+    def _resolve_citation(self, spec):
+        """The text a `cite` span renders (see `domain.services.citation`)."""
+        return format_citation(
+            spec, self._citation_entries(),
+            on_missing=lambda key: self.warn(
+                "unresolved_citation",
+                f"citation key {key!r} matches no entry in any bibliography or "
+                f"defs.data source — the key itself is rendered, because a "
+                f"citation that renders NOTHING leaves a hole in the sentence",
+                value=key),
+            on_bad_mode=lambda mode: self.warn(
+                "unknown_citation_mode",
+                f"citation mode {mode!r} is not one of parenthetical, textual, "
+                f"author, year, note — set parenthetically, not guessed at",
+                value=mode))
+
+    def _column_spec(self, region):
+        """`(count, gap, rule, region_id)` for a `FlowRegion`.
+
+        Every value the paginator needs to lay columns, validated once so the
+        per-page path can stay arithmetic. A count below 1 is REPORTED and
+        treated as one column: guessing what the author meant by `columns: 0`
+        would let a typo silently repaginate a document.
+        """
+        if not isinstance(region, dict):
+            return 1, 0.0, None, None
+        region_id = region.get("id")
+        region_id = region_id.strip() if isinstance(region_id, str) and region_id.strip() else None
+        raw = region.get("columns")
+        count = 1
+        if raw is not None:
+            value = num(raw, None)
+            if value is None or value < 1 or value != int(value):
+                self.warn("invalid_column_count",
+                          f"columns: {raw!r} is not a whole number of columns "
+                          f"(1 or more) — one column is laid",
+                          value=raw)
+            else:
+                count = int(value)
+        gap = num(region.get("column_gap"), 0.0) or 0.0
+        fill = region.get("column_fill")
+        if fill == "balance":
+            # Balancing means laying the story twice to find the height that
+            # divides evenly. That is a feature, not a side effect of this one,
+            # and a silent fallback to `auto` is the exact defect being removed.
+            self.warn("column_fill_unsupported",
+                      "column_fill: balance is not implemented — columns are "
+                      "filled sequentially (auto). The declaration is reported "
+                      "rather than silently treated as `auto`",
+                      value=fill)
+        elif fill is not None and fill != "auto":
+            self.warn("unknown_column_fill",
+                      f"column_fill: {fill!r} is not one of auto, balance — "
+                      f"columns are filled sequentially",
+                      value=fill)
+        rule = region.get("column_rule")
+        stroke = None
+        if count > 1 and isinstance(rule, dict) and rule.get("color"):
+            width = num(rule.get("width"), 0.5)
+            stroke = Stroke(color=self._color.resolve(rule.get("color")) or rule.get("color"),
+                            width=0.5 if width is None else width)
+        if count > 1:
+            box = region.get("box")
+            if isinstance(box, (list, tuple)) and len(box) >= 4:
+                region_w = num(box[2], 0.0) or 0.0
+                width = (region_w - (count - 1) * gap) / count
+                st = self.text_style({})
+                chars = width / max(0.01, st["size"] * (st.get("avg") or 0.52))
+                if chars < 25:
+                    # LegibilityPolicy.min_measure_ch. The engine lays what it
+                    # was asked for and says the measure is below the floor —
+                    # refusing would be the engine overruling the author.
+                    self.warn("column_measure_too_narrow",
+                              f"{count} columns leave a {width:.1f}-unit measure "
+                              f"(~{chars:.0f} characters), below the {25}-character "
+                              f"floor — the columns are laid as declared",
+                              columns=count, measure=round(width, 1),
+                              characters=round(chars))
+        return count, gap, stroke, region_id
+
+    @staticmethod
+    def _semantic_attrs(node):
+        """`Page.semantic` / `FlowSection.semantic` as `data-semantic-*` pairs.
+
+        The schema calls the bag "loose semantic annotations ... not deeply
+        typed". Loose is not the same as ignorable: what the author declared
+        reaches the artifact so a tagged export or a diffing consumer can read
+        it. Only scalar values are carried — a nested structure has no
+        attribute spelling, and inventing one (JSON in an attribute) would be
+        this engine deciding a schema question it was not asked.
+        """
+        bag = node.get("semantic") if isinstance(node, dict) else None
+        if not isinstance(bag, dict):
+            return {}
+        return {f"data-semantic-{key}": str(value)
+                for key, value in bag.items()
+                if isinstance(value, (str, int, float, bool))}
+
+    def _navigation(self, node):
+        """`Page.links` / `FlowSection.links` as ordered attribute mappings.
+
+        `to` names a page id for an internal link and a URL for an external
+        one, so only the internal case is resolved against the document — a
+        correct external link checked against page ids would be reported as
+        broken every time. An internal `to` that names no page IS reported: a
+        well-formed declaration resolving to nothing is the defect shape this
+        repository has now found three times, and it is not made acceptable by
+        living in metadata.
+        """
+        links = node.get("links") if isinstance(node, dict) else None
+        if not isinstance(links, list):
+            return []
+        known = {str(page.get("id")) for page in (self.doc.get("pages") or [])
+                 if isinstance(page, dict) and page.get("id")}
+        out = []
+        for link in links:
+            if not isinstance(link, dict):
+                continue
+            entry = {}
+            for name in ("to", "relation", "label"):
+                value = link.get(name)
+                if isinstance(value, (str, int, float)) and str(value).strip():
+                    entry[name] = str(value)
+            external = bool(link.get("external"))
+            if external:
+                entry["external"] = "true"
+            elif entry.get("to") and entry["to"] not in known:
+                self.warn("unresolved_page_link",
+                          f"page link to={entry['to']!r} names no page in this "
+                          f"document; mark it `external: true` if it is a URL",
+                          value=entry["to"], page=node.get("id"))
+            if entry:
+                out.append(entry)
+        return out
+
     def render_page(self, page):
         """Return a list of SVG strings (1 for page-mode, N for paginated flow)."""
-        self._painter.new_page()
+        # The page extent goes to the backend up front: a paint server it
+        # registers before `document()` (the synthesised conic sweep) has to
+        # cover the page, and by then the size is no longer available.
+        self._painter.new_page(self.canvas_wh(page))
         self._global_page += 1                # this producer's first leaf page
         self.flow_headings = []
+        # id -> {number, page, title} for every referenceable flowable. Populated
+        # as the story is emitted; READ by `ref` spans, which is why a story
+        # containing one paginates twice (a forward reference cannot resolve
+        # in the pass that first sees its target).
+        self.flow_targets = {}
         self.flow_links = []
         self.running_log = []
         self._current_page_id = page.get("id")
@@ -1933,10 +2373,14 @@ class Renderer:
             return self._render_flow(page, w, h)
         self._object_index = self._index_objects(page)
         body = self._render_page_body(page)
+        semantic = self._semantic_attrs(page)
+        if semantic:
+            body = self._painter.metadata_group(body, semantic)
         return [self._painter.document(w, h, body,
                                        lang=self.doc.get("lang"), title=self.doc.get("title"),
                                        desc=self.doc.get("description"),
-                                       background=self.canvas_background(page))]
+                                       background=self.canvas_background(page),
+                                       navigation=self._navigation(page))]
 
     # Ink overlap below this many px² is treated as touching, not collision —
     # the same floor the free-group overlap audit uses (kerning-scale kisses of
@@ -1953,7 +2397,7 @@ class Renderer:
         metrics mode, because an estimate-mode overlap is unverified — under real
         glyph advances the same pair may separate or collide (PALS's Law / B4).
         """
-        mode = "real" if self.real_metrics else "estimate"
+        mode = self.metrics_mode
         for i in range(len(ink)):
             for j in range(i + 1, len(ink)):
                 (ia, ca, (ax0, ay0, ax1, ay1), ta) = ink[i]
@@ -1985,8 +2429,66 @@ class Renderer:
         flat = " ".join(str(text or "").split())
         return flat if len(flat) <= limit else flat[: limit - 1] + "…"
 
+    _COORDINATE_MODES = ("absolute", "flow")
+
+    def _coordinate_mode(self, page):
+        """`Page.rendering.coordinate_mode`, validated. `absolute` by default.
+
+        `Page.rendering` was read for exactly one key (`text`, the fitting
+        contract); this one — the field that says whether an object's `box` is a
+        PLACEMENT or merely a SIZE — was declared by four corpus documents and
+        read by nothing.
+        """
+        contract = page.get("rendering") if isinstance(page, dict) else None
+        mode = (contract or {}).get("coordinate_mode")
+        if mode is None:
+            return "absolute"
+        if mode not in self._COORDINATE_MODES:
+            self.warn("unknown_coordinate_mode",
+                      f"coordinate_mode: {mode!r} is not one of "
+                      f"{', '.join(self._COORDINATE_MODES)} — boxes are read as "
+                      f"absolute, not guessed at",
+                      value=mode, page=page.get("id"))
+            return "absolute"
+        return mode
+
+    def _flow_arrange(self, objects, width, height):
+        """Compute each top-level object's origin instead of reading it.
+
+        Delegates to `LayoutEngine.arrange`, which is already "the single source
+        of truth for arrangement" and already backs `row`/`column`/`grid`/`wrap`
+        on a group. Inventing a second stacking rule for pages is exactly the
+        drift that produced two table renderers and two wrapping rules in this
+        engine, so a flowed page is a `column` and nothing else.
+
+        The SIZE stays the author's — `coordinate_mode` governs where a box is
+        placed, not how big it is.
+        """
+        laid = [o for o in objects if isinstance(o, dict)]
+        if not laid:
+            return objects
+        positions = self._layout.arrange(width, height, laid,
+                                         {"kind": "column", "gap": 0})
+        arranged = {id(o): pos for o, pos in zip(laid, positions)}
+        out = []
+        for obj in objects:
+            pos = arranged.get(id(obj)) if isinstance(obj, dict) else None
+            if pos is None:
+                out.append(obj)
+                continue
+            child = copy.deepcopy(obj)
+            box = child.get("box")
+            w = num(box[2], pos[2]) if isinstance(box, list) and len(box) >= 4 else pos[2]
+            h = num(box[3], pos[3]) if isinstance(box, list) and len(box) >= 4 else pos[3]
+            child["box"] = [pos[0], pos[1], w, h]
+            out.append(child)
+        return out
+
     def _render_page_body(self, page):
         body = []
+        coordinate_mode = self._coordinate_mode(page)
+        page_w, page_h = self.canvas_wh(page)
+        self._reading_next = self._reading_chain(page)
         show_construction = bool((self.doc.get("meta") or {}).get("show_construction"))
         for li, layer in enumerate(sorted(page.get("layers") or [], key=lambda L: L.get("z", 0))):
             if layer.get("role") == "construction" and not show_construction:
@@ -1994,6 +2496,8 @@ class Renderer:
             lo = layer.get("opacity")
             objects = [o for o in layer.get("objects") or []
                        if show_construction or not (isinstance(o, dict) and o.get("construction"))]
+            if coordinate_mode == "flow":
+                objects = self._flow_arrange(objects, page_w, page_h)
             # Collect the ink rectangle of each top-level absolute TEXT object so
             # the collision detector can compare same-layer ink (O1). Nested text
             # — table/flow cells, group children — is excluded by construction:
@@ -2021,13 +2525,79 @@ class Renderer:
         # `reading_order` is accessibility STRUCTURE, never z-order. Reordering
         # emission to match it painted listed objects first — beneath any
         # unlisted background (2026-07-02 regression). Paint order stays
-        # layer/z/document order; the authored order rides along as metadata
-        # for a future tagged export / assistive-technology mapping.
+        # layer/z/document order; the declared order is carried by `aria-flowto`
+        # on each object (see `_reading_chain`) and restated whole here, which is
+        # the form a tagged export or a diffing consumer wants.
         ordered = page.get("reading_order")
         if isinstance(ordered, list) and ordered:
             ids = " ".join(str(oid) for oid in ordered)
             rendered = self._painter.metadata_group(rendered, {"data-reading-order": ids})
+        self._reading_next = {}
         return rendered
+
+    def _reading_chain(self, page):
+        """`{id: the id that follows it}` for the page's declared reading order.
+
+        A DECLARED ORDER MUST REACH A READER. `data-reading-order` is a custom
+        attribute: well-formed, diffable, and invisible to every screen reader
+        that exists. A page carrying it declared an alternate reading order and
+        shipped none — assistive technology went on traversing document order,
+        the order the attribute exists to override.
+
+        `aria-flowto` is the ARIA property for exactly this (WAI-ARIA 1.2 §6.6.9,
+        "an alternate reading order ... overriding the general default"). It is a
+        GLOBAL property, so it is valid on an SVG `<g>`, and it takes ids — so
+        the sequence becomes a chain of pairwise successors, emitted by
+        `a11y_wrap` on the same group that carries each object's id.
+
+        Two contradictions are reported rather than rendered around, because
+        both are invisible in the output and neither is recoverable by a reader:
+        an id naming no object (the chain silently ends), and an id naming an
+        object declared `decorative` (the chain flows into an `aria-hidden`
+        subtree, which is not in the accessibility tree at all).
+        """
+        ordered = page.get("reading_order")
+        if not (isinstance(ordered, list) and ordered):
+            return {}
+        present = {}
+        for layer in page.get("layers") or []:
+            for o in self._walk_objects(layer.get("objects") or []):
+                oid = o.get("id")
+                if isinstance(oid, str):
+                    present[oid] = o
+        names = [str(oid) for oid in ordered]
+        missing = [n for n in names if n not in present]
+        if missing:
+            self.warn("reading_order_unresolved",
+                      f"reading_order names {', '.join(missing)}, which no object "
+                      f"on this page carries — a reader's traversal stops there",
+                      page=page.get("id"), ids=missing)
+        hidden = [n for n in names
+                  if n in present and present[n].get("decorative")]
+        if hidden:
+            self.warn("reading_order_hidden",
+                      f"reading_order names {', '.join(hidden)}, declared "
+                      f"decorative — aria-hidden removes it from the accessibility "
+                      f"tree, so the order asks a reader to traverse to something "
+                      f"that is not there",
+                      page=page.get("id"), ids=hidden)
+        # Only reachable objects are chained: a link into a missing or hidden
+        # node is worse than a shorter chain, because it ends the traversal.
+        chain = [n for n in names
+                 if n in present and not present[n].get("decorative")]
+        return dict(zip(chain, chain[1:]))
+
+    @classmethod
+    def _walk_objects(cls, objects):
+        """Every object on a page, groups descended — `reading_order` may name a
+        child, and a chain that could not see one would report it missing."""
+        for o in objects or []:
+            if not isinstance(o, dict):
+                continue
+            yield o
+            children = o.get("objects") or o.get("children")
+            if isinstance(children, list):
+                yield from cls._walk_objects(children)
 
     def _paint_ordered(self, objects):
         """Objects in paint order: the unified stacking key (`ObjBase.z`, else
@@ -2082,6 +2652,26 @@ class Renderer:
         return out
 
     @classmethod
+    def _story_has_ref(cls, story):
+        """True when any flowable carries a `ref` span, at any depth.
+
+        A reference to something LATER in the document cannot resolve in one
+        pass, so its presence alone triggers the dry/real pair that `toc`
+        already uses. Documents without references keep the single pass and
+        stay byte-identical.
+        """
+        for fl in story or []:
+            if not isinstance(fl, dict):
+                continue
+            for sp in (fl.get("spans") or []):
+                if isinstance(sp, dict) and sp.get("kind") == "ref":
+                    return True
+            if fl.get("type") in ("block", "keep_together") and \
+                    cls._story_has_ref(fl.get("children")):
+                return True
+        return False
+
+    @classmethod
     def _story_has_toc(cls, story):
         for fl in story or []:
             if not isinstance(fl, dict):
@@ -2104,7 +2694,8 @@ class Renderer:
         dry pass's telemetry is rolled back so nothing is double-counted."""
         master = self.masters.get(page.get("master")) if page.get("master") else None
         needs_running = bool(master and (master.get("fixed") or master.get("running")))
-        if self._story_has_toc(page.get("story") or []) or needs_running:
+        if (self._story_has_toc(page.get("story") or []) or needs_running
+                or self._story_has_ref(page.get("story") or [])):
             saved = (dict(self.tstats), self.skipped, copy.deepcopy(self.diagnostics),
                      self._global_page)
             try:
@@ -2114,7 +2705,7 @@ class Renderer:
                 total_pages = len(dry_pages)
             finally:
                 self.tstats, self.skipped, self.diagnostics, self._global_page = saved
-            self._painter.new_page()
+            self._painter.new_page((w, h))
             self.flow_headings = []
             self.flow_links = []
             self.running_log = []
@@ -2131,19 +2722,106 @@ class Renderer:
         # parity-independent, so a paragraph's line breaks stay valid across a break.
         master = self.masters.get(page.get("master")) if page.get("master") else None
         page_bg = self.canvas_background(page)  # authored canvas background (ADR-0006)
+        # ---- FlowRegion columns ------------------------------------------- #
+        # A column is not a page. `newpage` used to do two things at once — end
+        # the current strip of content AND end the leaf — and columns need those
+        # separated: advancing a column returns the cursor to `top` and moves it
+        # right, without flushing, painting furniture, or closing the footnote
+        # foot, because the reader is still on the same leaf.
+        _region = None
+        if master:
+            _regions = master.get("regions")
+            if isinstance(_regions, list) and _regions and isinstance(_regions[0], dict):
+                _region = _regions[0]
+        col_count, col_gap, col_rule, region_id = self._column_spec(_region)
+        section_semantic = self._semantic_attrs(page)
+        if region_id:
+            # `FlowRegion.id` — declared by four corpus documents, emitted by
+            # nothing. It is page-level structure, so it rides with the other
+            # non-visual page metadata rather than wrapping the content.
+            section_semantic = {**section_semantic, "data-region": region_id}
+        section_lang = page.get("lang") or self.doc.get("lang")
+        # Resolved ONCE per section: `_navigation` reports an unresolved target,
+        # and doing it per flushed page would report the same link N times.
+        section_links = self._navigation(page)
 
         def geom(page_index):                   # page_index = document-global leaf number
             gx, gy, gw, gh = flow_layout.content_box(master, w, h, page_index)
             return gx, gy, gw, gy + gh          # x, top, usable(width), bottom
 
-        # Recto/verso parity follows the document-global page number (not a section
-        # -local counter) so a flow that does not begin on an odd global page still
-        # mirrors correctly. render_page already counted this section's first page.
-        x, top, usable, bottom = geom(self._global_page)
+        def column_geom(page_index, index):
+            """The box of ONE column of the region on `page_index`.
+
+            With a single column this is the region itself, so a document that
+            declares no `columns` is byte-identical.
+            """
+            gx, gy, gw, gbottom = geom(page_index)
+            if col_count <= 1:
+                return gx, gy, gw, gbottom
+            width = (gw - (col_count - 1) * col_gap) / col_count
+            return gx + index * (width + col_gap), gy, width, gbottom
+
+        # THE PAGINATION STATE IS AN OBJECT (application/flow_paginator.py).
+        #
+        # It used to be seven locals — x, top, usable, bottom, cy, body, pages —
+        # rebound through `nonlocal` from forty-odd nested closures; `cy` alone
+        # had fifteen writers and no signature said so. The emitters below are
+        # now CALLERS of the paginator rather than closures OVER its state,
+        # which is the whole of the change: the coupling is an argument list
+        # instead of a scope.
+        #
+        # Recto/verso parity follows the document-global page number (not a
+        # section-local counter) so a flow that does not begin on an odd global
+        # page still mirrors correctly. `render_page` already counted this
+        # section's first leaf, so the region callback bumps only on the ones
+        # after it.
+        def _region_for(leaf):
+            if leaf:
+                self._global_page += 1
+            gx, gy, gw, gbottom = geom(self._global_page)
+            return gx, gy, gw, gbottom
+
+        def _compose(rendered):
+            # A section's semantics belong to the whole section, so they ride on
+            # EVERY leaf it paginates into, not only the first.
+            return (p.metadata_group(rendered, section_semantic)
+                    if section_semantic else rendered)
+
+        pg = FlowPaginator(
+            p, (w, h), region=_region_for,
+            columns=col_count, gap=col_gap, rule=col_rule,
+            background=page_bg, compose=_compose,
+            # `lang`/`title`/`desc` were passed by `render_page` for a FIXED page
+            # and by nothing here, so every leaf of every flow section shipped
+            # without them. `FlowSection.lang` overrides the document's.
+            document_kwargs={"lang": section_lang,
+                             "title": self.doc.get("title"),
+                             "desc": self.doc.get("description"),
+                             "navigation": section_links},
+            on_close=lambda foot: [_insert_block_rect(blk, foot)
+                                   for blk in reversed(open_blocks)],
+            on_flush=lambda: (paint_notes(), paint_furniture()),
+            on_reopen=lambda: _reopen_blocks(),
+        )
         prev_kind = None                        # previous flowable, for indent policy
-        pages, body, cy = [], [], top
         open_blocks = []          # decorated block/keep_together containers being filled
         measuring = False         # true during a trial layout pass (keep_together fit)
+        pending_break = False     # a break_after seen but not yet spent (see emit_flow)
+        # `Number` / `number:` — document-order counters. Instantiated PER FLOW
+        # SECTION and reset between the dry and real passes (see `_render_flow`),
+        # or the dry pass would number every element and the real pass would
+        # start at 2.
+        counters = Counters(warn=self.warn)
+        # FOOTNOTES. `page_notes` are the calls made on the page being filled;
+        # `end_notes` defer to the end of the section. A note costs vertical
+        # space on the page that CALLS it, so `bottom` shrinks as notes are
+        # registered — reserving the foot cannot be cosmetic or the notes would
+        # overprint the prose.
+        page_notes = []
+        end_notes = []
+        note_count = [0]
+        # Notes are set smaller than the text they annotate, by convention.
+        note_size = 9.0
 
         def _resolve_field(field):
             """Resolve a Text object's `field` (src/frameforge/model.py
@@ -2160,7 +2838,7 @@ class Renderer:
             whichever chapter/section title most recently "fired" as of the
             page being painted. Returns None (leave `text` alone) when
             `field` is absent or unrecognized."""
-            page_no = len(pages) + 1
+            page_no = len(pg.pages) + 1
             if field == "page":
                 return str(page_no)
             if field == "pages":
@@ -2168,10 +2846,14 @@ class Renderer:
             if isinstance(field, dict) and "string" in field:
                 name = field["string"]
                 value = None
-                for pg, slot, val in (running_log or ()):
+                # NB: the loop target must NOT be `pg` — that is the enclosing
+                # `FlowPaginator`, and a for-target of the same name makes it a
+                # local of this function, so the `len(pg.pages)` read above dies
+                # with UnboundLocalError before the loop ever runs.
+                for log_page, slot, val in (running_log or ()):
                     if slot != name:
                         continue
-                    if pg <= page_no:
+                    if log_page <= page_no:
                         value = val
                     else:
                         break
@@ -2206,42 +2888,81 @@ class Renderer:
             if not master or running_log is None:
                 return
             for obj in (master.get("fixed") or []):
-                body.append(self.obj(_with_fields_resolved(obj)))
+                pg.body.append(self.obj(_with_fields_resolved(obj)))
             running = master.get("running") or {}
             for obj in (running.get("header") or []):
-                body.append(self.obj(_with_fields_resolved(obj)))
+                pg.body.append(self.obj(_with_fields_resolved(obj)))
             for obj in (running.get("footer") or []):
-                body.append(self.obj(_with_fields_resolved(obj)))
+                pg.body.append(self.obj(_with_fields_resolved(obj)))
             pn = running.get("page_number")
             if pn:
                 style = pn if isinstance(pn, dict) else {
                     "font_size": 9, "color": "#666666", "align": "center"}
-                body.append(self.obj({"type": "text", "box": [x, bottom + 12, usable, 16],
-                                      "text": str(len(pages) + 1), "style": style}))
+                pg.body.append(self.obj({"type": "text", "box": [pg.x, pg.bottom + 12, pg.usable, 16],
+                                      "text": str(len(pg.pages) + 1), "style": style}))
+
+        def note_style():
+            """The one note style, shared by the reservation and the painting.
+
+            `register_note` wraps with it and `paint_notes` paints with it; two
+            copies of this dict would let a note be reserved at one measure and
+            set at another.
+            """
+            return {**named("caption"), "size": note_size,
+                    "lh": 1.25, "align": "left"}
+
+        def paint_notes():
+            """Set this page's footnotes above the foot margin.
+
+            Drawn during `flush`, after the prose, so they sit below whatever
+            filled the column — the space they occupy was already reserved by
+            `register_note` shrinking `bottom`.
+            """
+            if not page_notes:
+                return
+            nst = note_style()
+            ny = pg.bottom + note_size
+            pg.body.append(p.line(pg.x, pg.bottom + 2, pg.x + min(pg.usable, 120.0), pg.bottom + 2,
+                               Stroke(color=nst.get("color") or base["color"],
+                                      width=0.5)))
+            for note in page_notes:
+                # The lines were wrapped and RESERVED at register time; painting
+                # the whole body as one run — as this did — set a long note as a
+                # single line that ran off the page edge, and reserved one line's
+                # height for it, so the prose above overprinted the rest.
+                for line in note["lines"]:
+                    pg.body.append(p.text_tag(pg.x, ny, pg.usable, note_size * 1.4,
+                                           line, nst))
+                    ny += note_size * 1.4
+            page_notes.clear()
+
+        def _reopen_blocks():
+            """Re-open every straddling container at the top of the new strip."""
+            for blk in open_blocks:
+                blk["idx"], blk["top"] = pg.cursor, pg.top
+                blk["rect_x"], blk["rect_w"] = pg.x, pg.usable
+                _pt, _pr, _pb, _pl = blk["pad"]
+                pg.x += _pl
+                pg.usable -= _pl + _pr
 
         def flush():
-            if body:
-                paint_furniture()
-                pages.append(p.document(w, h, "".join(body), background=page_bg))
+            pg.flush()
+
+        def close_anchors():
+            pg.close_anchors()
 
         def newpage():
-            nonlocal body, cy, x, top, usable, bottom
-            # A decorated container that straddles the break paints its fragment on
-            # the page being flushed (inner-first so z-order/insert indices hold),
-            # then re-opens on the fresh page from the top with its padding re-inset.
-            for blk in reversed(open_blocks):
-                _insert_block_rect(blk, bottom)
-            flush()
-            p.new_page()
-            self._global_page += 1
-            x, top, usable, bottom = geom(self._global_page)
-            body, cy = [], top
-            for blk in open_blocks:
-                blk["idx"], blk["top"] = len(body), top
-                blk["rect_x"], blk["rect_w"] = x, usable
-                _pt, _pr, _pb, _pl = blk["pad"]
-                x += _pl
-                usable -= _pl + _pr
+            """Ran out of room: the next COLUMN, or the next leaf from the last.
+
+            Kept as a name because ~30 call sites mean exactly that, and kept as
+            a delegate because the decision itself now lives in `FlowPaginator`
+            where it can be tested without rendering a document.
+            """
+            pg.advance()
+
+        def force_page():
+            """Turn the LEAF, whatever column the cursor is in."""
+            pg.force_page()
 
         def _pad4(pad):
             """Normalize a padding value to (top, right, bottom, left)."""
@@ -2282,7 +3003,7 @@ class Renderer:
             rh = frag_bottom - blk["top"]
             if rh <= 0:
                 return
-            body.insert(blk["idx"], p.rect(blk["rect_x"], blk["top"], blk["rect_w"],
+            pg.body.insert(blk["idx"], p.rect(blk["rect_x"], blk["top"], blk["rect_w"],
                                            rh, blk["fill"], blk["stroke"],
                                            radius=blk["radius"]))
 
@@ -2291,56 +3012,77 @@ class Renderer:
             (the proxy used to drop these), then emit its children inset by the
             padding. Backgrounds split correctly across page breaks via
             `open_blocks` (see newpage)."""
-            nonlocal cy, x, usable
             style = self._style_dict(fl.get("style")) if fl.get("style") else {}
             fill, stroke, radius, pad = _container_decor(fl, style)
             pt, pr, pb, pl = pad
             decorated = bool(fill or stroke or pt or pr or pb or pl)
-            blk = {"idx": len(body), "top": cy, "rect_x": x, "rect_w": usable,
+            blk = {"idx": len(pg.body), "top": pg.cy, "rect_x": pg.x, "rect_w": pg.usable,
                    "fill": fill, "stroke": stroke, "radius": radius, "pad": pad}
             if decorated:
                 open_blocks.append(blk)
-                cy += pt
-                x += pl
-                usable -= pl + pr
+                pg.cy += pt
+                pg.x += pl
+                pg.usable -= pl + pr
+            first_index = len(pg.body)
             for child in children:
                 if isinstance(child, dict):
                     emit_flow(child)
+            # `BlockFlow.role` ("semantic role hint … for tagged output") and
+            # `BlockFlow.id` were declared and read by nothing: a note and an
+            # aside emitted the same anonymous group. Wrap through the SAME
+            # painter seam absolute objects use, so identity and semantics obey
+            # one rule everywhere.
+            if fl.get("role") or fl.get("id"):
+                wrapped = self._painter.a11y_wrap("".join(pg.body[first_index:]), fl)
+                del pg.body[first_index:]
+                pg.body.append(wrapped)
             if decorated:
-                cy += pb
-                _insert_block_rect(blk, cy)
+                pg.cy += pb
+                _insert_block_rect(blk, pg.cy)
                 if open_blocks and open_blocks[-1] is blk:
                     open_blocks.pop()
-                x -= pl
-                usable += pl + pr
-            cy += 4
+                pg.x -= pl
+                pg.usable += pl + pr
+            pg.cy += 4
 
         def measure_flow(children):
             """Trial-lay children into a throwaway buffer with no page bottom, to
             learn their height — used to decide whether a `keep_together` block fits
             in the remaining space before committing to it. Side effects (paint,
             page breaks, toc/skip telemetry) are suppressed via `measuring`."""
-            nonlocal body, cy, bottom, measuring
-            save = (body, cy, bottom, measuring)
-            body, cy, bottom, measuring = [], 0.0, float("inf"), True
+            nonlocal measuring
+            save = (pg.body, pg.cy, pg.bottom, measuring)
+            pg.body, pg.cy, pg.bottom, measuring = [], 0.0, float("inf"), True
             for child in children:
                 if isinstance(child, dict):
                     emit_flow(child)
-            height = cy
-            body, cy, bottom, measuring = save
+            height = pg.cy
+            pg.body, pg.cy, pg.bottom, measuring = save
             return height
 
-        def wrap(text, size):
-            cpl = max(8, int(usable / (size * 0.52)))
-            words, lines, cur = str(text).split(), [], ""
-            for word in words:
-                if cur and len(cur) + 1 + len(word) > cpl:
-                    lines.append(cur); cur = word
-                else:
-                    cur = (cur + " " + word).strip()
-            if cur:
-                lines.append(cur)
-            return lines or [""]
+        def wrap(text, size, st=None, width=None):
+            """Wrap `text` to the measure it is PAINTED into, through the one fitter.
+
+            Delegates to `Renderer.wrap_words` → `TextFitter`, which consults the
+            injected metrics provider (frameforge-fonts: HarfBuzz over the
+            closure's SHA-256-pinned bytes) and falls back to the per-character
+            estimate only when no provider is present.
+
+            The paginator used to carry its own greedy character-count rule here
+            at a flat 0.52 em. Under a closure that meant justified paragraphs
+            were shaped and every other surface — headings, list items, captions,
+            code, footnote bodies — was guessed, and the two disagreed inside one
+            page. A closure that pins bytes cannot deliver determinism through a
+            path that never asks it anything.
+
+            `width` defaults to the full column but callers that paint at an
+            offset MUST pass the narrowed measure: wrapping to a column wider
+            than the one the text is drawn into is how an indented run ended up
+            past the right margin.
+            """
+            w = pg.usable if width is None else width
+            avg = (st or {}).get("avg") or 0.52
+            return self.wrap_words(text, max(1.0, w), size, avg, st) or [""]
 
         def text_of(value):
             if value is None:
@@ -2351,10 +3093,33 @@ class Renderer:
                 return "".join(text_of(item) for item in value)
             if not isinstance(value, dict):
                 return str(value)
+            if value.get("kind") == "footnote":
+                return register_note(value)
+            if value.get("kind") == "cite":
+                # `text_of` had no `cite` case, so a citation flattened to "" and
+                # THE SENTENCE CLOSED OVER THE HOLE — "As shown by" with nothing
+                # after it. Handled here as well as in `_span_runs` for the same
+                # reason `ref` is: flow prose flattens its spans through this
+                # helper, and a citation that resolved in absolute text but
+                # vanished in a paragraph would be the worst of both.
+                return self._resolve_citation(value)
+            if value.get("kind") == "ref":
+                # RefInline resolves against the registry the dry pass built.
+                # Handled HERE as well as in `_span_runs` because flow prose
+                # flattens its spans through this helper, and a reference that
+                # resolved in absolute text but vanished in a paragraph would be
+                # the worst of both.
+                return self._resolve_reference(value)
             if value.get("text") is not None:
                 return str(value.get("text"))
             if isinstance(value.get("content"), list):      # LinkInline / FootnoteInline inline content
                 return "".join(text_of(item) for item in value.get("content") or [])
+            if isinstance(value.get("content"), str):
+                # `Cell.content` is a STRING (the inline-run defs above carry a
+                # LIST). Without this branch a Cell mapping matched no case and
+                # fell through to "", so a validating document lost the cell in
+                # silence — while the absolute TableRenderer read it correctly.
+                return value["content"]
             if value.get("tex") is not None:                # inline math fallback
                 return math_text(value.get("tex"))
             if value.get("latex") is not None:
@@ -2366,14 +3131,17 @@ class Renderer:
             return ""
 
         def emit(text, st, indent=0, gap_after=6):
-            nonlocal cy
-            for ln in wrap(text, st["size"]):
-                if cy + st["size"] * (st.get("lh") or 1.4) > bottom:
+            # Wrapped to `usable - indent`, which is the width it is PAINTED
+            # into on the next line. Wrapping to the full column and then
+            # painting at `x + indent` let an indented run — a list item above
+            # all — reach past the right margin by exactly `indent`.
+            for ln in wrap(text, st["size"], st, pg.usable - indent):
+                if pg.cy + st["size"] * (st.get("lh") or 1.4) > pg.bottom:
                     newpage()
-                body.append(p.text_tag(x + indent, cy, usable - indent, st["size"] * st["lh"],
+                pg.body.append(p.text_tag(pg.x + indent, pg.cy, pg.usable - indent, st["size"] * st["lh"],
                                        ln, st, vcenter=False))
-                cy += st["size"] * st["lh"]
-            cy += gap_after
+                pg.cy += st["size"] * st["lh"]
+            pg.cy += gap_after
 
         def note_overwide_lines(fl, para, size, lh, st=None):
             """Typed layout-overflow signals for KP lines wider than their
@@ -2396,13 +3164,13 @@ class Renderer:
                     # interior word gap, is never marked `justify`, and still
                     # reports below.
                     continue
-                col = usable - line.indent
+                col = pg.usable - line.indent
                 natural = self.measure(line.text, size, 0.52, st)
                 if natural > col + 0.5:
                     self.diagnostics["overflow"].append(OverflowSignal(
                         id=fl.get("id"), page=getattr(self, "_current_page_id", None),
                         source="flow", kind="width", policy="flow",
-                        box=(x + line.indent, cy, col, size * lh),
+                        box=(pg.x + line.indent, pg.cy, col, size * lh),
                         needed=(natural, size * lh),
                         acknowledged=False, unwrapped_width=natural,
                         detail=line.text[:80]).to_dict())
@@ -2415,7 +3183,6 @@ class Renderer:
             textLength so a real shaper distributes the slack with its own metrics
             (flush on browser/PDF; tight, hyphenated rag on the cairosvg proxy) —
             never hand-placed words fighting the rasterizer's advances."""
-            nonlocal cy
             size = float(st.get("size", 12))
             lh = float(st.get("lh", 1.4))
             align = st.get("align") or "justify"
@@ -2440,25 +3207,25 @@ class Renderer:
                 runs = self._span_runs(spans, line_st)
                 flat = "".join(t for t, _ in runs)
                 para = flow_layout.layout_paragraph(
-                    flat, size=size, avg=0.52, lh=lh, width=usable,
+                    flat, size=size, avg=0.52, lh=lh, width=pg.usable,
                     measure=lambda s, z, a: self.measure(s, z, a, st), align=align,
                     first_line_indent=indent)
                 note_overwide_lines(fl, para, size, lh, st)
                 for line in para.lines:
-                    if cy + size * lh > bottom:
+                    if pg.cy + size * lh > pg.bottom:
                         newpage()
                     lruns = flow_layout.slice_runs(runs, line.start, line.end) \
                         or [(line.text, line_st)]
                     if line.text.endswith("-"):     # carry the soft hyphen onto the last run
                         lruns = [*lruns[:-1], (lruns[-1][0] + "-", lruns[-1][1])]
-                    body.append(p.text_runs(
-                        cy + size * 0.92, "start", x + line.indent, line_st, size, lruns,
+                    pg.body.append(p.text_runs(
+                        pg.cy + size * 0.92, "start", pg.x + line.indent, line_st, size, lruns,
                         text_len=(line.width if line.justify else None)))
-                    cy += line.advance
-                cy += para.space_after
+                    pg.cy += line.advance
+                pg.cy += para.space_after
                 return
             para = flow_layout.layout_paragraph(
-                text_of(fl), size=size, avg=0.52, lh=lh, width=usable,
+                text_of(fl), size=size, avg=0.52, lh=lh, width=pg.usable,
                 # the paragraph's OWN resolved style, exactly as the styled-spans
                 # path above: without it `real_metrics` cannot resolve the face and
                 # a plain paragraph silently falls back to the 0.52-em estimate —
@@ -2473,17 +3240,16 @@ class Renderer:
             # phantom ERROR-severity overflow (the styled path already did this).
             note_overwide_lines(fl, para, size, lh, st)
             for line in para.lines:
-                if cy + size * lh > bottom:
+                if pg.cy + size * lh > pg.bottom:
                     newpage()
-                body.append(p.text_tag(
-                    x + line.indent, cy, line.width, size * lh, line.text,
+                pg.body.append(p.text_tag(
+                    pg.x + line.indent, pg.cy, line.width, size * lh, line.text,
                     line_st, vcenter=False,
                     text_len=(line.width if line.justify else None)))
-                cy += line.advance
-            cy += para.space_after
+                pg.cy += line.advance
+            pg.cy += para.space_after
 
         def emit_table(fl):
-            nonlocal cy
             header = fl.get("header") if isinstance(fl.get("header"), list) else []
             rows = fl.get("rows") if isinstance(fl.get("rows"), list) else []
             if not header and not rows:
@@ -2499,8 +3265,8 @@ class Renderer:
             # stays fixed, '%' resolves against the text column, 'fr'/unsized
             # columns share the free space — no unconditional rescale.
             from frameforge_render.domain.services.table_layout import resolve_column_widths
-            widths = resolve_column_widths(specs, col_count, usable)
-            xs = [x + sum(widths[:i]) for i in range(col_count)]
+            widths = resolve_column_widths(specs, col_count, pg.usable)
+            xs = [pg.x + sum(widths[:i]) for i in range(col_count)]
 
             # Honor the table's authored `style` (header_fill/header_text/
             # cell_text/zebra_fill/cell_size) instead of hardcoded greys — else the
@@ -2533,59 +3299,155 @@ class Renderer:
             head_w = sty.get("header_weight")
             head_st = {**cell_st, "weight": 700 if head_w is None else head_w,
                        **self.table_text_override(sty.get("header_text"))}
-            pad = num(fl.get("cell_padding"))            # the element's own field wins
-            if pad is None:
-                pad = num(sty.get("cell_padding"))       # then the style/theme key
-            pad = 4.0 if pad is None else pad
+            # `cell_padding` is "one length or CSS shorthand list". Only the
+            # scalar form was read: a list fell through `num` as None and took
+            # the 4.0 fallback, so an authored [5, 8, 5, 8] silently became 4 on
+            # every side. `_pad4` is the same normaliser a container's padding
+            # already uses, so the two spellings cannot drift.
+            raw_pad = fl.get("cell_padding")             # the element's own field wins
+            if raw_pad is None:
+                raw_pad = sty.get("cell_padding")        # then the style/theme key
+            pad_t, pad_r, pad_b, pad_l = (
+                _pad4(raw_pad) if raw_pad is not None else (4.0, 4.0, 4.0, 4.0))
             line_h = font_size * cell_lh
 
-            def _wrap_cell(value, w):
-                cpl = max(3, int((w - 2 * pad) / (font_size * 0.52)))
+            # `TableFlow.zebra` gates the stripe; `style.zebra_fill` names its
+            # colour. This path used to read the COLOUR alone, so a theme that
+            # merely defined `zebra_fill` striped every table using it, whether
+            # or not the table asked — while the absolute `TableRenderer`
+            # required both. Two renderers, two contracts, one schema.
+            #
+            # Both are now required, matching the absolute path, and EACH HALF
+            # WITHOUT THE OTHER IS REPORTED. Removing a field that did nothing
+            # may not create a different silence in its place.
+            zebra_on = fl.get("zebra")
+            if zebra_on and not zebra_fill:
+                self.warn("zebra_without_fill",
+                          "zebra: true asks for alternate-row striping, but no "
+                          "`zebra_fill` is defined on the table's style — there "
+                          "is no colour to stripe with, and inventing one would "
+                          "breach the document's palette",
+                          id=fl.get("id"))
+            elif zebra_fill and not zebra_on:
+                self.warn("zebra_fill_ignored",
+                          "the table's style defines `zebra_fill` but the table "
+                          "does not set `zebra: true` — no stripe is drawn",
+                          id=fl.get("id"), value=sty.get("zebra_fill"))
+            stripe = zebra_fill if (zebra_on and zebra_fill) else None
+
+            # "Fixed body/header row height" — honoured by the absolute renderer
+            # since v2 and never read here, which is backwards: a paginating
+            # table is the one that most needs a fixed rhythm, because it has to
+            # keep it across a page break.
+            fixed_body = num(fl.get("row_height"), None)
+            fixed_head = num(fl.get("header_height"), None)
+
+            def _cell_style(value, row_st):
+                """`Cell.style` — a tokens key or an inline Style, per cell.
+
+                Resolved through `table_text_override` — the ONE colour-or-
+                style-ref rule already shared by `header_text`/`cell_text` and
+                both table renderers — so a cell, a header and a theme cannot
+                mean three different things by the same notation. Returns
+                `row_st` unchanged for a scalar cell, which keeps a table that
+                uses no cell styles byte-identical.
+                """
+                if not isinstance(value, dict):
+                    return row_st
+                ref = value.get("style")
+                if ref is None:
+                    return row_st
+                return {**row_st, **self.table_text_override(ref)}
+
+            def _wrap_cell(value, w, st):
+                """Wrap one cell to its inner measure, through the one fitter.
+
+                `st` is the cell's OWN resolved style: a cell set in the mono
+                face has different advances (and a different `avg` fallback)
+                from the body face around it, and wrapping it against the
+                table's default face is the same error as not measuring at all.
+                """
+                inner = max(1.0, w - pad_l - pad_r)
+                avg = st.get("avg") or 0.52
                 out = []
                 for seg in str(text_of(value)).split("\n"):
-                    cur = ""
-                    for wd in seg.split():
-                        if cur and len(cur) + 1 + len(wd) > cpl:
-                            out.append(cur); cur = wd
-                        else:
-                            cur = (cur + " " + wd).strip()
-                    out.append(cur)
+                    out.extend(self.wrap_words(seg, inner, st["size"], avg, st))
                 return out or [""]
 
-            def emit_row(values, st, fill):
+            def emit_row(values, st, fill, fixed=None):
                 # Wrapping cells: row height follows the tallest cell (no more
                 # single-line clipping); the cell background/grid box spans it.
-                nonlocal cy
-                cells = [_wrap_cell(values[i] if i < len(values) else "", widths[i])
-                         for i in range(col_count)]
-                rh = max((len(c) for c in cells), default=1) * line_h + 2 * pad
-                if cy + rh > bottom and cy > top:
+                raw = [values[i] if i < len(values) else "" for i in range(col_count)]
+                # Each cell is wrapped with ITS OWN style: `Cell.style` can carry
+                # a different face and size, and wrapping it against the row's
+                # style would break it to the wrong measure.
+                styles = [_cell_style(v, st) for v in raw]
+                cells = [_wrap_cell(v, widths[i], styles[i])
+                         for i, v in enumerate(raw)]
+                natural = (max((len(c) for c in cells), default=1) * line_h
+                           + pad_t + pad_b)
+                if fixed is None:
+                    rh = natural
+                else:
+                    rh = fixed
+                    if natural > fixed:
+                        # "Fixed" is fixed — the row does not grow to fit. The
+                        # cell clips, and a clip the author did not ask for is
+                        # exactly what the byte floor would otherwise pin as
+                        # correct output.
+                        self.warn("table_row_height_clips",
+                                  f"a row needs {natural:.1f} units for its "
+                                  f"content but the table fixes the height at "
+                                  f"{fixed:.1f} — the cell is clipped",
+                                  id=fl.get("id"), needed=round(natural, 1),
+                                  fixed=fixed)
+                if pg.cy + rh > pg.bottom and pg.cy > pg.top:
                     newpage()
                     if header and st is not head_st and repeat_header:
-                        emit_row(header, head_st, head_fill)     # repeatRows
+                        emit_row(header, head_st, head_fill, fixed_head)  # repeatRows
+                # How many lines the row can hold. ALWAYS at least one: a fixed
+                # height below a single line's height means the line is clipped
+                # by its box, not that the cell paints nothing. Dropping it
+                # outright loses the content — which is the failure this whole
+                # increment exists to remove — and it is the same `max(1, ...)`
+                # rule `TableRenderer.cell_text` already applies.
+                inner_h = max(0.0, rh - pad_t - pad_b)
+                cap = max(1, int(inner_h / line_h)) if line_h > 0 else 1
                 for i in range(col_count):
-                    body.append(p.rect(xs[i], cy, widths[i], rh, fill, grid_stroke))
-                    cst = {**st, "align": _spec(i).get("align") or st.get("align") or "left"}
-                    ty = cy + pad
-                    for ln in cells[i]:
-                        body.append(p.text_tag(xs[i] + pad, ty, widths[i] - 2 * pad,
+                    pg.body.append(p.rect(xs[i], pg.cy, widths[i], rh, fill, grid_stroke))
+                    cst = {**styles[i],
+                           "align": _spec(i).get("align") or styles[i].get("align") or "left"}
+                    ty = pg.cy + pad_t
+                    for ln in cells[i][:cap]:
+                        pg.body.append(p.text_tag(xs[i] + pad_l, ty,
+                                               widths[i] - pad_l - pad_r,
                                                line_h, ln, cst, vcenter=False))
                         ty += line_h
-                cy += rh
+                pg.cy += rh
 
             repeat_header = header and bool(fl.get("repeat_header", True))
-            caption = text_of(fl.get("caption"))
+            caption = numbered(fl, text_of(fl.get("caption")))
             if caption:
                 emit(caption, styled("caption", {"weight": 700}), gap_after=4)
+            # `TableFlow.id` — "stable id for `ref` cross-references". `numbered`
+            # already registered it in the target registry, but the anchor a
+            # reference points AT was never emitted, so the id named nothing in
+            # the document. Same defect shape as `data-reading-order` naming ids
+            # no element carried. The wrap covers the fragment on the page the
+            # table STARTS on: an SVG id must be unique, so a continuation on
+            # the next page cannot repeat it, and the head is what a reference
+            # resolves to.
+            oid = fl.get("id")
+            pg.open_anchor(oid)
             if header:
-                emit_row(header, head_st, head_fill)
+                emit_row(header, head_st, head_fill, fixed_head)
             for idx, row in enumerate(rows):
                 emit_row(row if isinstance(row, list) else [row], cell_st,
-                         None if idx % 2 == 0 else zebra_fill)
-            cy += 10
+                         None if idx % 2 == 0 else stripe, fixed_body)
+            close_anchors()
+            pg.cy += 10
 
         def emit_math(fl):
-            nonlocal cy
             input_kind = "tex" if fl.get("tex") is not None else "mathml" if fl.get("mathml") is not None else "tex"
             source = fl.get("tex") if fl.get("tex") is not None else fl.get("mathml") if fl.get("mathml") is not None else text_of(fl)
             rendered = self._math.render(source, input_kind)
@@ -2597,51 +3459,66 @@ class Renderer:
                 math_body = str(rendered.get("body")).replace("currentColor", math_color)
                 natural_w = max(1.0, num(rendered.get("width"), 120))
                 natural_h = max(1.0, num(rendered.get("height"), 24))
-                scale = min(1.0, usable / natural_w)
+                scale = min(1.0, pg.usable / natural_w)
                 draw_w = natural_w * scale
                 draw_h = natural_h * scale
-                if cy + draw_h > bottom:
+                if pg.cy + draw_h > pg.bottom:
                     newpage()
-                mx = x + (usable - draw_w) / 2
+                mx = pg.x + (pg.usable - draw_w) / 2
+                # `MathFlow.number` — an equation number is set FLUSH RIGHT
+                # against the measure by convention, not prepended to the
+                # expression, so it is its own run. It still counts through the
+                # same series machinery as headings, figures and tables.
+                eq_label = numbered(fl, "")
+                if eq_label:
+                    pg.body.append(p.text_tag(
+                        pg.x, pg.cy, pg.usable, draw_h, eq_label,
+                        {**(mst or base), "align": "right"}, vcenter=True))
                 title = fl.get("alt") or fl.get("aria_label") or "math expression"
-                body.append(p.embedded_svg(
-                    mx, cy, draw_w, draw_h,
+                pg.body.append(p.embedded_svg(
+                    mx, pg.cy, draw_w, draw_h,
                     viewbox=rendered.get("viewBox"), color=math_color,
                     title=title, body=math_body,
                 ))
-                cy += draw_h + 12
+                pg.cy += draw_h + 12
                 return
 
             text = math_text(source)
             st = {**(mst or base), "align": "center"}
             for ln in str(text).splitlines() or [""]:
                 emit(ln, st, gap_after=1)
-            cy += 8
+            pg.cy += 8
 
         def emit_linked(spans, st, gap_after=6):
-            """Paragraph spans containing LinkInline runs: wrap at word level with
-            the SAME greedy char-count rule as wrap(), then emit each line as
-            href-aware runs so `<a href>` survives wrapping. Link-free lines go
-            through the plain text_tag path (byte-identical to emit())."""
-            nonlocal cy
+            """Paragraph spans containing LinkInline runs: wrap at word level to
+            the SAME measured width as wrap(), then emit each line as href-aware
+            runs so `<a href>` survives wrapping. Link-free lines go through the
+            plain text_tag path.
+
+            The break decision is made on MEASURED width (the injected metrics
+            provider when one is present), not on a character count: a linked
+            paragraph that broke on a different rule from the prose around it
+            would set two different measures in one column.
+            """
             runs = []
             for sp in spans:
                 href = sp.get("href") if (isinstance(sp, dict) and sp.get("kind") == "link") else None
                 for word in str(text_of(sp)).split():
                     runs.append((word, href))
-            cpl = max(8, int(usable / (st["size"] * 0.52)))
-            lines, cur, cur_len = [], [], 0
+            avg = st.get("avg") or 0.52
+            lines, cur, cur_text = [], [], ""
             for word, href in runs:
-                if cur and cur_len + 1 + len(word) > cpl:
+                cand = f"{cur_text} {word}".strip()
+                if cur and self.measure(cand, st["size"], avg, st) > pg.usable:
                     lines.append(cur)
-                    cur, cur_len = [(word, href)], len(word)
+                    cur, cur_text = [(word, href)], word
                 else:
                     cur.append((word, href))
-                    cur_len = (cur_len + 1 + len(word)) if cur_len else len(word)
+                    cur_text = cand
             if cur:
                 lines.append(cur)
             for line in lines or [[]]:
-                if cy + st["size"] * (st.get("lh") or 1.4) > bottom:
+                if pg.cy + st["size"] * (st.get("lh") or 1.4) > pg.bottom:
                     newpage()
                 groups = []
                 for word, href in line:                 # consecutive same-href words
@@ -2652,13 +3529,13 @@ class Renderer:
                             groups[-1][0] += " "         # separator stays in-text
                         groups.append([word, href])
                 if any(href for _, href in groups):
-                    body.append(p.text_line_runs(x, cy, usable, st["size"] * st["lh"],
+                    pg.body.append(p.text_line_runs(pg.x, pg.cy, pg.usable, st["size"] * st["lh"],
                                                  [tuple(g) for g in groups], st))
                 else:
-                    body.append(p.text_tag(x, cy, usable, st["size"] * st["lh"],
+                    pg.body.append(p.text_tag(pg.x, pg.cy, pg.usable, st["size"] * st["lh"],
                                            " ".join(word for word, _ in line), st, vcenter=False))
-                cy += st["size"] * st["lh"]
-            cy += gap_after
+                pg.cy += st["size"] * st["lh"]
+            pg.cy += gap_after
 
         def emit_image(fl):
             """ImageFlow: reuse the page-mode image renderer (real file, data URI,
@@ -2666,11 +3543,10 @@ class Renderer:
             the column; a missing height falls back to a 16:9 frame — the proxy
             has no raster decoder to read the intrinsic size (honest default,
             documented here)."""
-            nonlocal cy
-            iw = num(fl.get("width"), None) or usable
-            iw = min(iw, usable)
+            iw = num(fl.get("width"), None) or pg.usable
+            iw = min(iw, pg.usable)
             ih = num(fl.get("height"), None) or iw * 9 / 16
-            if cy + ih > bottom and cy > top:            # keep the plate whole
+            if pg.cy + ih > pg.bottom and pg.cy > pg.top:            # keep the plate whole
                 newpage()
             par = fl.get("preserve_aspect_ratio")
             o = {"type": "image", "src": fl.get("src"), "label": fl.get("alt")}
@@ -2678,14 +3554,14 @@ class Renderer:
                 o["preserve_aspect_ratio"] = par
             elif par is False:
                 o["preserve_aspect_ratio"] = "none"
-            body.append(self._image(o, [x + (usable - iw) / 2, cy, iw, ih]))
-            cy += ih + 6
+            pg.body.append(self._image(o, [pg.x + (pg.usable - iw) / 2, pg.cy, iw, ih]))
+            pg.cy += ih + 6
             captxt = text_of(fl.get("caption"))
             if captxt:
                 emit(captxt, styled("caption", {"italic": True, "align": "center"}),
                      gap_after=12)
             else:
-                cy += 8
+                pg.cy += 8
 
         def emit_toc(fl):
             """TocFlow (v1: single-column `of: headings`): title + one line per
@@ -2693,7 +3569,6 @@ class Renderer:
             numbers come from the dry pass (`toc_pages`, aligned by heading
             order); the dry pass itself renders the same line structure without
             numbers, so pagination is stable across the two passes."""
-            nonlocal cy
             if fl.get("of") not in (None, "headings"):
                 self.warn("flow_toc_unsupported",
                           f"toc of={fl.get('of')!r} is not supported by the SVG flow "
@@ -2705,7 +3580,12 @@ class Renderer:
             # style, else the documented fallbacks (GH #65).
             tocst = (self.text_style(fl.get("style")) if fl.get("style")
                      else self.text_style("toc") if defined("toc") else None)
-            fam = (tocst or {}).get("family") or "sans-serif"
+            # The fallback face is the DOCUMENT's base, never a bare generic.
+            # `"sans-serif"` here was the same defect STANDARD.md §E4 records
+            # against UmlRenderer: a generic no closure can pin, so a strict
+            # corpus render raises (or, unstrict, measures this one surface by
+            # estimate while the page around it is shaped).
+            fam = (tocst or {}).get("family") or base["family"]
             col = (tocst or {}).get("color") or base["color"]
             esz = (tocst or {}).get("size") or 11
             title = fl.get("title")
@@ -2729,32 +3609,287 @@ class Renderer:
             for i, hd in enumerate(headings):
                 if levels and hd["level"] not in levels:
                     continue
-                if cy + line_h > bottom:
+                if pg.cy + line_h > pg.bottom:
                     newpage()
                 indent = ind_u * max(0, hd["level"] - 1)
-                body.append(p.text_tag(x + indent, cy, usable - indent - num_w, line_h,
+                pg.body.append(p.text_tag(pg.x + indent, pg.cy, pg.usable - indent - num_w, line_h,
                                        hd["text"], st, vcenter=False))
-                title_w = self.measure(hd["text"], st["size"], 0.52)
-                dots_x = x + indent + title_w + 6
-                dots_w = x + usable - num_w - dots_x
-                unit = max(0.1, self.measure(" " + leader, st["size"], 0.52))
+                # `st` is passed: TextFitter._fm returns None without a style, so
+                # `measure(..., 0.52)` alone took the estimate branch even under
+                # a closure — a leader row computed from guessed advances beside
+                # an entry set from shaped ones.
+                avg = st.get("avg") or 0.52
+                title_w = self.measure(hd["text"], st["size"], avg, st)
+                dots_x = pg.x + indent + title_w + 6
+                dots_w = pg.x + pg.usable - num_w - dots_x
+                unit = max(0.1, self.measure(" " + leader, st["size"], avg, st))
                 if dots_w > unit:
-                    body.append(p.text_tag(dots_x, cy, dots_w, line_h,
+                    pg.body.append(p.text_tag(dots_x, pg.cy, dots_w, line_h,
                                            (" " + leader) * int(dots_w / unit), st,
                                            vcenter=False))
                 if toc_pages is not None and i < len(toc_pages):
                     # a clickable region over the whole entry line → its target page,
                     # so the TOC navigates in the PDF (was a dead list of numbers).
-                    self.flow_links.append({"page": len(pages) + 1,
-                                            "rect": [x + indent, cy, usable - indent, line_h],
+                    self.flow_links.append({"page": len(pg.pages) + 1,
+                                            "rect": [pg.x + indent, pg.cy, pg.usable - indent, line_h],
                                             "target": toc_pages[i]})
-                    body.append(p.text_tag(x, cy, usable, line_h, str(toc_pages[i]),
+                    pg.body.append(p.text_tag(pg.x, pg.cy, pg.usable, line_h, str(toc_pages[i]),
                                            {**st, "align": "right"}, vcenter=False))
-                cy += line_h
-            cy += 10
+                pg.cy += line_h
+            pg.cy += 10
+
+        # ---- authored break policy (schema: break_before / break_after) ---- #
+        # Seven flowable types declare these and the paginator read none of them:
+        # a document could ask for a chapter to start on a fresh page and be
+        # ignored in silence. `page_break` existed as a flowable TYPE, so the
+        # capability was reachable only by interrupting the content stream with a
+        # pseudo-item; these properties are how the schema says to ask.
+        _FORCING = ("always", "page", "column")
+        _BREAK_VALUES = ("auto", "always", "avoid", "page", "column")
+
+        def break_policy(fl, key):
+            """The normalised policy on `fl`, or None. Reports an unknown value.
+
+            An unparseable policy is REPORTED AND IGNORED. Guessing would let a
+            typo silently repaginate a document, which is the failure mode this
+            whole channel exists to prevent.
+            """
+            value = fl.get(key) if isinstance(fl, dict) else None
+            if value in (None, "auto"):
+                return None
+            text = str(value).strip().lower()
+            if text not in _BREAK_VALUES:
+                self.warn("unknown_break_policy",
+                          f"{key}: {value!r} is not one of "
+                          f"{', '.join(_BREAK_VALUES)} — the declaration is "
+                          f"ignored, not guessed at",
+                          key=key, value=value, type=fl.get("type"))
+                return None
+            if text == "column":
+                if col_count > 1:
+                    return "column"
+                # A single-column region has no column boundary to break at, so
+                # the break still falls back to the page — and still says so.
+                # This was the whole of the engine's honesty about columns
+                # before they existed; it survives for the case that is still
+                # true rather than being deleted with the feature it described.
+                self.warn("column_break_fallback",
+                          "break policy 'column' fell back to a page break: this "
+                          "region lays a single column (FlowRegion.columns is 1 "
+                          "or unset), so there is no column boundary to break",
+                          key=key, type=fl.get("type"))
+                return "page"
+            return "page" if text in _FORCING else text
+
+        def apply_break_before(fl):
+            """Force a break before `fl` when asked — but never onto a fresh
+            strip, which would emit a blank column or page.
+
+            `page` turns the LEAF even mid-column: leaving the rest of a
+            two-column leaf blank is what a page break asks for. `column`
+            advances one column, and only turns the leaf from the last one.
+            """
+            nonlocal pending_break
+            policy = break_policy(fl, "break_before")
+            forced = pending_break or policy in ("page", "column")
+            was_page = pending_break or policy == "page"
+            pending_break = False
+            if forced and pg.cy > pg.top:
+                force_page() if was_page else newpage()
+
+        def register_note(sp):
+            """Number a note, reserve its space, and return the call mark.
+
+            Returns the mark that replaces the note in the running text. Before
+            this existed, `text_of` fell through and flattened the note BODY
+            into the sentence.
+            """
+            if measuring:
+                return ""
+            placement = sp.get("placement") or "footnote"
+            if placement not in ("footnote", "endnote"):
+                self.warn("unknown_note_placement",
+                          f"note placement {placement!r} is not one of "
+                          f"footnote, endnote — set as a footnote",
+                          value=placement)
+                placement = "footnote"
+            content = sp.get("content")
+            if not isinstance(content, list) or not content:
+                self.warn("empty_footnote",
+                          "a footnote call carries no content; the call mark is "
+                          "emitted but there is no note to set",
+                          id=sp.get("id"))
+            note_count[0] += 1
+            mark = str(note_count[0])
+            text = " ".join(text_of(item) for item in (content or [])).strip()
+            entry = {"mark": mark, "text": text}
+            if sp.get("id"):
+                self.flow_targets[str(sp["id"]).strip()] = {
+                    "number": mark, "page": len(pg.pages) + 1, "title": text}
+            if placement == "endnote":
+                end_notes.append(entry)
+            elif text:
+                # Wrap ONCE, here, and reserve exactly what will be painted.
+                # The reservation used to be a flat one line per note while
+                # `paint_notes` emitted the whole body as a single unwrapped
+                # run: a two-line note therefore overran the page edge AND had
+                # only one line's worth of foot reserved for it.
+                entry["lines"] = wrap(f"{mark} {text}", note_size,
+                                      note_style(), pg.usable)
+                page_notes.append(entry)
+                pg.bottom -= note_size * 1.4 * len(entry["lines"])
+            return mark
+
+        def register_target(fl, label, title):
+            """Record an id'd flowable so a `ref` can resolve against it.
+
+            A trial (keep_together) measure must not register: the element is
+            about to be laid again and would overwrite its own page with the
+            trial's cursor position.
+            """
+            oid = fl.get("id") if isinstance(fl, dict) else None
+            if measuring or not isinstance(oid, str) or not oid.strip():
+                return
+            self.flow_targets[oid.strip()] = {
+                "number": (label or "").strip(),
+                "page": len(pg.pages) + 1,
+                "title": (title or "").strip(),
+            }
+
+        def numbered(fl, text):
+            """`text` with its counter label prepended, or unchanged.
+
+            One helper for every numbered flowable so heading, figure and table
+            cannot drift apart on prefix/suffix handling. A trial (keep_together
+            measure) pass must NOT count — it would advance the series for an
+            element that is about to be laid again.
+            """
+            if measuring or not isinstance(fl, dict):
+                return text
+            if not fl.get("number"):
+                register_target(fl, "", text)
+                return text
+            label = counters.next(fl.get("number"))
+            register_target(fl, label or "", text)
+            return f"{label}{text}" if label else text
+
+        def emit_bibliography(fl):
+            """`BibliographyFlow` — the works-cited list.
+
+            `emit_flow` had no branch for this type at all, so a bibliography
+            fell to the final `else`, produced no text, and was counted under
+            `diagnostics["skipped_flowables"]`. The engine was correctly
+            recording that it had lost a block it was asked to draw.
+
+            `csl` names a citation STYLE and is REPORTED, not honoured: this
+            engine formats author-year from the data it was given and does not
+            parse CSL style XML. Rendering in a house format while claiming to
+            have applied the named style would look correct and be wrong, which
+            is a worse failure than the silence being fixed.
+            """
+            if fl.get("csl"):
+                self.warn("csl_style_unsupported",
+                          f"bibliography csl: {fl.get('csl')!r} names a citation "
+                          f"style; this engine formats author-year from the "
+                          f"document's own CSL-JSON and does not process CSL "
+                          f"styles, so the entries are NOT set in that style",
+                          value=fl.get("csl"))
+            entries = {}
+            source = fl.get("source")
+            if isinstance(source, str) and source.strip():
+                data = self.data.get(source.strip())
+                if data is None:
+                    self.warn("unresolved_bibliography_source",
+                              f"bibliography source {source!r} names no entry in "
+                              f"defs.data — no works are listed from it",
+                              value=source)
+                else:
+                    entries.update(index_entries(data))
+            entries.update(index_entries(fl.get("entries")))
+
+            title = fl.get("title")
+            if title:
+                emit(text_of(title), styled("h2", {**base, "weight": "bold"}),
+                     gap_after=6)
+            oid = fl.get("id")
+            pg.open_anchor(oid)
+            st = self.text_style(fl.get("style")) if fl.get("style") else base
+            for entry in sorted(entries.values(), key=sort_key):
+                line = bibliography_entry(entry)
+                if line:
+                    emit(line, st, gap_after=3)
+            close_anchors()
+            pg.cy += 8
+
+        def emit_code(fl):
+            """A `CodeFlow` listing: style, line-number gutter, language tag.
+
+            The branch this replaces was five lines and read one of `CodeFlow`'s
+            four content fields. `style`, `line_numbers` and `language` were all
+            declared by the schema and reached by nothing.
+
+            `language` does NOT colourise: this engine ships no lexer and this
+            does not add one. The tag is carried onto the listing group as
+            `data-language` so a consumer that does highlight has what the
+            author declared. Claiming highlighting would be worse than the
+            silence it replaces; dropping the tag is what is being fixed.
+            """
+            text = fl.get("code") or fl.get("source") or text_of(fl)
+            lines = str(text).splitlines() or [""]
+            # `CodeFlow.style` wins over the reserved `code` style, which keeps
+            # its documented fallback (ADR-0006 / GH #62) for style-silent
+            # documents — so a listing that declares nothing is unchanged.
+            mono = (self.text_style(fl.get("style")) if fl.get("style")
+                    else styled("code", {"family": "monospace", "size": 10,
+                                         "color": "#333"}))
+            lh = mono["size"] * (mono.get("lh") or 1.4)
+            avg = mono.get("avg") or 0.52
+
+            # The gutter is sized to the WIDEST number it will hold, so the code
+            # column does not shift when the listing crosses ten lines. It costs
+            # horizontal space, so the code measure narrows by it — a gutter that
+            # did not narrow the measure would push long lines past the right
+            # margin, which is the same defect as an indent that did not.
+            numbered_lines = bool(fl.get("line_numbers"))
+            gap = mono["size"] * 0.6
+            gutter = 0.0
+            if numbered_lines:
+                gutter = self.measure(str(len(lines)), mono["size"], avg, mono) + gap
+            # The number takes the listing's OWN colour. Setting a gutter in a
+            # quieter grey is a real convention, but the schema declares no
+            # line-number colour and inventing an engine grey would breach the
+            # document's closed palette — the defect ADR-0006 exists to prevent.
+            num_st = {**mono, "align": "right"}
+
+            start = len(pg.body)
+            start_page = len(pg.pages)
+            for number, ln in enumerate(lines, start=1):
+                for index, seg in enumerate(wrap(ln, mono["size"], mono,
+                                                 pg.usable - gutter)):
+                    if pg.cy + lh > pg.bottom:
+                        newpage()
+                    if numbered_lines and index == 0:
+                        # Flush right in the gutter, so 9 and 10 line up.
+                        pg.body.append(p.text_tag(pg.x, pg.cy, max(0.0, gutter - gap), lh,
+                                               str(number), num_st, vcenter=False))
+                    pg.body.append(p.text_tag(pg.x + gutter, pg.cy, pg.usable - gutter, lh,
+                                           seg, mono, vcenter=False))
+                    pg.cy += lh
+                pg.cy += 1                      # the previous branch's gap_after=1
+            lang = fl.get("language")
+            oid = fl.get("id")
+            if (isinstance(lang, str) and lang.strip()) or (
+                    isinstance(oid, str) and oid.strip()):
+                # Only the fragment on the page the listing STARTS on carries
+                # the group, for the same uniqueness reason as a table's anchor.
+                if len(pg.pages) == start_page and len(pg.body) > start:
+                    pg.body[start:] = [p.a11y_wrap("".join(pg.body[start:]),
+                                                {"id": oid, "language": lang})]
+            pg.cy += 8
 
         def emit_flow(fl):
-            nonlocal cy, prev_kind
+            nonlocal prev_kind, pending_break
+            apply_break_before(fl)
             ft = fl.get("type")
             stref = self.text_style(fl.get("style")) if fl.get("style") else None
             if ft == "heading":
@@ -2762,7 +3897,7 @@ class Renderer:
                 # record which flow page this heading lands on (1-based) — read
                 # by the toc pass and the PDF outline builder. Mirrors emit()'s
                 # page-break check for the first line.
-                hp = len(pages) + (2 if cy + sz > bottom else 1)
+                hp = len(pg.pages) + (2 if pg.cy + sz > pg.bottom else 1)
                 if not measuring:       # a trial (keep_together fit) records nothing
                     self.flow_headings.append({"level": int(fl.get("level", 1) or 1),
                                                "text": text_of(fl), "id": fl.get("id"),
@@ -2779,6 +3914,7 @@ class Renderer:
                             value = text_of(fl)
                         self.running_log.append((hp, str(ss["name"]), str(value)))
                 hst = {**base, "size": sz, "weight": "bold"}
+                heading_text = numbered(fl, text_of(fl))
                 if stref:
                     # Honor the resolved heading style's typography — face, weight,
                     # leading, tracking, case, alignment, colour — not only its
@@ -2792,7 +3928,7 @@ class Renderer:
                     raw = self._style_dict(fl.get("style"))
                     if raw.get("font_size") is not None or raw.get("size") is not None:
                         hst["size"] = stref["size"]     # explicit style size wins over the level heuristic
-                emit(text_of(fl), hst, gap_after=10)
+                emit(heading_text, hst, gap_after=10)
             elif ft == "paragraph":
                 spans = fl.get("spans")
                 st = stref or base
@@ -2814,15 +3950,15 @@ class Renderer:
                 for idx, it in enumerate(fl.get("items", []), start=1):
                     bullet = f"{idx}. " if ordered else f"{mk} " if mk else "• "
                     emit(bullet + text_of(it), list_st, indent=ind, gap_after=2)
-                cy += 6
+                pg.cy += 6
             elif ft in ("block", "keep_together"):
                 children = fl.get("children") if isinstance(fl.get("children"), list) else []
                 # keep_together: if the whole block fits in the remaining space, keep
                 # it atomic by starting it on the next page; if it is taller than a
                 # full page it necessarily splits (its fill/border then paints per
                 # page fragment). A trial measure decides — suppressed telemetry.
-                if ft == "keep_together" and not measuring and cy > top:
-                    if cy + measure_flow(children) > bottom:
+                if ft == "keep_together" and not measuring and pg.cy > pg.top:
+                    if pg.cy + measure_flow(children) > pg.bottom:
                         newpage()
                 emit_container(fl, children)
             elif ft == "table":
@@ -2830,15 +3966,11 @@ class Renderer:
             elif ft == "math":
                 emit_math(fl)
             elif ft == "code":
-                text = fl.get("code") or fl.get("source") or text_of(fl)
-                # Reserved `code` style with its documented fallback (ADR-0006 /
-                # GH #62), via the same mechanism as captions.
-                mono = styled("code", {"family": "monospace", "size": 10, "color": "#333"})
-                for ln in str(text).splitlines() or [""]:
-                    emit(ln, mono, gap_after=1)
-                cy += 8
+                emit_code(fl)
+            elif ft == "bibliography":
+                emit_bibliography(fl)
             elif ft == "spacer":
-                cy += num(fl.get("height"), 12) or 12
+                pg.cy += num(fl.get("height"), 12) or 12
             elif ft in ("page_break", "column_break"):
                 newpage()
             elif ft == "figure" and isinstance(fl.get("object"), dict):
@@ -2855,20 +3987,23 @@ class Renderer:
                     # the proxy dropped this block: COUNT it by type — a document
                     # that validates but loses content must say so (no silence).
                     self._note_flow_skip(ft)
+            if break_policy(fl, "break_after") == "page":
+                # DEFERRED, not immediate: breaking now would leave a blank page
+                # when this is the last flowable. The next emit consumes it.
+                pending_break = True
             if ft not in ("block", "keep_together"):
                 prev_kind = ft                   # blocks keep their last child's kind
 
         def emit_figure(fl):
-            nonlocal cy
             # Draw the figure's actual geometry (the "drawing"), not a stub.
             ob = fl["object"]
             obox = ob.get("box") if isinstance(ob.get("box"), list) else None
             size = fl.get("size") if isinstance(fl.get("size"), list) else None
             fw = (num(size[0], 0) if size and len(size) >= 2
-                  else num(obox[2], usable) if obox and len(obox) >= 4 else usable)
+                  else num(obox[2], pg.usable) if obox and len(obox) >= 4 else pg.usable)
             fh = (num(size[1], 0) if size and len(size) >= 2
                   else num(obox[3], 0) if obox and len(obox) >= 4 else 0)
-            scale = min(1.0, usable / fw) if fw else 1.0
+            scale = min(1.0, pg.usable / fw) if fw else 1.0
             # Quantize the fit scale ONCE at emitted precision, then derive
             # draw_h / tx / ty from that same value, so paint (the scale()
             # attr) and layout (the flow-cursor advance) agree exactly. fnum's
@@ -2878,27 +4013,47 @@ class Renderer:
             if scale != 1.0:
                 scale = float(fnum_precise(scale))
             draw_h = (fh or 0) * scale
-            if cy + draw_h > bottom and cy > top:        # keep a figure whole
+            if pg.cy + draw_h > pg.bottom and pg.cy > pg.top:        # keep a figure whole
                 newpage()
             inner = self.obj(ob)
+            if inner and fl.get("id"):
+                # "Stable id for `ref` cross-references" — a reference cannot
+                # resolve against an id the render never emitted.
+                inner = self._painter.a11y_wrap(inner, {"id": fl.get("id")})
             if inner:
                 ox = num(obox[0], 0) if obox and len(obox) >= 2 else 0
                 oy = num(obox[1], 0) if obox and len(obox) >= 2 else 0
-                tx, ty = x - ox * scale, cy - oy * scale
+                # `FigureFlow.align` — left | center | right within the column.
+                # Declared by the schema and read by nothing: every figure was
+                # set flush left regardless of what the document asked for.
+                drawn_w = (fw or 0) * scale
+                slack = max(0.0, pg.usable - drawn_w)
+                align = fl.get("align")
+                offset = 0.0
+                if align in ("center", "right"):
+                    offset = slack / 2.0 if align == "center" else slack
+                elif align not in (None, "left"):
+                    self.warn("unknown_figure_align",
+                              f"figure align: {align!r} is not one of left, "
+                              f"center, right — the declaration is ignored, "
+                              f"not guessed at",
+                              value=align, id=fl.get("id"))
+                tx, ty = pg.x + offset - ox * scale, pg.cy - oy * scale
                 if scale != 1.0:
-                    body.append(p.transform_group(
+                    pg.body.append(p.transform_group(
                         inner, [("translate", [fnum(tx), fnum(ty)]),
                                 ("scale", [fnum_precise(scale)])]))
                 else:
-                    body.append(p.group(inner, translate=(tx, ty)) if (tx or ty) else inner)
-                cy += draw_h + 6
+                    pg.body.append(p.group(inner, translate=(tx, ty)) if (tx or ty) else inner)
+                pg.cy += draw_h + 6
             cap = fl.get("caption")
             captxt = cap if isinstance(cap, str) else (cap.get("text", "") if isinstance(cap, dict) else "")
+            captxt = numbered(fl, captxt)
             if captxt:
                 emit(captxt, styled("caption", {"italic": True, "align": "center"}),
                      gap_after=12)
             else:
-                cy += 8
+                pg.cy += 8
 
         # `base` is the flow renderer's SINGLE default text style, and it is
         # DOCUMENT-DEFINED: the default text style for ALL surfaces lives in
@@ -2931,12 +4086,40 @@ class Renderer:
             the documented fallback keys, keeping style-silent documents
             byte-identical."""
             return self.text_style(name) if defined(name) else {**base, **fallback}
-        for fl in page.get("story") or []:
-            if not isinstance(fl, dict):
-                continue
+        def paint_end_notes():
+            """Set deferred (`placement: endnote`) notes after the last flowable.
+
+            They are section-end content, so they flow like anything else: the
+            paginator may open a page for them, which is why this runs before
+            the final `flush` rather than inside it.
+            """
+            if not end_notes:
+                return
+            nst = {**named("caption"), "size": note_size, "lh": 1.25}
+            for note in end_notes:
+                emit(f"{note['mark']} {note['text']}", nst, gap_after=2)
+            end_notes.clear()
+
+        story_items = [fl for fl in (page.get("story") or []) if isinstance(fl, dict)]
+        for index, fl in enumerate(story_items):
+            # `break_after: avoid` means KEEP WITH NEXT. Deciding it needs the
+            # next flowable, which only this loop can see — emit_flow is called
+            # per item and for container children, and has no lookahead.
+            #
+            # The classic case is the widow heading: a heading that fits at the
+            # foot while its paragraph does not. Measure the pair; if they do not
+            # fit together in what is left, start both on the next page.
+            successor = story_items[index + 1] if index + 1 < len(story_items) else None
+            if (successor is not None and not measuring and pg.cy > pg.top
+                    and break_policy(fl, "break_after") == "avoid"):
+                if pg.cy + measure_flow([fl, successor]) > pg.bottom:
+                    newpage()
             emit_flow(fl)
-        flush()
-        return pages or [p.document(w, h, "", background=page_bg)]
+        paint_end_notes()
+        # `finish` closes the last leaf's anchors, draws its column rules and
+        # flushes it — the three things the tail of this function used to do by
+        # hand, and the three a caller could forget.
+        return pg.finish() or [p.document(w, h, "", background=page_bg)]
 
 
 # --------------------------------------------------------------------------- #

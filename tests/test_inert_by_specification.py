@@ -111,12 +111,11 @@ def test_raster_post_effects_do_not_change_the_vector_output() -> None:
     """`Page.post` is "Raster-stage post effects ... applied to the rasterized
     PNG only; vector output unaffected". Bloom, grain and humanize are inert in
     SVG BECAUSE THAT IS THE CONTRACT, not because they were forgotten."""
-    posted, r = _render(_doc(page_extra={
+    posted, _ = _render(_doc(page_extra={
         "post": {"bloom": {"radius": 8, "strength": 0.6, "threshold": 0.7},
                  "grain": {"amount": 0.2, "seed": 7, "monochrome": True}}}))
     plain, _ = _render(_doc())
-    stripped = posted.replace('<g data-semantic', '<g data-semantic')
-    assert stripped == plain
+    assert posted == plain
 
 
 def test_declaring_raster_post_effects_is_reported() -> None:

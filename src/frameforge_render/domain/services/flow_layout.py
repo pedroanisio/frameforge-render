@@ -35,6 +35,24 @@ from typing import Callable, Optional
 Measure = Callable[[str, float, float], Optional[float]]
 
 # Knuth–Plass demerit weights (line penalty, hyphen penalty, consecutive-hyphen).
+# INTERWORD ELASTICITY — TeX's fontdimen3/fontdimen4 convention, applied to the
+# MEASURED space advance of the actual face (so a mono space and a serif space
+# do not get the same latitude). A space opens more willingly than it closes,
+# which is why stretch > shrink.
+#
+# These lived as bare literals inside `_build_items`. Named here because they
+# are a typographic policy someone may legitimately want to argue with, and an
+# anonymous 0.6 in a function body cannot be argued with.
+SPACE_STRETCH_RATIO = 0.6
+SPACE_SHRINK_RATIO = 0.35
+
+# Knuth's adjustment-ratio threshold: a line may not be pulled further than its
+# own spaces can give (|r| <= 1). This was 3.0, which admitted lines stretched to
+# THREE times their declared stretchability — the model could not distinguish a
+# well-set line from a cavernous one, and chose a first line needing +28.41px of
+# stretch when a break needing +3.58px was legal and already measured.
+JUSTIFY_TOLERANCE = 1.0
+
 _LINE_PENALTY = 10.0
 _HYPHEN_PENALTY = 50.0
 _DOUBLE_HYPHEN = 3000.0
@@ -70,6 +88,12 @@ class LaidLine:
 class LaidParagraph:
     lines: tuple[LaidLine, ...] = ()
     space_after: float = 0.0
+    #: True when no breaking existed within `JUSTIFY_TOLERANCE` and the
+    #: last-resort infinite-tolerance pass was used instead. Those lines can be
+    #: stretched arbitrarily far past what their spaces can give, so the result
+    #: is set but not well set. TeX reports this as an underfull hbox; silence
+    #: is not an option, because the output looks deliberate.
+    relaxed: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -154,7 +178,9 @@ def _syllables(word: str, hyph) -> list[str]:
 # An item is a tuple: ("box", w, text) | ("glue", w, stretch, shrink) |
 #                     ("pen", w, cost, flagged)
 def _build_items(text: str, mw: Callable[[str], float], space_w: float):
-    stretch, shrink, hyph_w = space_w * 0.6, space_w * 0.35, mw("-")
+    stretch = space_w * SPACE_STRETCH_RATIO
+    shrink = space_w * SPACE_SHRINK_RATIO
+    hyph_w = mw("-")
     hyph = _hyphenator()
     items: list[tuple] = []
     first = True
@@ -332,6 +358,52 @@ def slice_runs(runs, start: int, end: int):
     return out
 
 
+def line_offsets(source: str, lines) -> Optional[list[tuple[int, int]]]:
+    """Locate each wrapped line back in ``source`` as a ``(start, end)`` slice.
+
+    THE OTHER HALF OF ``slice_runs``. Knuth–Plass hands back offsets with every
+    line, so span-aware justification could always re-apply inline runs. The
+    greedy wrapper (``TextFitter.wrap_words``) hands back bare strings, so the
+    ragged path could not — which is why inline emphasis survived justification
+    and vanished the moment a paragraph merely wrapped.
+
+    Recovering the offsets rather than changing the wrapper is deliberate: the
+    wrapper decides where lines break, and that decision is pinned by every
+    golden in the corpus. This function reads that decision; it never revises it.
+
+    The mapping is done by CONSUMING TOKENS IN ORDER, not by searching. A search
+    (``source.find(line)``) maps the second "the" of a repeated word onto the
+    first and silently paints the emphasis onto the wrong one. Walking forward
+    cannot: each token is matched at the position the previous token left.
+
+    Returns ``None`` — never a guess — when the lines do not reconcile with the
+    source: an ellipsized line, a case transform applied after wrapping, a
+    caller passing the wrong text. A wrong offset is worse than no offset,
+    because it paints a real style onto the wrong words while looking correct.
+    """
+    if not isinstance(source, str):
+        return None
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    for line in lines:
+        tokens = str(line).split()
+        if not tokens:                       # a blank line consumes nothing
+            spans.append((pos, pos))
+            continue
+        while pos < len(source) and source[pos].isspace():
+            pos += 1
+        start = pos
+        for i, token in enumerate(tokens):
+            if i:
+                while pos < len(source) and source[pos].isspace():
+                    pos += 1
+            if not source.startswith(token, pos):
+                return None                  # the line is not this source's text
+            pos += len(token)
+        spans.append((start, pos))
+    return spans
+
+
 # --------------------------------------------------------------------------- #
 #  Paragraph layout                                                            #
 # --------------------------------------------------------------------------- #
@@ -358,10 +430,16 @@ def layout_paragraph(text: str, *, size: float, avg: float, lh: float,
     tf, tr = width - first_line_indent, width
 
     line_texts: Optional[list[tuple[str, int, int]]] = None
+    relaxed = False
     if align == "justify":
         items = _build_items(text, mw, space_w)
-        line_texts = (_linebreak(items, tf, tr, tolerance=3.0)
-                      or _linebreak(items, tf, tr, tolerance=_INF))
+        line_texts = _linebreak(items, tf, tr, tolerance=JUSTIFY_TOLERANCE)
+        if line_texts is None:
+            # No breaking exists in which every line stays within its own
+            # stretchability — the measure is too narrow for this copy. Set it
+            # anyway (a paragraph must render), but record that we did.
+            relaxed = True
+            line_texts = _linebreak(items, tf, tr, tolerance=_INF)
     if line_texts is None:
         line_texts = _greedy_lines(text, mw, space_w, width, first_line_indent)
 
@@ -377,7 +455,7 @@ def layout_paragraph(text: str, *, size: float, avg: float, lh: float,
         do_justify = (align == "justify" and i != last and bool(txt)
                       and (" " in txt.strip()) and mw(txt) >= 0.5 * w_i)
         out.append(LaidLine(txt, ind, advance, w_i, do_justify, start, end))
-    return LaidParagraph(tuple(out), space_after)
+    return LaidParagraph(tuple(out), space_after, relaxed)
 
 
 __all__ = [
@@ -386,5 +464,6 @@ __all__ = [
     "Measure",
     "content_box",
     "layout_paragraph",
+    "line_offsets",
     "slice_runs",
 ]

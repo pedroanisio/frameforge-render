@@ -34,8 +34,8 @@ from __future__ import annotations
 
 import re
 import sys
-from xml.sax.saxutils import unescape
 from pathlib import Path
+from xml.sax.saxutils import unescape
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "tooling"))

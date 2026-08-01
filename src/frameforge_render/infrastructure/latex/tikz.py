@@ -1397,7 +1397,14 @@ class FigureTikz:
         if not isinstance(fill, dict):
             return None
         kind = str(fill.get("kind"))
-        if kind in ("radial", "radial-gradient", "conic"):
+        if kind == "conic":
+            # pgf has no conic shading. This used to return a radial rect —
+            # concentric rings for an angular sweep, silently. A solid first
+            # stop is no more correct but it does not claim to be a gradient;
+            # `TikzPainter._gradient_shade` reports the same decline through the
+            # painter's warning sink, which this transpiler does not have.
+            return None
+        if kind in ("radial", "radial-gradient"):
             return self._radial_gradient_rect(fill, x, y, w, h)
         if kind not in ("linear", "linear-gradient"):
             return None

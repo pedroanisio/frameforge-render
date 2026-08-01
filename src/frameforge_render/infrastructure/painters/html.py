@@ -122,7 +122,7 @@ class HtmlPainter(SvgPainter):
         return f'<g{ident} class="{classes}">{inner}</g>'
 
     # ---- accessibility ----------------------------------------------------- #
-    def a11y_wrap(self, inner, obj):
+    def a11y_wrap(self, inner, obj, flow_to=None):
         """Authored semantics first, then the semantics the type implies.
 
         The SVG backend emits authored fields only. HTML additionally consumes
@@ -131,21 +131,37 @@ class HtmlPainter(SvgPainter):
         graphic, and a word-glyph icon gets a real name. An author who stated
         anything at all is never overridden.
         """
-        authored = SvgPainter.a11y_wrap(inner, obj)
-        if authored != inner:
-            return authored          # decorative / role / alt / actual_text won
+        authored = SvgPainter.a11y_wrap(inner, obj, flow_to=flow_to)
         if not inner or not isinstance(obj, dict):
             return inner
+        # "The author stated something" is a question about the OBJECT, not about
+        # whether the wrapper changed the string. Since the SVG painter began
+        # emitting an authored `id` for every object that has one, `authored !=
+        # inner` is also true for pure identity — and an id is not a semantic
+        # assertion. Testing the string here skipped derivation for every
+        # geometry that merely had an id, silently dropping the inferred
+        # `aria-hidden` that keeps bare connector lines out of the a11y tree.
+        if any(obj.get(k) for k in ("decorative", "role", "alt", "actual_text")):
+            return authored          # decorative / role / alt / actual_text won
 
         derived = derive_semantics(obj)
         if not derived:
-            return inner
+            return authored          # keep whatever id/flowto the SVG painter added
+
+        oid = obj.get("id")
+        id_attr = f' id="{esc(oid)}"' if isinstance(oid, str) and oid.strip() else ""
         if derived.get("hidden"):
-            return f'<g aria-hidden="true">{inner}</g>'
+            # Hidden means absent from the accessibility tree, so it can neither
+            # be flowed to nor flow onward — the same rule the SVG painter
+            # applies to an authored `decorative`.
+            return f'<g{id_attr} aria-hidden="true">{inner}</g>'
+        flow = (f' aria-flowto="{esc(flow_to)}"'
+                if isinstance(flow_to, str) and flow_to.strip() else "")
         label = derived.get("label")
         label_attr = f' aria-label="{esc(label)}"' if label else ""
         title = f"<title>{esc(label)}</title>" if label else ""
-        return f'<g role="{esc(derived["role"])}"{label_attr}>{title}{inner}</g>'
+        return (f'<g{id_attr} role="{esc(derived["role"])}"{label_attr}{flow}>'
+                f'{title}{inner}</g>')
 
     # ---- typography seam --------------------------------------------------- #
     def _text_class_attr(self, st):

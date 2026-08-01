@@ -47,7 +47,16 @@ class TikzPainter:
     #: per dropped effect instead of losing it silently (#44 / #53).
     supports_filters = False
 
-    def __init__(self, color_resolver=None, font_macro=None):
+    #: pgf has no conic shading, and unlike SVG this backend cannot synthesise
+    #: one it can verify: there is no test or fixture exercising TikZ output in
+    #: this repository, and a wedge fan emitted into a coordinate space whose
+    #: y-axis convention nobody has checked is precisely the well-formed,
+    #: non-crashing, never-looked-at output the corpus exists to prevent. So a
+    #: conic is DECLINED here (solid first-stop fallback) and reported, rather
+    #: than substituted with a radial that is a different function of position.
+    supports_conic = False
+
+    def __init__(self, color_resolver=None, font_macro=None, warn=None):
         # Threaded context for the two methods that need more than geometry:
         # `color_resolver` resolves gradient stop colours; `font_macro` maps a
         # resolved font family to its LaTeX `\newfontfamily` macro (the document
@@ -55,10 +64,20 @@ class TikzPainter:
         # this backend (3b-5c); without them gradients/fonts degrade gracefully.
         self._color = color_resolver
         self._font_macro = font_macro
+        # Optional structured-warning sink, same contract as SvgPainter's: a
+        # bare painter stays silent, a driven one reports what it dropped.
+        self._warn = warn
         self._clips: dict[str, str] = {}     # clip id -> TikZ geometry
 
+    def _note_warning(self, kind, message, **details):
+        if self._warn is not None:
+            self._warn(kind, message, **details)
+
     # ---- per-page backend state ------------------------------------------- #
-    def new_page(self):
+    def new_page(self, size=None):
+        # `size` is accepted for the port's sake and unused: TikZ shades are
+        # emitted in page coordinates at draw time, so this backend never has
+        # to size a page-covering paint server ahead of knowing the page.
         self._clips = {}
 
     # ---- neutral value-object formatters (the TikZ side of the seam) ------ #
@@ -123,9 +142,10 @@ class TikzPainter:
         return ""
 
     @staticmethod
-    def a11y_wrap(inner, obj):
+    def a11y_wrap(inner, obj, flow_to=None):
         """SVG wraps objects in an accessibility `<g role/aria-*>`; TikZ/PDF carries
-        no such per-object structure here, so this is a passthrough."""
+        no such per-object structure here, so this is a passthrough — including
+        `flow_to`, the reading-order successor, which has no TeX expression."""
         return inner
 
     @staticmethod
@@ -194,11 +214,12 @@ class TikzPainter:
                 f"({fnum(x + w / 2)},{fnum(y + h / 2)}) {{{ltx_escape(title)}}};\n")
 
     # ---- gradients (the painter's gradient handle is the GradientPaint VO) - #
-    def gradient(self, g):
+    def gradient(self, g, box=None):
         """Return this backend's gradient handle: the neutral `GradientPaint` value
         object. Unlike SVG (which registers a `<defs>` entry and returns a url),
         TikZ gradients are shape-coupled, so the spec is carried to the primitive
-        and rendered inline as `\\shade` there."""
+        and rendered inline as `\\shade` there — which is also why `box` is
+        accepted and ignored: the geometry is known at draw time here."""
         return GradientPaint(g)
 
     def _gradient_stops(self, spec):
@@ -235,9 +256,20 @@ class TikzPainter:
         stops = self._gradient_stops(spec)
         if stops is None:
             return None
-        if kind in ("radial", "radial-gradient", "conic"):
+        if kind == "conic":
+            # Declining, out loud. This used to fall through to the radial
+            # branch, which drew concentric rings for an angular sweep with
+            # nothing said about it — the SVG backend at least warned.
+            self._note_warning(
+                "gradient_conic_unsupported",
+                "pgf has no conic shading; this backend paints the first stop "
+                "as a solid instead of substituting a radial gradient, which is "
+                "a different function of position. Render via SVG for the sweep.",
+                stops=len(stops))
+            return None
+        if kind in ("radial", "radial-gradient"):
             radius = spec.get("radius")
-            user_at = _user_grad_point(spec.get("at")) if kind != "conic" else None
+            user_at = _user_grad_point(spec.get("at"))
             if (user_at is not None and isinstance(radius, (int, float))
                     and not isinstance(radius, bool) and radius > 0):
                 # A1 user-space radial: page coordinates map 1:1 (exact, circular).
@@ -585,10 +617,19 @@ class TikzPainter:
             f"\\node[{opt_str}] at ({fnum(tx)},{fnum(base_y + i * line_dy)}) {{{ltx_escape(ln)}}};\n"
             for i, ln in enumerate(lines))
 
-    def text_runs(self, base_y, anchor, tx, base_st, size, runs, text_len=None, baseline=None):
+    def text_runs(self, base_y, anchor, tx, base_st, size, runs, text_len=None,
+                  baseline=None, word_gap=None):
         """A single baseline of inline styled runs (rich `text.spans`) as one node
         whose body concatenates per-run font/colour groups. Structurally
-        implemented; inline-flow fidelity pending LaTeX-engine validation."""
+        implemented; inline-flow fidelity pending LaTeX-engine validation.
+
+        `word_gap` is accepted and NOT applied. The builder passes it for a
+        justified span line — the extra width to distribute across word gaps —
+        and this backend does not yet open gaps, so such a line sets ragged here
+        while SVG sets flush. Accepting it is not cosmetic: the parameter was
+        added to the SVG painter and the builder without reaching the port or
+        this implementation, so every justified span line raised `TypeError`
+        through `--to pdf-tex` rather than rendering ragged."""
         va = self._base_anchor(anchor).replace("base", "mid") if baseline else self._base_anchor(anchor)
         opts = [f"anchor={va}", "inner sep=0pt", f"font={self._font(base_st)}"]
         body = []
@@ -600,19 +641,32 @@ class TikzPainter:
 
     # ---- document --------------------------------------------------------- #
     def document(self, w, h, body, lang=None, title=None, desc=None,
-                 background=None):
+                 background=None, navigation=None):
         """Assemble a page's TikZ picture (the LaTeX preamble/scaffold is the
         `latex/` transpiler's job, not the painter's). `lang`/`title`/`desc` are
         SVG-root a11y attributes with no TikZ equivalent — ignored. `background`
         paints an authored page fill behind the content; absent, the page keeps
-        the surrounding LaTeX paper (this painter never injected white)."""
+        the surrounding LaTeX paper (this painter never injected white).
+
+        `navigation` has no TikZ element either, but unlike the a11y attributes
+        it is CONTENT the document declared, so it is carried as a comment block
+        rather than dropped: greppable, diffable, and present in the artifact for
+        a downstream pass to act on. A backend that silently discarded it would
+        be reproducing the defect the field was fixed for."""
+        nav = ""
+        if navigation:
+            nav = "".join(
+                "% ff:link " + " ".join(f"{name}={value}"
+                                        for name, value in link.items()) + "\n"
+                for link in navigation)
         bg = ""
         if background:
             opts = self._fill_opts(background)
             if opts:
                 bg = (f"\\path[{','.join(opts)}] "
                       f"(0,0) rectangle ({fnum(w)},{fnum(h)});\n")
-        return ("\\noindent\\begin{tikzpicture}[x=1pt,y=-1pt]\n"
+        return (f"{nav}"
+                "\\noindent\\begin{tikzpicture}[x=1pt,y=-1pt]\n"
                 f"\\path[use as bounding box] (0,0) rectangle ({fnum(w)},{fnum(h)});\n"
                 f"{bg}{body}"
                 "\\end{tikzpicture}\n")
