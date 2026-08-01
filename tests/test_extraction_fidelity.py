@@ -16,7 +16,7 @@ import pytest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "tooling"))
 
-import extract_render  # noqa: E402
+import extract_render
 
 REPO = Path(os.environ.get("FRAMEFORGE_REPO", HERE.parent / "frameforge"))
 SRC_ROOT = REPO / extract_render.SRC_REL
@@ -73,7 +73,7 @@ def test_the_package_never_imports_the_family() -> None:
         text = path.read_text(encoding="utf-8")
         for line in text.splitlines():
             stripped = line.strip()
-            if not (stripped.startswith("import ") or stripped.startswith("from ")):
+            if not stripped.startswith(("import ", "from ")):
                 continue
             if any(token in stripped for token in forbidden):
                 offenders.append(f"{path.relative_to(HERE)}: {stripped}")

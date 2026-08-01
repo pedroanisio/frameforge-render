@@ -47,13 +47,20 @@ def test_svg_is_byte_identical_to_the_monorepo_engine(fixture: Path) -> None:
     from frameforge_render.application.normalize import normalize_doc
     from frameforge_render.application.renderer import Renderer
 
-    doc = _load(fixture)
-
-    want_doc = upstream_norm.normalize_doc(doc)
+    want_doc = upstream_norm.normalize_doc(_load(fixture))
     got_doc = normalize_doc(_load(fixture))
 
-    want = upstream_rend.Renderer(want_doc, base_dir=str(REPO)).render_pages()
-    got = Renderer(got_doc, base_dir=str(REPO)).render_pages()
+    # Mirror `frameforge.conform.render_page_svgs`: one Renderer, `render_page`
+    # per page, results extended — a page can emit more than one SVG.
+    def pages(renderer, doc) -> list[str]:
+        out: list[str] = []
+        for page in doc.get("pages", []):
+            if isinstance(page, dict):
+                out.extend(renderer.render_page(page))
+        return out
+
+    want = pages(upstream_rend.Renderer(want_doc, str(REPO)), want_doc)
+    got = pages(Renderer(got_doc, str(REPO)), got_doc)
 
     assert len(got) == len(want)
     for i, (a, b) in enumerate(zip(got, want)):
@@ -67,19 +74,27 @@ def test_the_extracted_engine_renders_without_the_monorepo_on_the_path() -> None
 
     doc = {
         "dsl": "FrameForge",
-        "version": "2.8.2",
+        "version": "2.2.0",
+        "profile": "diagram",
+        "title": "smoke",
         "pages": [{
+            "mode": "page",
             "id": "p1",
-            "canvas": {"width": 200, "height": 100},
-            "objects": [
-                {"id": "r", "type": "rect", "box": [10, 10, 80, 40],
-                 "style": {"fill": "#3b6ea5"}},
-                {"id": "t", "type": "text", "box": [10, 60, 180, 30],
-                 "text": "parity", "style": {"font_size": 12}},
-            ],
+            "canvas": {"size": [200, 100], "units": "px"},
+            "rendering": {"coordinate_mode": "absolute"},
+            "layers": [{
+                "id": "main",
+                "z": 0,
+                "objects": [
+                    {"type": "rect", "box": [10, 10, 80, 40], "fill": "#3b6ea5"},
+                    {"type": "text", "box": [10, 60, 180, 30], "text": "parity"},
+                ],
+            }],
         }],
     }
-    pages = Renderer(normalize_doc(doc)).render_pages()
-    assert len(pages) == 1
-    assert "<svg" in pages[0]
-    assert "parity" in pages[0]
+    solved = normalize_doc(doc)
+    renderer = Renderer(solved, ".")
+    svgs = [s for page in solved["pages"] for s in renderer.render_page(page)]
+    assert len(svgs) == 1
+    assert "<svg" in svgs[0]
+    assert "parity" in svgs[0]
