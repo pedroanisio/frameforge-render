@@ -1,0 +1,98 @@
+dsl: FrameForge
+version: 2.2.0
+title: Flow — keep_together retreats to the next page
+description: >-
+  Pins the flow paginator's keep_together branch: a block that does not fit the
+  remaining column starts on the next page rather than splitting. Reaches
+  renderer._render_flow_pages -> emit_flow -> measure_flow, the trial-layout
+  pass whose telemetry is suppressed. Two pages by construction; a regression
+  that splits the block collapses it to one.
+lang: en
+
+defs:
+  # B1 — closed palette. Ground, ink, two greys off the ink's scale, one accent.
+  tokens:
+    colors:
+      ground: '#fdfcfa'      # warm paper
+      ink: '#1c2733'         # near-black, never #000
+      quiet: '#5a6672'       # second rank
+      rule: '#d8d2c8'        # hairlines
+      accent: '#8c2f1f'      # one hue, one duty: structure
+    # B2 — smallest step = 600/60 = 10; ratio 1.25. Warn floor is 600/70 = 8.6.
+    # Body sits one step up at 12.5 so the 465-unit column holds ~71 characters.
+    text_styles:
+      caption:
+        font: serif
+        size: 10
+        color: quiet
+        lh: 1.4
+      body:
+        font: serif
+        size: 12.5
+        color: ink
+        lh: 1.45
+      h2:
+        font: serif
+        size: 15.6
+        color: accent
+        weight: 600
+      h1:
+        font: serif
+        size: 19.5
+        color: ink
+        weight: 600
+
+  masters:
+    text-page:
+      # B6 — Johnston's canon at unit = 600/20 = 30:
+      # inner 1.5 -> 45, top 2 -> 60, outer 3 -> 90, foot 4 -> 120.
+      margin: [60, 90, 120, 45]
+
+pages:
+  - mode: flow
+    id: keep-together
+    master: text-page
+    canvas:
+      size: [600, 400]
+      units: px
+    story:
+      - type: heading
+        level: 1
+        text: The retreat
+        style: h1
+
+      # D4 — these paragraphs fill the first column to within a block's height
+      # of the foot, which is the precondition the keep_together branch needs.
+      - type: paragraph
+        style: body
+        text: >-
+          A block marked keep_together is atomic by intent. When the paginator
+          reaches one it measures the whole block against the space still open
+          in the column, and if the block will not fit it declines to start it
+          here at all.
+      - type: paragraph
+        style: body
+        text: >-
+          The measurement is a trial layout. It runs the same emit path as the
+          real pass, against a saved copy of the cursor, and its telemetry is
+          discarded afterwards so a block is never counted twice in the
+          diagnostics.
+
+      - type: keep_together
+        style: body
+        padding: 12
+        children:
+          - type: heading
+            level: 2
+            text: An indivisible aside
+            style: h2
+          - type: paragraph
+            style: body
+            text: >-
+              This block is taller than the space left below the paragraphs
+              above it, so the paginator retreats and opens page two before
+              emitting it. Splitting it here would be the regression.
+
+      - type: paragraph
+        style: caption
+        text: Set to the canon; the column runs about seventy characters.

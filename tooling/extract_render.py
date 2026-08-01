@@ -190,7 +190,20 @@ def main(argv: list[str] | None = None) -> int:
 
     src_root = args.repo / SRC_REL
     if not src_root.is_dir():
-        print(f"error: no rendering subtree at {src_root}", file=sys.stderr)
+        # THE CUTOVER COMPLETED. The monorepo deleted `src/frameforge/rendering`
+        # on 2026-08-01, so there is no upstream left to be a function of:
+        # `src/frameforge_render/` stopped being derived and became the source of
+        # truth. That is the intended end state, not a broken checkout, so
+        # `--check` reports it and passes rather than failing `make check`.
+        # A write run still errors — you cannot extract from nothing.
+        if args.check:
+            print(f"upstream removed ({src_root} does not exist) — the cutover "
+                  f"is complete and src/frameforge_render is now authoritative; "
+                  f"nothing to re-derive")
+            return 0
+        print(f"error: no rendering subtree at {src_root} — the cutover is "
+              f"complete; this tree is the source of truth and must be edited "
+              f"directly, not re-extracted", file=sys.stderr)
         return 2
 
     tree = build(src_root)

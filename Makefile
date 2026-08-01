@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: help sync extract extract-check test lint check build clean
+.PHONY: help sync test lint check golden golden-status build clean extract
 
 help:  ## show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -8,19 +8,27 @@ help:  ## show this help
 sync:  ## install the dev environment
 	$(UV) sync --all-extras
 
-extract:  ## re-derive src/frameforge_render from the frameforge monorepo
-	$(UV) run python tooling/extract_render.py
-
-extract-check:  ## GATE: fail if the committed tree drifted from upstream
-	$(UV) run python tooling/extract_render.py --check
-
-test:  ## run the render + extraction-fidelity suites
+test:  ## run the whole suite (golden corpus + legibility + invariants)
 	$(UV) run pytest
 
-lint:  ## ruff (src/ is vendored and excluded; fix upstream and re-extract)
+lint:  ## ruff over the code this repo authors
 	$(UV) run ruff check tooling tests
 
-check: extract-check lint test  ## every local gate
+check: lint test  ## every local gate
+
+golden-status:  ## what the golden corpus covers, and what it does not yet
+	$(UV) run python tooling/bless_golden.py --status
+
+golden:  ## re-record EVERY golden — only after an INTENDED pixel change
+	$(UV) run python tooling/bless_golden.py --rebless-all
+
+# Add one fixture to the golden corpus:
+#   make golden-add FIXTURE=../frameforge/tests/fixtures/table-rows.fg.yaml
+golden-add:  ## add a fixture to the golden corpus (FIXTURE=path/to/x.fg.yaml)
+	$(UV) run python tooling/bless_golden.py --add $(FIXTURE)
+
+extract:  ## HISTORICAL: re-import from a monorepo checkout (see docs/migration-source-of-truth.md)
+	$(UV) run python tooling/extract_render.py
 
 build:  ## build the wheel + sdist
 	$(UV) build

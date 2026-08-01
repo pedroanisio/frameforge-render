@@ -31,7 +31,10 @@ import re
 from collections import Counter
 from typing import Any
 
-from frameforge_render.domain.services.legibility import assess_pages
+from frameforge_render.domain.services.legibility import (
+    assess_pages,
+    contrast_coverage,
+)
 
 # --------------------------------------------------------------------------- #
 #  SVG token census (the drift-proof visual sink)                             #
@@ -313,6 +316,7 @@ def audit_document(doc: dict, svg_pages: list[str],
     """
     svg = _audit_svg(svg_pages)
     legibility = [s.to_dict() for s in assess_pages(svg_pages)]
+    coverage = contrast_coverage(svg_pages)
     overlaps = list(collisions or [])
     paint_signals = list(paint or [])
     return {
@@ -322,9 +326,13 @@ def audit_document(doc: dict, svg_pages: list[str],
         "svg": svg,
         "model": _audit_model(doc),
         "legibility": legibility,
+        # The contrast gate never guesses a backdrop, so a clean `legibility`
+        # is only as strong as the share of type it could resolve one for.
+        "legibility_coverage": coverage,
         "collisions": overlaps,
         "paint": paint_signals,
         "health": (_health(svg) + _legibility_flags(legibility)
+                   + _coverage_flags(coverage)
                    + _collision_flags(overlaps) + _paint_flags(paint_signals)),
     }
 
@@ -385,6 +393,33 @@ def _legibility_flags(legibility: list[dict[str, Any]]) -> list[dict[str, str]]:
                         f" — e.g. {signal.get('detail', '')!r}"),
         })
     return flags
+
+
+#: Below this share of verified contrast subjects, a clean `legibility` result
+#: is not strong enough to read as an accessibility pass.
+COVERAGE_FLOOR = 0.90
+
+
+def _coverage_flags(coverage: dict[str, Any]) -> list[dict[str, str]]:
+    """Warn when the contrast verdict rests on too little of the page.
+
+    "No contrast failures" over a page where a third of the type sits on a
+    gradient is not a pass — it is an unfinished check. Vacuous coverage (a page
+    with no text) is 1.0 and never flags.
+    """
+    fraction = float(coverage.get("fraction", 1.0))
+    if fraction >= COVERAGE_FLOOR:
+        return []
+    unverified = int(coverage.get("unverified", 0))
+    subjects = int(coverage.get("subjects", 0))
+    return [{
+        "level": "warn",
+        "code": "contrast-coverage-low",
+        "message": (f"only {fraction:.0%} of type had a resolvable backdrop "
+                    f"({unverified}/{subjects} unverified) — the contrast "
+                    f"verdict does not cover this page; verify by eye or "
+                    f"against the raster"),
+    }]
 
 
 def _paint_flags(paint: list[dict[str, Any]]) -> list[dict[str, str]]:

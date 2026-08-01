@@ -7,7 +7,7 @@ name = "frameforge-render"
 # 1.0.0 because the engine is not new: it is the monorepo's `frameforge.rendering`
 # bounded context, extracted unchanged, already carrying the b1 golden oracle.
 # Semver applies from here — a change that moves rendered pixels is a 2.0.0.
-version = "1.0.0"
+version = "1.1.0"
 description = "The FrameForge v2 render engine — solve a document into SVG, HTML, or TikZ/PDF"
 readme = "README.md"
 requires-python = ">=3.10"

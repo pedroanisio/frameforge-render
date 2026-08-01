@@ -48,7 +48,12 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Optional
 
-__all__ = ["LegibilityPolicy", "LegibilitySignal", "assess_pages"]
+__all__ = [
+    "LegibilityPolicy",
+    "LegibilitySignal",
+    "assess_pages",
+    "contrast_coverage",
+]
 
 
 # --------------------------------------------------------------------------- #
@@ -86,8 +91,21 @@ class LegibilityPolicy:
     bold_weight: int = 700
     #: warn above this many characters per line (multi-line text only)
     max_measure_ch: float = 100.0
-    #: warn below this many characters per line (multi-line text only)
+    #: warn below this many characters per line (prose-like runs only)
     min_measure_ch: float = 25.0
+    #: MEASURE IS A PROSE RULE. Bringhurst's band describes *continuous copy*;
+    #: a speech balloon, a calendar cell or a two-line callout set to a few
+    #: short lines is correct by design, and reporting it as "too short" is
+    #: noise. A run must clear BOTH of these to be judged as running prose.
+    #: (`measure-too-long` is deliberately NOT gated: a line too long to track
+    #: is a defect whether or not the run is continuous copy.)
+    #:
+    #: 120 characters is ~2.7x Bringhurst's 45-character working minimum: enough
+    #: text that the run reads as a paragraph rather than a label. Measured over
+    #: the committed corpus this keeps every starved prose column and drops the
+    #: comic balloons and calendar cells that were the rule's only other hits.
+    prose_min_lines: int = 3
+    prose_min_chars: int = 120
     #: warn below this baseline-to-baseline distance, in ems
     min_leading_em: float = 1.15
     #: SVG canvas unit -> PostScript point, on the CairoSVG dpi=96 export path
@@ -117,6 +135,10 @@ class LegibilitySignal:
       * ``detail``    — a short head of an offending run, for locating it.
       * ``basis``     — how the number was arrived at, including the physical
         equivalent where one is defensible.
+      * ``total``     — the denominator ``count`` was measured against, when one
+        exists (``None`` otherwise). ``contrast-unverified`` sets it to every
+        contrast subject on the page, so a consumer can state coverage as
+        ``1 - count/total`` without parsing prose out of ``basis``.
     """
 
     page: Optional[int]
@@ -128,6 +150,9 @@ class LegibilitySignal:
     count: int = 1
     detail: str = ""
     basis: str = ""
+    # Additive since 1.1.0. Appended last so existing positional construction
+    # keeps its meaning, and `from_dict` tolerates payloads written before it.
+    total: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
         """The JSON-safe wire form used in ``diagnostics["legibility"]``."""
@@ -141,6 +166,7 @@ class LegibilitySignal:
             "count": int(self.count),
             "detail": self.detail,
             "basis": self.basis,
+            "total": None if self.total is None else int(self.total),
         }
 
     @classmethod
@@ -156,6 +182,7 @@ class LegibilitySignal:
             count=int(data.get("count", 1)),
             detail=str(data.get("detail", "")),
             basis=str(data.get("basis", "")),
+            total=(None if data.get("total") is None else int(data["total"])),
         )
 
 
@@ -209,25 +236,122 @@ def _unescape(text: str) -> str:
     return text
 
 
-def _rgb(color: Optional[str]) -> Optional[tuple[int, int, int]]:
-    """``#rgb`` / ``#rrggbb`` / ``#rrggbbaa`` / basic keyword -> RGB, else None.
+#: ``rgb(...)`` / ``rgba(...)`` / ``hsl(...)`` / ``hsla(...)``, in either the
+#: comma form or the modern space+slash form.
+_FUNC = re.compile(r"^(rgba?|hsla?)\(([^)]*)\)$")
 
-    ``None`` means *unresolved*, and every caller must treat it as unknown
-    rather than substituting a default (PALS's Law)."""
+
+def _clamp(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def _channel(token: str) -> Optional[float]:
+    """One 0-255 colour channel from ``20`` or ``7.8%``, clamped. None if junk."""
+    token = token.strip()
+    if not token:
+        return None
+    try:
+        if token.endswith("%"):
+            return _clamp(float(token[:-1]) * 255.0 / 100.0, 0.0, 255.0)
+        return _clamp(float(token), 0.0, 255.0)
+    except ValueError:
+        return None
+
+
+def _alpha(token: str) -> Optional[float]:
+    """An alpha from ``0.55`` or ``55%``, clamped to 0-1. None if junk."""
+    token = token.strip()
+    if not token:
+        return None
+    try:
+        if token.endswith("%"):
+            return _clamp(float(token[:-1]) / 100.0, 0.0, 1.0)
+        return _clamp(float(token), 0.0, 1.0)
+    except ValueError:
+        return None
+
+
+def _hsl_to_rgb(h: float, s: float, lightness: float) -> tuple[int, int, int]:
+    """CSS Color 3 HSL -> RGB. ``h`` in degrees, ``s``/``lightness`` in 0-1."""
+    hue = (h % 360.0) / 360.0
+    if s == 0.0:
+        level = round(lightness * 255)
+        return level, level, level
+    q = (lightness * (1 + s) if lightness < 0.5
+         else lightness + s - lightness * s)
+    p = 2 * lightness - q
+
+    def component(t: float) -> int:
+        t %= 1.0
+        if t < 1 / 6:
+            value = p + (q - p) * 6 * t
+        elif t < 1 / 2:
+            value = q
+        elif t < 2 / 3:
+            value = p + (q - p) * (2 / 3 - t) * 6
+        else:
+            value = p
+        return round(_clamp(value, 0.0, 1.0) * 255)
+
+    return component(hue + 1 / 3), component(hue), component(hue - 1 / 3)
+
+
+def _rgba(color: Optional[str]) -> Optional[tuple[tuple[int, int, int], float]]:
+    """A colour as ``((r, g, b), alpha)``, or None when it does not resolve.
+
+    Accepts ``#rgb`` / ``#rgba`` / ``#rrggbb`` / ``#rrggbbaa``, the basic CSS
+    keywords, and the ``rgb()``/``rgba()``/``hsl()``/``hsla()`` functional forms
+    the renderer actually emits. Anything else is *unresolved* — and every
+    caller must treat that as unknown rather than substituting a default
+    (PALS's Law).
+    """
     if not color:
         return None
-    value = color.strip().lower()
+    value = str(color).strip().lower()
     value = _KEYWORDS.get(value, value)
-    if not value.startswith("#"):
+
+    if value.startswith("#"):
+        digits = value[1:]
+        if len(digits) in (3, 4):
+            digits = "".join(c * 2 for c in digits)
+        if len(digits) not in (6, 8) or any(c not in "0123456789abcdef"
+                                            for c in digits):
+            return None
+        rgb = (int(digits[0:2], 16), int(digits[2:4], 16), int(digits[4:6], 16))
+        alpha = int(digits[6:8], 16) / 255.0 if len(digits) == 8 else 1.0
+        return rgb, alpha
+
+    match = _FUNC.match(value)
+    if match is None:
         return None
-    digits = value[1:]
-    if len(digits) == 3:
-        digits = "".join(c * 2 for c in digits)
-    if len(digits) == 8:  # #rrggbbaa — alpha handled via opacity compositing
-        digits = digits[:6]
-    if len(digits) != 6 or any(c not in "0123456789abcdef" for c in digits):
+    name, body = match.group(1), match.group(2)
+    parts = [p for p in body.replace(",", " ").replace("/", " ").split() if p]
+    if len(parts) not in (3, 4):
         return None
-    return int(digits[0:2], 16), int(digits[2:4], 16), int(digits[4:6], 16)
+    alpha = 1.0 if len(parts) == 3 else _alpha(parts[3])
+    if alpha is None:
+        return None
+
+    if name.startswith("rgb"):
+        channels = [_channel(p) for p in parts[:3]]
+        if any(c is None for c in channels):
+            return None
+        return (round(channels[0]), round(channels[1]), round(channels[2])), alpha  # type: ignore[arg-type]
+
+    try:
+        hue = float(parts[0].removesuffix("deg"))
+    except ValueError:
+        return None
+    saturation, lightness = _alpha(parts[1]), _alpha(parts[2])
+    if saturation is None or lightness is None:
+        return None
+    return _hsl_to_rgb(hue, saturation, lightness), alpha
+
+
+def _rgb(color: Optional[str]) -> Optional[tuple[int, int, int]]:
+    """The RGB of a colour, ignoring its alpha. None means *unresolved*."""
+    resolved = _rgba(color)
+    return None if resolved is None else resolved[0]
 
 
 def _luminance(rgb: tuple[int, int, int]) -> float:
@@ -266,6 +390,12 @@ class _Rect:
     h: float
     rgb: Optional[tuple[int, int, int]]
     resolved: bool
+    #: Does this rect put ANY ink on the page? A `fill="none"` frame does not,
+    #: so it cannot hide what is under it; a gradient ground does, so it must
+    #: stop the backdrop search even though the pass cannot name its colour.
+    #: This distinction is the whole difference between an honest "unverified"
+    #: and a silently suppressed contrast failure.
+    paints: bool = True
 
     def contains(self, x: float, y: float) -> bool:
         return self.x <= x <= self.x + self.w and self.y <= y <= self.y + self.h
@@ -306,6 +436,55 @@ class _Run:
     backdrops: tuple[_Rect, ...]
 
 
+#: Every function in an SVG ``transform`` list, as (name, arguments).
+_TRANSFORM_FN = re.compile(r"([A-Za-z]+)\s*\(([^)]*)\)")
+
+#: Container elements that open an inheritance (and transform) scope.
+_CONTAINERS = ("g", "svg", "a", "defs", "clippath", "mask", "pattern",
+               "lineargradient", "radialgradient", "symbol", "marker")
+
+
+def _translation_of(value: Optional[str]) -> Optional[tuple[float, float]]:
+    """The pure translation a ``transform`` describes, or None if it is not one.
+
+    A ``translate()`` moves geometry without touching colour or containment, so
+    the pass can apply it and keep scoring. Anything else — rotate, scale, skew,
+    or a ``matrix()`` this deliberately does not try to decompose — returns None
+    and the run is surrendered as unverified rather than scored at a guessed
+    coordinate (PALS's Law).
+    """
+    if not value:
+        return 0.0, 0.0
+    dx = dy = 0.0
+    seen = False
+    for match in _TRANSFORM_FN.finditer(value):
+        seen = True
+        if match.group(1).strip().lower() != "translate":
+            return None
+        numbers = [float(n) for n in _NUM.findall(match.group(2))]
+        if len(numbers) == 1:
+            dx += numbers[0]
+        elif len(numbers) == 2:
+            dx += numbers[0]
+            dy += numbers[1]
+        else:
+            return None
+    return (dx, dy) if seen else (0.0, 0.0)
+
+
+def _compose(current: Optional[tuple[float, float]],
+             transform: Optional[str]) -> Optional[tuple[float, float]]:
+    """Accumulate a child ``transform`` onto the translation already in scope.
+    None is absorbing: once something unresolvable applies, so does everything
+    nested inside it."""
+    if current is None:
+        return None
+    step = _translation_of(transform)
+    if step is None:
+        return None
+    return current[0] + step[0], current[1] + step[1]
+
+
 def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
     """Read a page SVG into (width, height, text runs), with each run carrying
     the rects painted before it (painter's order = document order)."""
@@ -313,7 +492,9 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
     rects: list[_Rect] = []
     runs: list[_Run] = []
     stack: list[dict[str, str]] = [{}]
-    transform_depth = 0
+    # The pure translation in scope, or None once an unresolvable transform
+    # applies. Pushed and popped in lockstep with `stack`.
+    offsets: list[Optional[tuple[float, float]]] = [(0.0, 0.0)]
     in_text: Optional[dict[str, Any]] = None
     pos = 0
 
@@ -349,12 +530,10 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
         pos = token.end()
 
         if closing:
-            if tag in ("g", "svg", "a", "defs", "clippath", "mask", "pattern",
-                       "lineargradient", "radialgradient", "symbol", "marker"):
-                if stack[-1].get("_transform"):
-                    transform_depth -= 1
+            if tag in _CONTAINERS:
                 if len(stack) > 1:
                     stack.pop()
+                    offsets.pop()
             elif tag == "text" and in_text is not None:
                 runs.append(_Run(
                     lines=tuple(in_text["lines"]),
@@ -381,18 +560,23 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
 
         if tag == "text":
             css = {k: v for k, v in inherited.items() if k in _INHERITED}
+            # The translation in scope is BAKED INTO the coordinates here, so
+            # every downstream containment test compares like with like.
+            offset = _compose(offsets[-1], props.get("transform"))
+            off_x, off_y = offset if offset is not None else (0.0, 0.0)
             in_text = {
                 "css": css,
                 "lines": [],
                 "extra": [],
-                "transformed": bool(transform_depth) or "transform" in props,
-                "open_span": {"x": _num(props.get("x"), 0.0) or 0.0,
-                              "y": _num(props.get("y"), 0.0) or 0.0,
+                "transformed": offset is None,
+                "off": (off_x, off_y),
+                "open_span": {"x": (_num(props.get("x"), 0.0) or 0.0) + off_x,
+                              "y": (_num(props.get("y"), 0.0) or 0.0) + off_y,
                               "dy": _num(props.get("dy")),
                               "continuation": False,
                               **_style_of(css)},
-                "y": _num(props.get("y"), 0.0) or 0.0,
-                "x": _num(props.get("x"), 0.0) or 0.0,
+                "y": (_num(props.get("y"), 0.0) or 0.0) + off_y,
+                "x": (_num(props.get("x"), 0.0) or 0.0) + off_x,
             }
         elif tag == "tspan" and in_text is not None:
             dy = _num(props.get("dy"))
@@ -402,23 +586,26 @@ def _parse_page(svg: str) -> tuple[float, float, list[_Run]]:
             continuation = not ({"x", "y", "dy"} & set(props))
             span_css = {**in_text["css"],
                         **{k: props[k] for k in _INHERITED if k in props}}
+            # An own x/y on the span is authored in the parent's coordinates,
+            # so it takes the run's offset; `dy` is relative and must not.
+            span_off_x, span_off_y = in_text["off"]
+            own_x = _num(props.get("x"))
+            own_y = _num(props.get("y"))
             in_text["open_span"] = {
-                "x": _num(props.get("x"), in_text["x"]) or 0.0,
-                "y": (base_y + dy) if dy is not None else _num(props.get("y"), base_y),
+                "x": (own_x + span_off_x) if own_x is not None else in_text["x"],
+                "y": ((base_y + dy) if dy is not None
+                      else (own_y + span_off_y) if own_y is not None else base_y),
                 "dy": dy,
                 "continuation": continuation,
                 **_style_of(span_css),
             }
         elif tag == "rect" and in_text is None:
-            rects.append(_rect_of(props, inherited, width, height, transform_depth))
+            rects.append(_rect_of(props, inherited, width, height,
+                                  _compose(offsets[-1], props.get("transform"))))
 
-        if tag in ("g", "svg", "a", "defs", "clippath", "mask", "pattern",
-                   "lineargradient", "radialgradient", "symbol", "marker") \
-                and not self_closing:
-            if "transform" in props:
-                inherited["_transform"] = "1"
-                transform_depth += 1
+        if tag in _CONTAINERS and not self_closing:
             stack.append(inherited)
+            offsets.append(_compose(offsets[-1], props.get("transform")))
 
     return width, height, runs
 
@@ -443,9 +630,16 @@ def _opacity(props: dict[str, str]) -> float:
 
 
 def _rect_of(props: dict[str, str], inherited: dict[str, str],
-             page_w: float, page_h: float, transform_depth: int) -> _Rect:
+             page_w: float, page_h: float, offset: Optional[tuple[float, float]],
+             ) -> _Rect:
     """A painted rect as a candidate backdrop. ``100%`` sizing (the renderer's
-    page-ground rect) resolves against the canvas."""
+    page-ground rect) resolves against the canvas.
+
+    ``offset`` is the accumulated pure translation in scope, or ``None`` when a
+    transform the pass cannot reduce to a translation applies — in which case
+    the rect's position is unknown, so it is treated as painting something
+    unresolvable rather than being placed at a guessed coordinate.
+    """
     def dim(key: str, full: float) -> float:
         raw = props.get(key, "0")
         if raw.strip().endswith("%"):
@@ -453,22 +647,26 @@ def _rect_of(props: dict[str, str], inherited: dict[str, str],
         return _num(raw, 0.0) or 0.0
 
     fill = props.get("fill", inherited.get("fill"))
-    rgb = _rgb(fill)
-    unpaintable = (
-        fill in (None, "none", "")
-        or (fill is not None and fill.strip().lower().startswith("url("))
-        or transform_depth > 0
-        or "transform" in props
-        or _opacity({**inherited, **props}) < 1.0
+    ink = _rgba(fill)
+
+    # Does it put ink down at all? `fill="none"`, an empty fill, and an absent
+    # fill on a rect the renderer stroked all paint NOTHING.
+    paints = fill not in (None, "none", "")
+
+    alpha = _opacity({**inherited, **props}) * (ink[1] if ink else 1.0)
+    resolved = (
+        paints
+        and ink is not None
+        and offset is not None
+        and alpha >= 1.0            # a scrim is not the colour beneath it
     )
+    dx, dy = offset if offset is not None else (0.0, 0.0)
     return _Rect(
-        x=dim("x", page_w), y=dim("y", page_h),
+        x=dim("x", page_w) + dx, y=dim("y", page_h) + dy,
         w=dim("width", page_w), h=dim("height", page_h),
-        rgb=None if unpaintable else rgb,
-        # a fill that exists but does not resolve to a colour still OCCLUDES:
-        # it must stop the search, or the pass would score against a ground
-        # that is not visible (a gradient page ground judged as white).
-        resolved=not unpaintable and rgb is not None,
+        rgb=ink[0] if resolved and ink else None,
+        resolved=resolved,
+        paints=paints,
     )
 
 
@@ -476,26 +674,32 @@ def _backdrop(run: _Run, line: _Line) -> tuple[Optional[tuple[int, int, int]], b
     """The ink behind a line: the topmost rect painted before this text whose
     box contains the baseline anchor. Returns ``(rgb, resolved)`` — an occluding
     but unresolvable ground yields ``(None, False)``, never a substituted white.
+
+    Walking top-down, a covering rect ends the search in one of two ways:
+
+    * it resolves to a colour   -> that is the ground, score against it;
+    * it paints something the pass cannot name (gradient, pattern, scrim,
+      unknown keyword) -> refuse, because scoring against a lower rect would
+      judge text against a ground the reader never sees.
+
+    A rect that paints NOTHING (``fill="none"``, an empty or absent fill) is
+    neither: it is transparent to the search and the walk continues beneath it.
+    Treating those as occluders silently downgraded real contrast failures to
+    ``contrast-unverified`` wherever an unfilled frame happened to overlap.
     """
     if run.transformed:
         return None, False
     for rect in reversed(run.backdrops):
         if rect.w <= 0 or rect.h <= 0:
             continue
-        if rect.rgb is None and not rect.resolved:
-            # An unpaintable/unresolved rect only blocks when it covers the
-            # point; a `fill="none"` frame must not hide the ground beneath it.
-            if rect.contains(line.x, line.y) and _occludes(rect):
-                return None, False
+        if not rect.contains(line.x, line.y):
             continue
-        if rect.contains(line.x, line.y):
+        if rect.resolved:
             return rect.rgb, True
+        if rect.paints:
+            return None, False
+        # paints nothing — see straight through it
     return None, False
-
-
-def _occludes(rect: _Rect) -> bool:
-    """An unresolved rect hides what is under it unless it paints nothing."""
-    return rect.rgb is None and rect.resolved is False
 
 
 # --------------------------------------------------------------------------- #
@@ -581,6 +785,55 @@ def assess_pages(svg_pages: Iterable[str],
     return signals
 
 
+def _contrast_subjects(run: _Run) -> list[_Line]:
+    """Every line on a run that a contrast verdict applies to.
+
+    One definition, used by both the gate and :func:`contrast_coverage`, so the
+    reported denominator can never drift from the population actually scored.
+    Inline spans count: a grey lead-in inside dark body copy fails on its own.
+    """
+    return [line for line in run.lines + run.inline if line.text.strip()]
+
+
+def contrast_coverage(svg_pages: Iterable[str], *,
+                      policy: Optional[LegibilityPolicy] = None) -> dict[str, Any]:
+    """How much of the type on these pages the contrast gate could actually score.
+
+    The gate refuses to guess (PALS's Law), so a clean ``low-contrast`` result
+    is only as strong as the fraction of text it was able to resolve a backdrop
+    for. This states that fraction outright::
+
+        >>> from frameforge_render.domain.services.legibility import contrast_coverage
+        >>> contrast_coverage(svg_pages)          # doctest: +SKIP
+        {'subjects': 6607, 'verified': 5431, 'unverified': 1176,
+         'fraction': 0.822, 'pages': 185}
+
+    ``fraction`` is 1.0 when every subject was scored, and 1.0 for a page with
+    no text at all (nothing was left unverified). Use it to qualify an
+    accessibility claim: "no contrast failures, 82% of type verified" is honest;
+    "no contrast failures" alone is not.
+    """
+    pol = policy or DEFAULT_POLICY
+    subjects = verified = 0
+    pages = 0
+    for svg in svg_pages:
+        _width, _height, runs = _parse_page(svg)
+        pages += 1
+        for run in runs:
+            for line in _contrast_subjects(run):
+                subjects += 1
+                background, resolved = _backdrop(run, line)
+                if _rgba(line.fill) is not None and background is not None and resolved:
+                    verified += 1
+    return {
+        "subjects": subjects,
+        "verified": verified,
+        "unverified": subjects - verified,
+        "fraction": round(verified / subjects, 4) if subjects else 1.0,
+        "pages": pages,
+    }
+
+
 def _assess_page(page: int, width: float, runs: list[_Run],
                  pol: LegibilityPolicy) -> list[LegibilitySignal]:
     small: dict[float, list[str]] = {}
@@ -589,6 +842,7 @@ def _assess_page(page: int, width: float, runs: list[_Run],
     long_measure: list[tuple[float, str]] = []
     short_measure: list[tuple[float, str]] = []
     tight: list[tuple[float, str]] = []
+    subjects = 0          # every contrast subject on the page — the denominator
 
     for run in runs:
         text = " ".join(line.text for line in run.lines).strip()
@@ -599,9 +853,7 @@ def _assess_page(page: int, width: float, runs: list[_Run],
         # Type size and contrast are per SUBJECT — every laid line, plus every
         # differently-inked inline span, so a grey lead-in or a 6-unit
         # superscript inside otherwise healthy body copy is not averaged away.
-        for line in run.lines + run.inline:
-            if not line.text.strip():
-                continue
+        for line in _contrast_subjects(run):
             subject = line.text.strip()[:48] or head
 
             # --- type size (proportional; dpi-independent) ---
@@ -609,15 +861,20 @@ def _assess_page(page: int, width: float, runs: list[_Run],
                 small.setdefault(round(line.size, 3), []).append(subject)
 
             # --- contrast (WCAG 2.1 SC 1.4.3) ---
-            fg = _rgb(line.fill)
+            subjects += 1
+            ink = _rgba(line.fill)
             bg, resolved = _backdrop(run, line)
-            if fg is None or bg is None or not resolved:
+            if ink is None or bg is None or not resolved:
                 if subject not in unverified:
                     unverified.append(subject)
                 continue
+            fg, ink_alpha = ink
             need = (pol.contrast_large if _is_large(line, pol)
                     else pol.contrast_normal)
-            ratio = _contrast(_over(fg, bg, line.opacity), bg)
+            # A translucent ink is judged at the colour the reader sees. Alpha
+            # can arrive as `fill-opacity`/`opacity` OR inside `rgba()`/`#rrggbbaa`,
+            # and the two multiply.
+            ratio = _contrast(_over(fg, bg, line.opacity * ink_alpha), bg)
             if ratio < need:
                 low.setdefault((round(ratio, 2), need), []).append(subject)
 
@@ -628,7 +885,7 @@ def _assess_page(page: int, width: float, runs: list[_Run],
             median = lengths[len(lengths) // 2]
             if median > pol.max_measure_ch:
                 long_measure.append((float(median), head))
-            elif median < pol.min_measure_ch:
+            elif median < pol.min_measure_ch and _is_prose(lines, pol):
                 short_measure.append((float(median), head))
             leads = [line.dy for line in lines[1:] if line.dy]
             size = max((line.size for line in lines), default=0.0)
@@ -662,14 +919,18 @@ def _assess_page(page: int, width: float, runs: list[_Run],
                    f"({'large' if need == pol.contrast_large else 'normal'} text)"),
         ))
     if unverified:
+        verified = max(0, subjects - len(unverified))
+        pct = (100.0 * verified / subjects) if subjects else 0.0
         out.append(LegibilitySignal(
             page=page, code="contrast-unverified", level="info",
             value=float(len(unverified)), threshold=0.0, unit="runs",
-            count=len(unverified), detail=unverified[0],
-            basis=("backdrop not resolvable from the emitted SVG (transform in "
-                   "scope, gradient/pattern/image ground, or an unknown colour "
-                   "keyword); NOT scored as a pass — verify these by eye or "
-                   "against the raster"),
+            count=len(unverified), total=subjects, detail=unverified[0],
+            basis=(f"{len(unverified)}/{subjects} contrast subjects on this page "
+                   f"could not be scored ({pct:.0f}% verified): backdrop not "
+                   "resolvable from the emitted SVG (a non-translate transform in "
+                   "scope, a gradient/pattern/image ground, a translucent scrim, "
+                   "or an unknown colour keyword); NOT scored as a pass — verify "
+                   "these by eye or against the raster"),
         ))
     for values, code, unit, note in (
         (long_measure, "measure-too-long", "characters",
@@ -694,6 +955,20 @@ def _assess_page(page: int, width: float, runs: list[_Run],
             detail=head, basis=f"{worst_value:g} {unit} — {note}",
         ))
     return out
+
+
+def _is_prose(lines: list[_Line], pol: LegibilityPolicy) -> bool:
+    """Is this run continuous copy, rather than a label or a speech balloon?
+
+    ``measure-too-short`` encodes Bringhurst 2.1.2, which describes *running
+    prose*. A caption, a calendar cell or a line of comic dialogue is short by
+    design, and flagging it produced only noise on the committed corpus. A run
+    qualifies only when it has enough lines AND enough total text to be read as
+    a paragraph.
+    """
+    if len(lines) < pol.prose_min_lines:
+        return False
+    return sum(len(line.text) for line in lines) >= pol.prose_min_chars
 
 
 def _is_large(line: _Line, pol: LegibilityPolicy) -> bool:

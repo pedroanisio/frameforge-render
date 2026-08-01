@@ -169,7 +169,11 @@ class Renderer:
         self._stroke = StrokeResolver(self.stroke_styles, self._color, self.paint)
         self._effect = EffectResolver(self._color)
         self._css = StyleValues(self.color)   # CSS/SVG value builder (filter/shadow/transform)
-        self._math = MathSvgRenderer(math_text)   # math -> SVG adapter (node MathJax + fallback)
+        # math -> SVG adapter (node MathJax + fallback). `base_dir` is the host's
+        # root, which is where its `tooling/mathjax_tex_to_svg.mjs` lives; since
+        # the engine became a separate distribution it can no longer derive that
+        # from its own __file__ (see math_svg._resolve_repo_root).
+        self._math = MathSvgRenderer(math_text, repo_root=base_dir)
         self._uml = UmlRenderer(RendererContext(self))   # out-of-core UML sub-renderer
         self._dim = DimensionRenderer(RendererContext(self))   # dimension-annotation sub-renderer
         self._table_r = TableRenderer(RendererContext(self))   # table sub-renderer

@@ -15,9 +15,37 @@ import subprocess
 import re
 from typing import Callable
 
-_REPO_ROOT = os.path.normpath(
+#: Where the Node MathJax helper lives, relative to a toolchain root.
+_HELPER = os.path.join("tooling", "mathjax_tex_to_svg.mjs")
+
+#: Fallback root derived from this file's location. This was the ONLY resolution
+#: strategy until 2026-08-01, when the engine became the `frameforge-render`
+#: distribution: four levels up from
+#: `src/frameforge/rendering/infrastructure/math_svg.py` was the monorepo root,
+#: but four levels up from `src/frameforge_render/infrastructure/math_svg.py` in
+#: a sibling checkout is not. The helper silently stopped resolving and every
+#: math fragment fell back to the deterministic glyph — which changed rendered
+#: output. See `_resolve_repo_root`; this stays only for the vendored case.
+_DERIVED_ROOT = os.path.normpath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..")
 )
+
+
+def _resolve_repo_root(explicit: str | None = None) -> str:
+    """First candidate root that actually contains the MathJax helper.
+
+    The engine is a library now: it cannot assume the Node toolchain sits at a
+    fixed offset from its own source. Callers say where their toolchain is —
+    by argument, or by `FRAMEFORGE_MATH_TOOLING_ROOT` — and the derived path
+    remains last so a vendored copy keeps working. Returning a root that has no
+    helper is fine: `render` falls back deterministically, as it always has when
+    Node or MathJax is missing.
+    """
+    candidates = [explicit, os.environ.get("FRAMEFORGE_MATH_TOOLING_ROOT"), _DERIVED_ROOT]
+    for root in candidates:
+        if root and os.path.exists(os.path.join(root, _HELPER)):
+            return root
+    return explicit or _DERIVED_ROOT
 
 
 def _strip_mathml(source):
@@ -30,9 +58,9 @@ class MathSvgRenderer:
     """Render math to an SVG fragment via the Node MathJax helper, with a
     deterministic fallback. Cache + failure state are per-instance."""
 
-    def __init__(self, text_fn: Callable, repo_root: str = _REPO_ROOT):
+    def __init__(self, text_fn: Callable, repo_root: str | None = None):
         self._text_fn = text_fn
-        self._repo_root = repo_root
+        self._repo_root = _resolve_repo_root(repo_root)
         self._cache = {}
         self._failures = set()
         self._failed = False
