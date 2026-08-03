@@ -257,24 +257,10 @@ wheels = [
 [[package]]
 name = "frameforge-fonts"
 version = "0.1.0"
-source = { editable = "../frameforge-fonts" }
+source = { git = "https://github.com/pedroanisio/frameforge-fonts#40027bda184d5ccf8e4b33b4e84ee86f51586fe2" }
 dependencies = [
     { name = "fonttools" },
     { name = "uharfbuzz" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "fonttools", specifier = ">=4.53" },
-    { name = "uharfbuzz", specifier = ">=0.39" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=1.11" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-cov", specifier = ">=5" },
-    { name = "ruff", specifier = ">=0.6" },
 ]
 
 [[package]]
@@ -321,7 +307,7 @@ dev = [
 requires-dist = [
     { name = "cairosvg", marker = "extra == 'cairo'", specifier = ">=2.7" },
     { name = "fonttools", marker = "extra == 'metrics'", specifier = ">=4.53" },
-    { name = "frameforge-fonts", marker = "extra == 'fonts'", editable = "../frameforge-fonts" },
+    { name = "frameforge-fonts", marker = "extra == 'fonts'", git = "https://github.com/pedroanisio/frameforge-fonts" },
     { name = "jsonschema", marker = "extra == 'loader'", specifier = ">=4" },
     { name = "numpy", marker = "extra == 'raster'", specifier = ">=1.24" },
     { name = "pillow", marker = "extra == 'raster'", specifier = ">=10" },
@@ -333,7 +319,7 @@ provides-extras = ["metrics", "browser", "cairo", "raster", "loader", "fonts"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "frameforge-fonts", editable = "../frameforge-fonts" },
+    { name = "frameforge-fonts", git = "https://github.com/pedroanisio/frameforge-fonts" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.6" },
