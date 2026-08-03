@@ -537,7 +537,8 @@ class Renderer:
                     para = flow_layout.layout_paragraph(
                         seg, size=sz, avg=avg, lh=lh, width=w,
                         measure=lambda s, z, a: self.measure(s, z, a, st), align="justify",
-                        first_line_indent=(ind if not out else 0.0))
+                        first_line_indent=(ind if not out else 0.0),
+                        lang=self.doc.get("lang"))
                     if para.relaxed:
                         # TeX's underfull-hbox report. The paragraph IS set, but
                         # some line is pulled further than its spaces can give,
@@ -666,7 +667,7 @@ class Renderer:
             para = flow_layout.layout_paragraph(
                 flat, size=size, avg=avg, lh=lh, width=w,
                 measure=lambda s, z, a: self.measure(s, z, a, st), align="justify",
-                first_line_indent=ind)
+                first_line_indent=ind, lang=self.doc.get("lang"))
             segs = []
             flushed = []
             for i, ln in enumerate(para.lines):
@@ -3209,7 +3210,8 @@ class Renderer:
                 para = flow_layout.layout_paragraph(
                     flat, size=size, avg=0.52, lh=lh, width=pg.usable,
                     measure=lambda s, z, a: self.measure(s, z, a, st), align=align,
-                    first_line_indent=indent)
+                    first_line_indent=indent,
+                    lang=(fl.get("lang") or section_lang))
                 note_overwide_lines(fl, para, size, lh, st)
                 for line in para.lines:
                     if pg.cy + size * lh > pg.bottom:
@@ -3226,6 +3228,9 @@ class Renderer:
                 return
             para = flow_layout.layout_paragraph(
                 text_of(fl), size=size, avg=0.52, lh=lh, width=pg.usable,
+                # Hyphenation follows the language, not the machine's locale:
+                # `lang` is on the paragraph, the section, or the document.
+                lang=(fl.get("lang") or section_lang),
                 # the paragraph's OWN resolved style, exactly as the styled-spans
                 # path above: without it `real_metrics` cannot resolve the face and
                 # a plain paragraph silently falls back to the 0.52-em estimate —

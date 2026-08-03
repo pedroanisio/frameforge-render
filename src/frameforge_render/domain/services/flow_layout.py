@@ -142,18 +142,34 @@ def content_box(master: Optional[dict], page_w: float, page_h: float,
 # --------------------------------------------------------------------------- #
 #  Hyphenation (Liang patterns via pyphen; optional)                          #
 # --------------------------------------------------------------------------- #
-_HYPH: object = "unset"
+#: hyphenator per BCP-47 tag. Liang patterns are LANGUAGE patterns: hyphenating
+#: Portuguese with en_US breaks `dominante` as "dom-inante" and `Vocabulário` as
+#: "Vocab-ulário" — wrong in a way no amount of good spacing excuses. The tag
+#: comes from the document/section/paragraph `lang`, which the model has always
+#: carried; only this function ignored it.
+_HYPH_CACHE: dict[str, object] = {}
+DEFAULT_HYPHEN_LANG = "en_US"
 
 
-def _hyphenator():
-    global _HYPH
-    if _HYPH == "unset":
-        try:
-            import pyphen
-            _HYPH = pyphen.Pyphen(lang="en_US")
-        except Exception:
-            _HYPH = None
-    return _HYPH
+def _hyphenator(lang: str | None = None):
+    tag = (lang or DEFAULT_HYPHEN_LANG).replace("-", "_")
+    if tag in _HYPH_CACHE:
+        return _HYPH_CACHE[tag]
+    hyph = None
+    try:
+        import pyphen
+        # pt-BR -> pt_BR; a bare `pt` or an unknown region falls back through
+        # pyphen's own resolution, then to the language alone, then to nothing.
+        for candidate in (tag, tag.split("_")[0], DEFAULT_HYPHEN_LANG):
+            try:
+                hyph = pyphen.Pyphen(lang=candidate)
+                break
+            except Exception:
+                continue
+    except Exception:
+        hyph = None
+    _HYPH_CACHE[tag] = hyph
+    return hyph
 
 
 def _syllables(word: str, hyph) -> list[str]:
@@ -177,11 +193,12 @@ def _syllables(word: str, hyph) -> list[str]:
 # --------------------------------------------------------------------------- #
 # An item is a tuple: ("box", w, text) | ("glue", w, stretch, shrink) |
 #                     ("pen", w, cost, flagged)
-def _build_items(text: str, mw: Callable[[str], float], space_w: float):
+def _build_items(text: str, mw: Callable[[str], float], space_w: float,
+                 lang: str | None = None):
     stretch = space_w * SPACE_STRETCH_RATIO
     shrink = space_w * SPACE_SHRINK_RATIO
     hyph_w = mw("-")
-    hyph = _hyphenator()
+    hyph = _hyphenator(lang)
     items: list[tuple] = []
     first = True
     for m in re.finditer(r"\S+", text):          # finditer keeps each word's offset
@@ -410,7 +427,8 @@ def line_offsets(source: str, lines) -> Optional[list[tuple[int, int]]]:
 def layout_paragraph(text: str, *, size: float, avg: float, lh: float,
                      width: float, measure: Measure, align: str = "justify",
                      first_line_indent: float = 0.0,
-                     space_after: float = 0.0) -> LaidParagraph:
+                     space_after: float = 0.0,
+                     lang: str | None = None) -> LaidParagraph:
     """Break ``text`` to ``width`` and return its laid-out lines.
 
     ``align="justify"`` uses Knuth–Plass + hyphenation and marks every line but
@@ -418,6 +436,9 @@ def layout_paragraph(text: str, *, size: float, avg: float, lh: float,
     its own metrics). Any other alignment uses first-fit and leaves lines natural.
     ``first_line_indent`` shifts and narrows the first line only. Vertical advance
     is constant leading (``size * lh``).
+
+    ``lang`` (BCP-47) selects the hyphenation patterns. Liang patterns are
+    language-specific: absent the tag, Portuguese and German get English breaks.
     """
     def mw(s: str) -> float:
         w = measure(s, size, avg)
@@ -432,7 +453,7 @@ def layout_paragraph(text: str, *, size: float, avg: float, lh: float,
     line_texts: Optional[list[tuple[str, int, int]]] = None
     relaxed = False
     if align == "justify":
-        items = _build_items(text, mw, space_w)
+        items = _build_items(text, mw, space_w, lang)
         line_texts = _linebreak(items, tf, tr, tolerance=JUSTIFY_TOLERANCE)
         if line_texts is None:
             # No breaking exists in which every line stays within its own
