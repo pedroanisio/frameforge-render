@@ -94,11 +94,17 @@ dev = [
     "frameforge-fonts>=0.1",
 ]
 
-# Nothing in the family is on a package index yet, so the sibling checkout is
-# resolved by path. This is DEV-ONLY — uv drops it when building the wheel, so a
+# Nothing in the family is on a package index yet, so the sibling is resolved
+# from its public repository — NOT from `../frameforge-fonts`. A relative path
+# source is not a local convenience: uv reads this table when *another* project
+# resolves this one from git, and rewrites `path = "../x"` into
+# `git+<this repo>#subdirectory=../x`, which cannot exist. That is what made a
+# clean clone of any consumer unresolvable. Rule for the family: intra-family
+# sources are git URLs, never paths.
+# Still DEV-ONLY — uv drops `tool.uv.sources` when building the wheel, so a
 # published `frameforge-render[fonts]` resolves `frameforge-fonts` normally.
 [tool.uv.sources]
-frameforge-fonts = { path = "../frameforge-fonts", editable = true }
+frameforge-fonts = { git = "https://github.com/pedroanisio/frameforge-fonts" }
 
 [project.urls]
 Repository = "https://github.com/pedroanisio/frameforge-render"
